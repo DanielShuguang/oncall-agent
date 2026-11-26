@@ -57,4 +57,4 @@ sessions = repinned + unrestored
 ## 待定
 
 - 是否提供按用户/会话的「未恢复置顶」拆分；当前只按日聚合。
-- 是否在窗口 summary 也加 `unrestored` 总量；当前由 `daily` 求和。
+- ~~是否在窗口 summary 也加 `unrestored` 总量；当前由 `daily` 求和。~~ 已由 ADR-0137 补上。

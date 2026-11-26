@@ -154,6 +154,7 @@ def _stats_csv(
             ("summary", "users", "", stats.users),
             ("summary", "sessions", "", stats.sessions),
             ("summary", "repinned", "", stats.repinned),
+            ("summary", "unrestored", "", stats.unrestored),
         ]
     )
     for day in stats.daily:
@@ -244,6 +245,7 @@ async def session_restore_stats(
         users=stats.users,
         sessions=stats.sessions,
         repinned=stats.repinned,
+        unrestored=stats.unrestored,
         daily=[
             SessionRestoreAuditDayOut(
                 day=day.day,

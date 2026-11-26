@@ -214,8 +214,9 @@ class SessionRestoreAuditStats:
     """窗口内的恢复审计汇总（ADR-0065/0066/0067）。
 
     `restores` 是操作次数（审计行数），`sessions` 是真正恢复的会话数之和；
-    `users` 是去重后的操作者数，`repinned` 是恢复时实际恢复的置顶数之和；
-    `daily` 只含有操作的 UTC 自然日，不补零。
+    `users` 是去重后的操作者数，`repinned` 是恢复时实际恢复的置顶数之和，
+    `unrestored` 是恢复但未置顶的会话数之和；`daily` 只含有操作的 UTC 自然日，
+    不补零。
     """
 
     since: datetime
@@ -224,6 +225,7 @@ class SessionRestoreAuditStats:
     users: int
     sessions: int
     repinned: int = 0
+    unrestored: int = 0
     daily: tuple[SessionRestoreAuditDayStats, ...] = ()
 
 
@@ -1726,10 +1728,12 @@ class InMemoryRunStore:
         users: set[str] = set()
         sessions = 0
         repinned = 0
+        unrestored = 0
         for record in records:
             users.add(record.user_id)
             sessions += record.restored_count
             repinned += record.repinned_count
+            unrestored += record.restored_count - record.repinned_count
             day = record.restored_at.astimezone(UTC).date()
             bucket = per_day.setdefault(day, [0, 0, 0, 0])
             bucket[0] += 1
@@ -1743,6 +1747,7 @@ class InMemoryRunStore:
             users=len(users),
             sessions=sessions,
             repinned=repinned,
+            unrestored=unrestored,
             daily=tuple(
                 SessionRestoreAuditDayStats(
                     day=day,
@@ -3100,6 +3105,13 @@ class PostgresRunStore:
                 func.count(func.distinct(SessionRestoreAuditRow.user_id)),
                 func.coalesce(func.sum(SessionRestoreAuditRow.restored_count), 0),
                 func.coalesce(func.sum(SessionRestoreAuditRow.repinned_count), 0),
+                func.coalesce(
+                    func.sum(
+                        SessionRestoreAuditRow.restored_count
+                        - SessionRestoreAuditRow.repinned_count
+                    ),
+                    0,
+                ),
             )
             .select_from(SessionRestoreAuditRow)
             .where(*conditions)
@@ -3128,7 +3140,7 @@ class PostgresRunStore:
             # 若有恢复审计写入，daily 的 sums 会与汇总对不上；日行新增
             # unrestored 后还会破坏 sessions = repinned + unrestored。
             await session.execute(text("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ"))
-            restores, users, sessions, repinned = (await session.execute(summary)).one()
+            restores, users, sessions, repinned, unrestored = (await session.execute(summary)).one()
             rows = (await session.execute(daily)).all()
         return SessionRestoreAuditStats(
             since=since,
@@ -3137,6 +3149,7 @@ class PostgresRunStore:
             users=int(users),
             sessions=int(sessions),
             repinned=int(repinned),
+            unrestored=int(unrestored),
             daily=tuple(
                 SessionRestoreAuditDayStats(
                     day=row[0] if isinstance(row[0], date) else date.fromisoformat(str(row[0])),

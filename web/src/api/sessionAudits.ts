@@ -54,6 +54,7 @@ export interface SessionRestoreAuditStats {
   users: number;
   sessions: number;
   repinned: number;
+  unrestored: number;
   daily: SessionRestoreAuditDayStats[];
 }
 

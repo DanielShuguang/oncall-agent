@@ -637,6 +637,7 @@ async def test_session_restore_audit_stats(
     assert body["users"] == 2
     assert body["sessions"] == 2
     assert body["repinned"] == 0
+    assert body["unrestored"] == 2
     assert body["since"] and body["until"]
     assert sum(day["restores"] for day in body["daily"]) == 2
     assert sum(day["sessions"] for day in body["daily"]) == 2
@@ -654,6 +655,7 @@ async def test_session_restore_audit_stats(
     assert month_body["users"] == 3
     assert month_body["sessions"] == 6
     assert month_body["repinned"] == 3
+    assert month_body["unrestored"] == 3
     assert sum(day["restores"] for day in month_body["daily"]) == 3
     assert sum(day["sessions"] for day in month_body["daily"]) == 6
     assert sum(day["repinned"] for day in month_body["daily"]) == 3
@@ -676,6 +678,7 @@ async def test_session_restore_audit_stats(
     ) == (1, 1, 1)
     assert sum(day["restores"] for day in by_user_body["daily"]) == 1
     assert sum(day["sessions"] for day in by_user_body["daily"]) == 1
+    assert by_user_body["unrestored"] == 1
     assert sum(day["unrestored"] for day in by_user_body["daily"]) == 1
     by_both = await client.get(
         "/api/admin/session-restores/stats",
@@ -741,7 +744,13 @@ async def test_export_session_restore_audit_stats_csv(
     assert meta["days"] == "7" and meta["since"] and meta["until"]
     assert "user_id" not in meta and "session_id" not in meta
     summary = {row[1]: row[3] for row in rows if row[0] == "summary"}
-    assert summary == {"restores": "2", "users": "2", "sessions": "2", "repinned": "1"}
+    assert summary == {
+        "restores": "2",
+        "users": "2",
+        "sessions": "2",
+        "repinned": "1",
+        "unrestored": "1",
+    }
     daily = [row for row in rows if row[0] == "daily"]
     assert {row[1] for row in daily} == {"restores", "sessions", "repinned", "unrestored"}
     assert sum(int(row[3]) for row in daily if row[1] == "restores") == 2
@@ -758,7 +767,13 @@ async def test_export_session_restore_audit_stats_csv(
     assert filtered.headers["x-export-restores"] == "1"
     filtered_rows = list(csv.reader(io.StringIO(filtered.text.lstrip("\ufeff"))))
     filtered_summary = {row[1]: row[3] for row in filtered_rows if row[0] == "summary"}
-    assert filtered_summary == {"restores": "1", "users": "1", "sessions": "1", "repinned": "1"}
+    assert filtered_summary == {
+        "restores": "1",
+        "users": "1",
+        "sessions": "1",
+        "repinned": "1",
+        "unrestored": "0",
+    }
     filtered_meta = {row[1]: row[3] for row in filtered_rows if row[0] == "meta"}
     assert filtered_meta["user_id"] == "u_102"
     assert "session_id" not in filtered_meta

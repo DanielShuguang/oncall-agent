@@ -2924,3 +2924,22 @@ ADR-0118 只记住两页的日期预设；用户、会话、动作（置顶/取�
 前端 39 files/198 tests、`tsc`、`oxlint` 0/0、`oxfmt --check`、`build` 2957 modules。
 
 详见 [ADR-0136](decisions/0136-restore-audit-unrestored.md)。
+
+---
+
+## W6 后补：恢复审计统计未恢复置顶总数（ADR-0137）
+
+ADR-0136 只给 `daily` 增加 `unrestored`，窗口汇总仍要由调用方对 `daily` 求和。现在 `summary` 直接返回总量：
+
+| 事项 | 落地 |
+|---|---|
+| 数据 | `SessionRestoreAuditStats` 增加 `unrestored`；内存/ PG 均累加 `restored_count - repinned_count` |
+| 接口 | `/stats` 顶层增加 `unrestored`；与 `daily[*].unrestored` 求和一致 |
+| CSV | `summary` 增加 `("summary","unrestored","",value)`，列结构不变 |
+| 前端 | `SessionRestoreAuditStats` 类型同步字段；统计卡布局不变 |
+| 范围 | 不改窗口/过滤/权限/游标；无迁移；统计仍读 `REPEATABLE READ` 快照 |
+
+验证：默认 540+43 / PG 580+3 / PG+Redis 583；ruff 211 / format 211 / mypy 119；
+前端 39 files/198 tests、`tsc`、`oxlint` 0/0、`oxfmt --check`、`build` 2957 modules。
+
+详见 [ADR-0137](decisions/0137-restore-audit-unrestored-total.md)。

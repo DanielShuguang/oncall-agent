@@ -168,4 +168,5 @@ class SessionRestoreAuditStatsOut(BaseModel):
     users: int
     sessions: int
     repinned: int = 0
+    unrestored: int = 0
     daily: list[SessionRestoreAuditDayOut] = Field(default_factory=list)

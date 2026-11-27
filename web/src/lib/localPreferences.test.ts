@@ -18,6 +18,7 @@ import {
   APPROVAL_STATS_REFRESH_INTERVAL_STORAGE_KEY,
 } from '@/features/console/approvalStatsRefresh';
 import { HIDDEN_PIN_FILTER_STORAGE_KEY } from '@/features/chat/hiddenPinFilter';
+import { HIDDEN_SESSION_QUERY_STORAGE_KEY } from '@/features/chat/hiddenSessionQuery';
 import { LAST_SESSION_KEY } from '@/features/chat/lastSession';
 import { clearLocalPreferences } from './localPreferences';
 
@@ -26,6 +27,7 @@ describe('clearLocalPreferences', () => {
     const storage = new MemoryStorage();
     storage.setItem(LAST_SESSION_KEY, 'sess_1');
     storage.setItem(HIDDEN_PIN_FILTER_STORAGE_KEY, 'true');
+    storage.setItem(HIDDEN_SESSION_QUERY_STORAGE_KEY, 'vpn');
     storage.setItem(AUDIT_FILTER_MEMORY_KEY, '{"userId":"u_1","statsDays":7}');
     storage.setItem(AUDIT_DATE_PRESET_STORAGE_KEY, 'last7');
     storage.setItem(PIN_AUDIT_DATE_PRESET_STORAGE_KEY, 'last30');
@@ -45,6 +47,7 @@ describe('clearLocalPreferences', () => {
 
     expect(storage.getItem(LAST_SESSION_KEY)).toBeNull();
     expect(storage.getItem(HIDDEN_PIN_FILTER_STORAGE_KEY)).toBeNull();
+    expect(storage.getItem(HIDDEN_SESSION_QUERY_STORAGE_KEY)).toBeNull();
     expect(storage.getItem(AUDIT_FILTER_MEMORY_KEY)).toBeNull();
     expect(storage.getItem(AUDIT_DATE_PRESET_STORAGE_KEY)).toBeNull();
     expect(storage.getItem(PIN_AUDIT_DATE_PRESET_STORAGE_KEY)).toBeNull();

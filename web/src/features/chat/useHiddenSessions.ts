@@ -6,6 +6,7 @@ import {
   type HiddenSession,
 } from '@/api/sessions';
 import { readHiddenPinFilter, writeHiddenPinFilter } from './hiddenPinFilter';
+import { readHiddenSessionQuery, writeHiddenSessionQuery } from './hiddenSessionQuery';
 import { formatRestoreNotice } from './restoreNotice';
 
 export function useHiddenSessions(refreshSessions: () => void) {
@@ -14,15 +15,16 @@ export function useHiddenSessions(refreshSessions: () => void) {
   const [hiddenSessions, setHiddenSessions] = useState<HiddenSession[]>([]);
   const [hiddenLoading, setHiddenLoading] = useState(false);
   const [hiddenError, setHiddenError] = useState<string | null>(null);
-  // 已移除视图的搜索与分页（ADR-0047）：与主列表共用「标题匹配」口径
-  const [hiddenQuery, setHiddenQuery] = useState('');
+  // 已移除视图的搜索与分页（ADR-0047）：与主列表共用「标题匹配」口径。
+  // 搜索词是浏览偏好（ADR-0147），刷新/收起后保留，显式清空或切账号才删除。
+  const [hiddenQuery, setHiddenQuery] = useState(readHiddenSessionQuery);
   // 按移除时是否置顶过滤（ADR-0141）；游标在服务端绑定该过滤。
   const [hiddenWasPinned, setHiddenWasPinned] = useState<boolean | null>(readHiddenPinFilter);
   // 批量恢复期间用户仍可能改搜索词；重拉第一页必须用最新关键词，而不是提交时的闭包值。
   const hiddenQueryRef = useRef(hiddenQuery);
   // 批量恢复期间用户可能切换过滤；恢复后重拉必须用最新值，而不是提交时闭包（ADR-0141）。
   const hiddenWasPinnedRef = useRef(hiddenWasPinned);
-  const [hiddenDraftQuery, setHiddenDraftQuery] = useState('');
+  const [hiddenDraftQuery, setHiddenDraftQuery] = useState(readHiddenSessionQuery);
   const [hiddenCursor, setHiddenCursor] = useState<string | null>(null);
   const [hiddenLoadingMore, setHiddenLoadingMore] = useState(false);
   //: 首屏同过滤总数（ADR-0134）；后续页不清空，恢复时本地减一
@@ -39,6 +41,7 @@ export function useHiddenSessions(refreshSessions: () => void) {
   const updateHiddenQuery = (value: string) => {
     setHiddenQuery(value);
     hiddenQueryRef.current = value;
+    writeHiddenSessionQuery(value);
   };
 
   const reset = () => {
@@ -50,9 +53,7 @@ export function useHiddenSessions(refreshSessions: () => void) {
     setHiddenCursor(null);
     setHiddenTotal(null);
     setHiddenSelected(new Set());
-    updateHiddenQuery('');
-    setHiddenDraftQuery('');
-    // 隐藏会话后重置折叠区只是清理本次浏览状态；过滤是用户偏好，
+    // 隐藏会话后重置折叠区只是清理本次浏览状态；搜索词与置顶过滤都是用户偏好，
     // 必须保留到下次打开（切换账号才由 clearLocalPreferences 清理）。
     setHiddenNotice(null);
   };

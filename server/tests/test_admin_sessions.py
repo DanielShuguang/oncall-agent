@@ -736,6 +736,7 @@ async def test_export_session_restore_audit_stats_csv(
     assert res.headers["x-export-users"] == "2"
     assert res.headers["x-export-sessions"] == "2"
     assert res.headers["x-export-repinned"] == "1"
+    assert res.headers["x-export-unrestored"] == "1"
     assert res.text.startswith("\ufeff")
     assert "\r\n" in res.text
     rows = list(csv.reader(io.StringIO(res.text.lstrip("\ufeff"))))

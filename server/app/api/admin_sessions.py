@@ -308,6 +308,7 @@ async def export_session_restore_stats(
             "X-Export-Users": str(stats.users),
             "X-Export-Sessions": str(stats.sessions),
             "X-Export-Repinned": str(stats.repinned),
+            "X-Export-Unrestored": str(stats.unrestored),
         },
     )
 

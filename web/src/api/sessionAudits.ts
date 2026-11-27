@@ -65,6 +65,7 @@ export interface SessionRestoreAuditStatsExport {
   users: number;
   sessions: number;
   repinned: number;
+  unrestored: number;
 }
 
 function applyFilters(params: URLSearchParams, filters: SessionRestoreAuditFilters): void {
@@ -131,5 +132,6 @@ export async function exportSessionRestoreAuditStatsCsv(
     users: Number(headers.get('X-Export-Users') ?? 0) || 0,
     sessions: Number(headers.get('X-Export-Sessions') ?? 0) || 0,
     repinned: Number(headers.get('X-Export-Repinned') ?? 0) || 0,
+    unrestored: Number(headers.get('X-Export-Unrestored') ?? 0) || 0,
   };
 }

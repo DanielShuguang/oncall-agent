@@ -1216,7 +1216,8 @@ Authorization: Bearer <admin token>
 - 导出文件必须能自证口径：无过滤时只有 `days`/`since`/`until`，带过滤时额外
   写入 `user_id`/`session_id`，下载后即可判断统计范围
 - 响应头 `X-Export-Days`/`X-Export-Restores`/`X-Export-Users`/
-  `X-Export-Sessions`/`X-Export-Repinned`；文件名 `session-restore-stats-{days}d-{UTC}.csv`；
+  `X-Export-Sessions`/`X-Export-Repinned`/`X-Export-Unrestored`；文件名
+  `session-restore-stats-{days}d-{UTC}.csv`；
   `Cache-Control: no-store`；BOM/CRLF/公式注入防护与其它导出一致
 - 管理接口；数据库不可用返回 503；导出会写下载审计（ADR-0094），不做异步导出。旧后端没有该端点时
   前端在统计卡显示错误，不影响统计本身

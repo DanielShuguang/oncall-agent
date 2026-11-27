@@ -87,6 +87,8 @@ describe('exportSessionRestoreAuditStatsCsv', () => {
           'X-Export-Restores': '3',
           'X-Export-Users': '2',
           'X-Export-Sessions': '5',
+          'X-Export-Repinned': '2',
+          'X-Export-Unrestored': '3',
         },
       }),
     );
@@ -97,7 +99,14 @@ describe('exportSessionRestoreAuditStatsCsv', () => {
     expect(fetchMock.mock.calls[0]?.[0]).toBe(
       '/api/admin/session-restores/stats/export?days=7&user_id=u_102',
     );
-    expect(result).toMatchObject({ days: 7, restores: 3, users: 2, sessions: 5 });
+    expect(result).toMatchObject({
+      days: 7,
+      restores: 3,
+      users: 2,
+      sessions: 5,
+      repinned: 2,
+      unrestored: 3,
+    });
   });
 
   it('日期范围决定窗口时不发送 days', async () => {

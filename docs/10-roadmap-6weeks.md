@@ -2958,3 +2958,18 @@ ADR-0137 已把窗口 `unrestored` 放进统计 summary；前端提示仍从 `se
 540+43 / 580+3 / 583。
 
 详见 [ADR-0138](decisions/0138-restore-audit-unrestored-source.md)。
+
+## W6 后补：恢复审计统计导出补未恢复置顶响应头（ADR-0139）
+
+ADR-0137 把 `unrestored` 放进统计 `summary`，但导出响应头仍只有 `Repinned`。现在
+`GET /admin/session-restores/stats/export` 增加：
+
+- `X-Export-Unrestored: <int>`，与 `X-Export-Repinned` 并列；
+- 前端 `SessionRestoreAuditStatsExport` 解析该头，旧后端缺头按 0；
+- CSV、查询参数、窗口、权限、下载审计均不变；无迁移。
+
+验证：后端统计导出断言 `x-export-unrestored == "1"`；前端
+`sessionAudits.test.ts` 断言 `unrestored: 3`；默认 540+43 / PG 580+3 /
+PG+Redis 583；前端 39 files/200 tests、`tsc`、`oxlint`、`oxfmt`、`build`。
+
+详见 [ADR-0139](decisions/0139-restore-stats-unrestored-header.md)。

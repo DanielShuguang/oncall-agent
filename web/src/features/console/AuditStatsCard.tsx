@@ -78,7 +78,7 @@ export function AuditStatsCard({
         ) : error ? (
           <p className="text-xs text-danger">统计暂不可用：{error}</p>
         ) : stats ? (
-          <div className="grid gap-3 sm:grid-cols-4">
+          <div className="grid gap-3 sm:grid-cols-5">
             <div>
               <div className="text-[11px] text-muted-foreground">恢复操作</div>
               <div className="text-lg font-semibold text-foreground">{stats.restores}</div>
@@ -95,11 +95,15 @@ export function AuditStatsCard({
               <div className="text-[11px] text-muted-foreground">恢复置顶</div>
               <div className="text-lg font-semibold text-foreground">{stats.repinned}</div>
             </div>
+            <div>
+              <div className="text-[11px] text-muted-foreground">未恢复置顶</div>
+              <div className="text-lg font-semibold text-foreground">{unrestoredPins}</div>
+            </div>
           </div>
         ) : null}
-        {stats && !loading && !error && unrestoredPins > 0 ? (
+        {stats && !loading && !error ? (
           <p className="text-[11px] text-muted-foreground">
-            其中 {unrestoredPins} 个恢复会话未恢复置顶（原本未置顶或容量不足，ADR-0108/0109）。
+            未恢复置顶包含原本未置顶与置顶容量不足（ADR-0108/0109）。
           </p>
         ) : null}
         {stats && !loading && !error ? (

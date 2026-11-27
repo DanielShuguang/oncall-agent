@@ -2973,3 +2973,16 @@ ADR-0137 把 `unrestored` 放进统计 `summary`，但导出响应头仍只有 `
 PG+Redis 583；前端 39 files/200 tests、`tsc`、`oxlint`、`oxfmt`、`build`。
 
 详见 [ADR-0139](decisions/0139-restore-stats-unrestored-header.md)。
+
+## W6 后补：恢复审计统计卡显示未恢复置顶（ADR-0140）
+
+ADR-0136/0137 已有按日与窗口 `unrestored`，ADR-0138 让提示优先使用服务端字段；但顶部四项汇总仍没有「未恢复」。ADR-0140 把统计卡顶部改为五项：
+
+- 恢复操作、涉及用户、恢复会话、恢复置顶、未恢复置顶；
+- 未恢复优先取服务端 `unrestored`，旧后端回退 `max(0, sessions - repinned)`；
+- 原来提示里的数字改为解释「未恢复置顶包含原本未置顶与置顶容量不足（ADR-0108/0109）」；
+- 只改展示，无 API/后端/迁移。
+
+验证：前端 39 files/200 tests、`tsc`、`oxlint` 0/0（161 files）、`oxfmt --check` 169 files、`build` 2957；后端沿用 540+43 / 580+3 / 583。
+
+详见 [ADR-0140](decisions/0140-restore-audit-card-unrestored.md)。

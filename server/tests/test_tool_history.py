@@ -516,6 +516,14 @@ async def test_history_filters_by_changed_by_and_source(
     assert by_prefix.json()["total"] == 3
     assert [item["id"] for item in by_prefix.json()["items"]] == [3, 2, 1]
 
+    # LIKE 通配符必须按字面量处理，不能把 % / _ 当搜索通配符。
+    wildcard = await client.get(
+        "/api/admin/tools/query_cmdb/history?changed_by=%25",
+        headers=ADMIN,
+    )
+    assert wildcard.status_code == 200
+    assert wildcard.json()["items"] == []
+
     matrix = await client.get(
         "/api/admin/tools/query_cmdb/history?changed_by=admin_1&source=matrix",
         headers=ADMIN,

@@ -96,6 +96,8 @@ async def test_upsert_and_replace_persist_history(
         "admin_2"
     ]
     assert await store.count_history("query_cmdb", changed_by="admin_1") == 1
+    assert await store.count_history("query_cmdb", changed_by="admin_") == 2
+    assert await store.count_history("query_cmdb", changed_by="%") == 0
     assert await store.count_history("query_cmdb", changed_by="admin_1", source="matrix") == 0
     # 同一事务的 now() 让同一次矩阵提交共享时间戳
     assert (await store.history("create_ticket"))[0].changed_at == rows[0].changed_at

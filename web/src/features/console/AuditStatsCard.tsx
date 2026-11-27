@@ -101,7 +101,7 @@ export function AuditStatsCard({
             </div>
           </div>
         ) : null}
-        {stats && !loading && !error ? (
+        {stats && !loading && !error && unrestoredPins > 0 ? (
           <p className="text-[11px] text-muted-foreground">
             未恢复置顶包含原本未置顶与置顶容量不足（ADR-0108/0109）。
           </p>

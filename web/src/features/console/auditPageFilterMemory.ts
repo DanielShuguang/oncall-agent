@@ -78,8 +78,9 @@ export function readPinAuditFilterMemory(
     const action = isPinAction(parsed.action) ? parsed.action : 'all';
     const createdFrom = cleanDate(parsed.createdFrom);
     const createdTo = cleanDate(parsed.createdTo);
-    const dates = createdFrom && createdTo ? { createdFrom, createdTo } : {};
-    return userId || sessionId || action !== 'all' || createdFrom
+    const hasDates = Boolean(createdFrom && createdTo);
+    const dates = hasDates ? { createdFrom, createdTo } : {};
+    return userId || sessionId || action !== 'all' || hasDates
       ? { userId, sessionId, action, ...dates }
       : null;
   } catch {
@@ -136,8 +137,9 @@ export function readExportAuditFilterMemory(
     const resource = isExportResource(parsed.resource) ? parsed.resource : '';
     const createdFrom = cleanDate(parsed.createdFrom);
     const createdTo = cleanDate(parsed.createdTo);
-    const dates = createdFrom && createdTo ? { createdFrom, createdTo } : {};
-    return userId || resource || createdFrom ? { userId, resource, ...dates } : null;
+    const hasDates = Boolean(createdFrom && createdTo);
+    const dates = hasDates ? { createdFrom, createdTo } : {};
+    return userId || resource || hasDates ? { userId, resource, ...dates } : null;
   } catch {
     return null;
   }

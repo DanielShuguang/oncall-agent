@@ -48,6 +48,19 @@ describe('auditPageFilterMemory', () => {
     expect(readExportAuditFilterMemory(storage)).toEqual({ userId: 'u_1', resource: '' });
   });
 
+  it('只有单端日期且无其他过滤时不返回记忆对象', () => {
+    const pinStorage = new MemoryStorage();
+    pinStorage.setItem(PIN_AUDIT_FILTER_STORAGE_KEY, JSON.stringify({ createdFrom: '2026-05-01' }));
+    expect(readPinAuditFilterMemory(pinStorage)).toBeNull();
+
+    const exportStorage = new MemoryStorage();
+    exportStorage.setItem(
+      EXPORT_AUDIT_FILTER_STORAGE_KEY,
+      JSON.stringify({ createdTo: '2026-05-31' }),
+    );
+    expect(readExportAuditFilterMemory(exportStorage)).toBeNull();
+  });
+
   it('记住成对的自定义日期，丢弃单端或非法日期', () => {
     const storage = new MemoryStorage();
     writePinAuditFilterMemory(

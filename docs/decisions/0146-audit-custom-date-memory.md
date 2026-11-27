@@ -32,8 +32,8 @@ ADR-0119 又把用户 / 会话 / 动作 / 资源过滤存进 `oncall.pin-audit-f
 
 ## 验证
 
-- `auditPageFilterMemory.test.ts` 新增成对日期 roundtrip、单端日期丢弃用例。
-- 前端 `pnpm test` 41 files / 208 tests；`tsc`、`oxlint` 0/0（165 files）、`oxfmt --check` 173 files、`pnpm build` 2959 modules。
+- `auditPageFilterMemory.test.ts` 新增成对日期 roundtrip、单端日期丢弃、只有单端日期时不返回记忆对象用例。
+- 前端 `pnpm test` 41 files / 209 tests；`tsc`、`oxlint` 0/0（165 files）、`oxfmt --check` 173 files、`pnpm build` 2959 modules。
 - 后端未改，沿用 541+43 / 581+3 / 584。
 
 ## 待定

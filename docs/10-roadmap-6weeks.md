@@ -3049,4 +3049,4 @@ ADR-0118 只记住五个 UTC 预设；手填非预设区间刷新即丢。ADR-01
 - 两页的过滤 key 增加可选 `createdFrom` / `createdTo`，两端同时存在才保存；预设 key 有有效值时优先。
 - 清除过滤与切换账号同时删除过滤 key 与预设 key；旧版本无日期字段按无日期处理。
 - 范围：纯前端；不新增接口 / 后端 / 迁移；日期格式只做 `YYYY-MM-DD` 语法校验，真实范围仍由后端 422 兜底。
-- 验证：前端 41 files / 208 tests；`tsc`、`oxlint` 0/0（165 files）、`oxfmt --check` 173 files、`build` 2959 modules；后端未改 541+43 / 581+3 / 584。
+- 验证：前端 41 files / 209 tests；`tsc`、`oxlint` 0/0（165 files）、`oxfmt --check` 173 files、`build` 2959 modules；后端未改 541+43 / 581+3 / 584。

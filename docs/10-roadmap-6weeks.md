@@ -2943,3 +2943,18 @@ ADR-0136 只给 `daily` 增加 `unrestored`，窗口汇总仍要由调用方对 
 前端 39 files/198 tests、`tsc`、`oxlint` 0/0、`oxfmt --check`、`build` 2957 modules。
 
 详见 [ADR-0137](decisions/0137-restore-audit-unrestored-total.md)。
+
+## W6 后补：恢复审计统计提示使用服务端未恢复数（ADR-0138）
+
+ADR-0137 已把窗口 `unrestored` 放进统计 summary；前端提示仍从 `sessions - repinned`
+派生，等于维护第二套口径。现在 `countUnrestoredPins` 优先使用服务端字段：
+
+- 服务端返回有限数字时直接使用（0 也是有效值）；
+- 字段缺失或 `NaN` 时回退 `max(0, sessions - repinned)`，覆盖滚动升级窗口；
+- API/统计卡布局/文案不变，无迁移，后端无改动。
+
+验证：`restoreAuditStats.test.ts` 5 用例；前端 39 files / 200 tests、`tsc`、
+`oxlint` 0/0（161 files）、`oxfmt --check` 169 files、`build` 2957；后端沿用
+540+43 / 580+3 / 583。
+
+详见 [ADR-0138](decisions/0138-restore-audit-unrestored-source.md)。

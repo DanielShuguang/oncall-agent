@@ -19,6 +19,8 @@ export function useHiddenSessions(refreshSessions: () => void) {
   const [hiddenWasPinned, setHiddenWasPinned] = useState<boolean | null>(null);
   // 批量恢复期间用户仍可能改搜索词；重拉第一页必须用最新关键词，而不是提交时的闭包值。
   const hiddenQueryRef = useRef(hiddenQuery);
+  // 批量恢复期间用户可能切换过滤；恢复后重拉必须用最新值，而不是提交时闭包（ADR-0141）。
+  const hiddenWasPinnedRef = useRef(hiddenWasPinned);
   const [hiddenDraftQuery, setHiddenDraftQuery] = useState('');
   const [hiddenCursor, setHiddenCursor] = useState<string | null>(null);
   const [hiddenLoadingMore, setHiddenLoadingMore] = useState(false);
@@ -49,6 +51,7 @@ export function useHiddenSessions(refreshSessions: () => void) {
     setHiddenSelected(new Set());
     updateHiddenQuery('');
     setHiddenDraftQuery('');
+    hiddenWasPinnedRef.current = null;
     setHiddenWasPinned(null);
     setHiddenNotice(null);
   };
@@ -100,6 +103,7 @@ export function useHiddenSessions(refreshSessions: () => void) {
   };
 
   const onHiddenWasPinnedChange = (value: boolean | null) => {
+    hiddenWasPinnedRef.current = value;
     setHiddenWasPinned(value);
     setHiddenCursor(null);
     setHiddenTotal(null);
@@ -185,7 +189,7 @@ export function useHiddenSessions(refreshSessions: () => void) {
       setHiddenLoadingMore(false);
       setHiddenSelected(new Set());
       refreshSessions();
-      await loadFirstPage(hiddenQueryRef.current, hiddenWasPinned);
+      await loadFirstPage(hiddenQueryRef.current, hiddenWasPinnedRef.current);
     } catch (err) {
       setHiddenError(err instanceof Error ? err.message : '批量恢复失败');
     } finally {

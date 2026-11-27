@@ -1,4 +1,4 @@
-/** 置顶/导出审计页记住非日期过滤（ADR-0119）；日期预设由 ADR-0118 单独负责。 */
+/** 置顶/导出审计页记住过滤（ADR-0119/0146）；日期预设仍由 ADR-0118 单独负责。 */
 
 import { EXPORT_RESOURCE_LABEL, type ExportResource } from '@/api/exportAudits';
 import type { SessionPinAction } from '@/api/pinAudits';
@@ -15,11 +15,15 @@ export type PinAuditFilterMemory = {
   userId: string;
   sessionId: string;
   action: 'all' | SessionPinAction;
+  createdFrom?: string;
+  createdTo?: string;
 };
 
 export type ExportAuditFilterMemory = {
   userId: string;
   resource: '' | ExportResource;
+  createdFrom?: string;
+  createdTo?: string;
 };
 
 function defaultStorage(): FilterStorage | null {
@@ -29,6 +33,11 @@ function defaultStorage(): FilterStorage | null {
   } catch {
     return null;
   }
+}
+
+function cleanDate(value: unknown): string {
+  if (typeof value !== 'string') return '';
+  return /^\d{4}-\d{2}-\d{2}$/.test(value) ? value : '';
 }
 
 function cleanId(value: unknown): string {
@@ -67,7 +76,12 @@ export function readPinAuditFilterMemory(
     const userId = cleanId(parsed.userId);
     const sessionId = cleanId(parsed.sessionId);
     const action = isPinAction(parsed.action) ? parsed.action : 'all';
-    return userId || sessionId || action !== 'all' ? { userId, sessionId, action } : null;
+    const createdFrom = cleanDate(parsed.createdFrom);
+    const createdTo = cleanDate(parsed.createdTo);
+    const dates = createdFrom && createdTo ? { createdFrom, createdTo } : {};
+    return userId || sessionId || action !== 'all' || createdFrom
+      ? { userId, sessionId, action, ...dates }
+      : null;
   } catch {
     return null;
   }
@@ -81,12 +95,22 @@ export function writePinAuditFilterMemory(
   const userId = cleanId(memory.userId);
   const sessionId = cleanId(memory.sessionId);
   const action = isPinAction(memory.action) ? memory.action : 'all';
+  const createdFrom = cleanDate(memory.createdFrom);
+  const createdTo = cleanDate(memory.createdTo);
+  const hasDates = Boolean(createdFrom && createdTo);
   try {
-    if (!userId && !sessionId && action === 'all') {
+    if (!userId && !sessionId && action === 'all' && !hasDates) {
       storage.removeItem(PIN_AUDIT_FILTER_STORAGE_KEY);
       return;
     }
-    storage.setItem(PIN_AUDIT_FILTER_STORAGE_KEY, JSON.stringify({ userId, sessionId, action }));
+    storage.setItem(
+      PIN_AUDIT_FILTER_STORAGE_KEY,
+      JSON.stringify(
+        hasDates
+          ? { userId, sessionId, action, createdFrom, createdTo }
+          : { userId, sessionId, action },
+      ),
+    );
   } catch {
     // 存储不可用时静默降级；当前筛选仍然生效。
   }
@@ -110,7 +134,10 @@ export function readExportAuditFilterMemory(
     if (!parsed) return null;
     const userId = cleanId(parsed.userId);
     const resource = isExportResource(parsed.resource) ? parsed.resource : '';
-    return userId || resource ? { userId, resource } : null;
+    const createdFrom = cleanDate(parsed.createdFrom);
+    const createdTo = cleanDate(parsed.createdTo);
+    const dates = createdFrom && createdTo ? { createdFrom, createdTo } : {};
+    return userId || resource || createdFrom ? { userId, resource, ...dates } : null;
   } catch {
     return null;
   }
@@ -123,12 +150,20 @@ export function writeExportAuditFilterMemory(
   if (!storage) return;
   const userId = cleanId(memory.userId);
   const resource = isExportResource(memory.resource) ? memory.resource : '';
+  const createdFrom = cleanDate(memory.createdFrom);
+  const createdTo = cleanDate(memory.createdTo);
+  const hasDates = Boolean(createdFrom && createdTo);
   try {
-    if (!userId && !resource) {
+    if (!userId && !resource && !hasDates) {
       storage.removeItem(EXPORT_AUDIT_FILTER_STORAGE_KEY);
       return;
     }
-    storage.setItem(EXPORT_AUDIT_FILTER_STORAGE_KEY, JSON.stringify({ userId, resource }));
+    storage.setItem(
+      EXPORT_AUDIT_FILTER_STORAGE_KEY,
+      JSON.stringify(
+        hasDates ? { userId, resource, createdFrom, createdTo } : { userId, resource },
+      ),
+    );
   } catch {
     // 同 PIN：存储失败只影响记忆，不影响筛选。
   }

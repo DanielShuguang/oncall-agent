@@ -173,7 +173,13 @@ export default function PinAuditPage() {
       nextDraft.from && nextDraft.to ? activeAuditDatePreset(nextDraft.from, nextDraft.to) : null;
     if (preset) writeAuditDatePresetFor(PIN_AUDIT_DATE_PRESET_STORAGE_KEY, preset);
     else clearAuditDatePresetFor(PIN_AUDIT_DATE_PRESET_STORAGE_KEY);
-    writePinAuditFilterMemory({ userId, sessionId, action: nextDraft.action });
+    writePinAuditFilterMemory({
+      userId,
+      sessionId,
+      action: nextDraft.action,
+      createdFrom: nextDraft.from,
+      createdTo: nextDraft.to,
+    });
     // 立即清空旧行，避免 setFilters 生效前的一帧仍显示旧过滤结果。
     listRequest.current += 1;
     setItems([]);

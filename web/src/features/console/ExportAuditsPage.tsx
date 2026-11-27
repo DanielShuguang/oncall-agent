@@ -57,11 +57,16 @@ function initialExportAuditState(): {
   const preset = readAuditDatePresetFor(EXPORT_AUDIT_DATE_PRESET_STORAGE_KEY);
   const range = preset ? auditDatePresetRange(preset) : null;
   const memory = readExportAuditFilterMemory();
+  const dates = range
+    ? { createdFrom: range.from, createdTo: range.to }
+    : memory?.createdFrom && memory.createdTo
+      ? { createdFrom: memory.createdFrom, createdTo: memory.createdTo }
+      : {};
   if (!range && !memory) return { draft: EMPTY_EXPORT_AUDIT_DRAFT, filters: {} };
   const draft = {
     ...EMPTY_EXPORT_AUDIT_DRAFT,
     ...(memory ? { userId: memory.userId, resource: memory.resource } : {}),
-    ...(range ? { createdFrom: range.from, createdTo: range.to } : {}),
+    ...dates,
   };
   return { draft, filters: toExportAuditFilters(draft) };
 }
@@ -118,7 +123,12 @@ export default function ExportAuditsPage() {
         : null;
     if (preset) writeAuditDatePresetFor(EXPORT_AUDIT_DATE_PRESET_STORAGE_KEY, preset);
     else clearAuditDatePresetFor(EXPORT_AUDIT_DATE_PRESET_STORAGE_KEY);
-    writeExportAuditFilterMemory({ userId: next.userId, resource: next.resource });
+    writeExportAuditFilterMemory({
+      userId: next.userId,
+      resource: next.resource,
+      createdFrom: next.createdFrom,
+      createdTo: next.createdTo,
+    });
     exports.invalidate();
     requestRef.current += 1;
     setItems([]);

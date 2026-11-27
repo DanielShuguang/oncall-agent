@@ -48,6 +48,33 @@ describe('auditPageFilterMemory', () => {
     expect(readExportAuditFilterMemory(storage)).toEqual({ userId: 'u_1', resource: '' });
   });
 
+  it('记住成对的自定义日期，丢弃单端或非法日期', () => {
+    const storage = new MemoryStorage();
+    writePinAuditFilterMemory(
+      {
+        userId: 'u_1',
+        sessionId: '',
+        action: 'all',
+        createdFrom: '2026-05-01',
+        createdTo: '2026-05-31',
+      },
+      storage,
+    );
+    writeExportAuditFilterMemory(
+      { userId: 'u_2', resource: '', createdFrom: '2026-05-01', createdTo: '' },
+      storage,
+    );
+
+    expect(readPinAuditFilterMemory(storage)).toEqual({
+      userId: 'u_1',
+      sessionId: '',
+      action: 'all',
+      createdFrom: '2026-05-01',
+      createdTo: '2026-05-31',
+    });
+    expect(readExportAuditFilterMemory(storage)).toEqual({ userId: 'u_2', resource: '' });
+  });
+
   it('空过滤会删除 key，清除只影响本页', () => {
     const storage = new MemoryStorage();
     writePinAuditFilterMemory({ userId: 'u_1', sessionId: '', action: 'all' }, storage);

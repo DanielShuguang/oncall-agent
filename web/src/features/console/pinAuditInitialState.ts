@@ -14,20 +14,25 @@ export function initialPinAuditState(): {
   const preset = readAuditDatePresetFor(PIN_AUDIT_DATE_PRESET_STORAGE_KEY);
   const range = preset ? auditDatePresetRange(preset) : null;
   const memory = readPinAuditFilterMemory();
+  const dates = range
+    ? { createdFrom: range.from, createdTo: range.to }
+    : memory?.createdFrom && memory.createdTo
+      ? { createdFrom: memory.createdFrom, createdTo: memory.createdTo }
+      : {};
   if (!range && !memory) return { filters: {}, draft: EMPTY_PIN_AUDIT_DRAFT };
   return {
     filters: {
       ...(memory?.userId ? { userId: memory.userId } : {}),
       ...(memory?.sessionId ? { sessionId: memory.sessionId } : {}),
       ...(memory && memory.action !== 'all' ? { action: memory.action } : {}),
-      ...(range ? { createdFrom: range.from, createdTo: range.to } : {}),
+      ...dates,
     },
     draft: {
       ...EMPTY_PIN_AUDIT_DRAFT,
       ...(memory
         ? { userId: memory.userId, sessionId: memory.sessionId, action: memory.action }
         : {}),
-      ...(range ? { from: range.from, to: range.to } : {}),
+      ...(dates.createdFrom ? { from: dates.createdFrom, to: dates.createdTo } : {}),
     },
   };
 }

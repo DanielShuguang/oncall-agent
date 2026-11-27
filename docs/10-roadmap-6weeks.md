@@ -3016,3 +3016,17 @@ ADR-0140 的解释行原先固定显示。ADR-0143 改为仅 `unrestoredPins > 0
 避免暗示异常。纯前端、无迁移。
 
 验证：tsc、oxlint、format、现有 204 个前端测试与 build。
+
+## W6 后补：工具历史变更人前缀过滤（ADR-0144）
+
+ADR-0101 的 `changed_by` 原为精确等值，记不全 `user_id` 时只能翻页。ADR-0144 改为前缀匹配：
+
+| 事项 | 落地 |
+|---|---|
+| 存储 | 内存 `startswith`；PG `LIKE prefix%` + `autoescape`，`%`/`_` 按字面量处理 |
+| 接口 | `/history` 与 `/history/export` 的 `changed_by` 语义改为前缀；空串仍 422 |
+| 游标 | 指纹仍绑定 `changed_by` 字符串；换前缀复用旧游标 400 |
+| 前端 | 输入框改「变更人（前缀）」；完整 id 仍可精确命中 |
+| 范围 | 不做多选/全文模糊/大小写不敏感/新索引 |
+
+验证：默认 541+43 / PG 581+3 / PG+Redis 584；ruff 211 / mypy 119；前端 40/204、build 2958。

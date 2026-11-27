@@ -55,7 +55,7 @@ export function ToolHistoryFilterBar({
         <div className="space-y-1">
           <div className="text-xs text-muted-foreground">变更人</div>
           <Input
-            aria-label="变更人"
+            aria-label="变更人前缀"
             className="w-36"
             placeholder="精确匹配"
             value={history.changedBy}

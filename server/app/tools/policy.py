@@ -194,7 +194,7 @@ class InMemoryToolSettingStore:
                 if row.tool_name == name
                 and (since is None or row.changed_at >= since)
                 and (until is None or row.changed_at < until)
-                and (changed_by is None or row.changed_by == changed_by)
+                and (changed_by is None or row.changed_by.startswith(changed_by))
                 and (source is None or row.source == source)
                 and (
                     before is None
@@ -227,7 +227,7 @@ class InMemoryToolSettingStore:
             if row.tool_name == name
             and (since is None or row.changed_at >= since)
             and (until is None or row.changed_at < until)
-            and (changed_by is None or row.changed_by == changed_by)
+            and (changed_by is None or row.changed_by.startswith(changed_by))
             and (source is None or row.source == source)
         )
 
@@ -363,7 +363,9 @@ class PostgresToolSettingStore:
         if until is not None:
             stmt = stmt.where(ToolSettingChangeRow.changed_at < until)
         if changed_by is not None:
-            stmt = stmt.where(ToolSettingChangeRow.changed_by == changed_by)
+            stmt = stmt.where(
+                ToolSettingChangeRow.changed_by.startswith(changed_by, autoescape=True)
+            )
         if source is not None:
             stmt = stmt.where(ToolSettingChangeRow.source == source)
         if before is not None:
@@ -428,7 +430,9 @@ class PostgresToolSettingStore:
         if until is not None:
             stmt = stmt.where(ToolSettingChangeRow.changed_at < until)
         if changed_by is not None:
-            stmt = stmt.where(ToolSettingChangeRow.changed_by == changed_by)
+            stmt = stmt.where(
+                ToolSettingChangeRow.changed_by.startswith(changed_by, autoescape=True)
+            )
         if source is not None:
             stmt = stmt.where(ToolSettingChangeRow.source == source)
         async with self._sessionmaker() as session:

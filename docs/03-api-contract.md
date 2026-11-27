@@ -656,7 +656,7 @@ Authorization: Bearer <admin-token>
 ```
 
 - 参数与 `/admin/tools/{name}/history` 相同（`changed_from`/`changed_to`，UTC 自然日，
-  两端同时提供、最多 365 天；`changed_by` 精确匹配、`source` 为 `tool|matrix`），不接收
+  两端同时提供、最多 365 天；`changed_by` 前缀匹配、`source` 为 `tool|matrix`），不接收
   `limit`/`cursor`；管理员角色，普通员工 403
 - CSV 列 `tool_name,changed_at,changed_by,source,before,after`；`before`/`after` 是
   排序后的 JSON 字符串，空快照为空；UTF-8 BOM + CRLF 与公式注入防护沿用 `csv_document`
@@ -1610,7 +1610,7 @@ Authorization: Bearer <admin token>
 - `changed_from` / `changed_to` 是 UTC 自然日（`YYYY-MM-DD`），两端必须同时提供；
   窗口为 `[from 00:00:00Z, to+1d 00:00:00Z)`，结束日整天包含（ADR-0098）。单端、倒置、
   或闭区间超过 365 天返回 `422 INVALID_RANGE`；不传时保持「最近 N 条」行为
-- `changed_by` 是精确匹配（1–64 字符）；`source` 只接受 `tool`/`matrix`/`rollback`，其他值 422。
+- `changed_by` 是前缀匹配（1–64 字符）；`source` 只接受 `tool`/`matrix`/`rollback`，其他值 422。
   两个过滤都不传时不收窄；`total` 与 `items` 都按过滤后的集合计算（ADR-0101）
 - 分页是 keyset：`cursor` 由上一页最后一条的 `(changed_at, id)` 生成，并与工具名、已应用日期窗口、
   变更人、来源、排序方向绑定；改任一筛选或 `order` 后复用旧 `cursor` 返回 `400 INVALID_CURSOR`。升级到包含 `order`/`source` 的版本后，部署前签发的在途游标会因指纹新增字段失效一次（即使未传 `source`），刷新/重开历史即恢复；不影响 session/approval 等其他游标。游标还带 `e`

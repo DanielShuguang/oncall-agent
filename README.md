@@ -168,7 +168,7 @@ oncall/
 
 | 模块 | 状态 | 验证方式 |
 |---|---|---|
-| 文档（12 篇 + 143 篇 ADR + 评测基线） | ✅ 完成 | — |
+| 文档（12 篇 + 144 篇 ADR + 评测基线） | ✅ 完成 | — |
 | 前端骨架（状态机 / SSE 客户端 / 页面 / 审批卡 / 运行回放 / 成本页） | ✅ 可用 | `tsc --noEmit`、`oxlint 0`、`oxfmt --check` 通过；`vitest` 39 files / 201 tests；`pnpm build` 成功（2957 modules） |
 | 后端骨架（事件契约 / SSE / 健康检查） | ✅ 可运行 | 默认 `pytest` **541 passed + 43 skipped**；设 `ONCALL_TEST_DATABASE_URL`（指向一个可清空的库）后 **581 passed + 3 skipped**，再加 `ONCALL_TEST_REDIS_URL` 为 **584 passed**（含并发 seq、pgvector 检索、可见性矩阵、会话历史隔离、审批并发与事务回滚、孤儿回收并发、保留清理契约与审批快照、引用快照与内容回收、个人预算与账本快照、工单自助查询、工单详情、会话列表/标题搜索/分页/重命名/移除/恢复/置顶、资产查询接表、运行过程回放与载荷上限、批量会话详情、工具配置变更历史、历史引用回填、已移除会话分页与搜索、已移除会话批量恢复、批量恢复逐条结果、会话恢复审计、会话恢复审计分页、恢复审计按 session 反查、恢复审计 CSV 导出、恢复审计列表总数、恢复审计统计、恢复审计统计按过滤、恢复审计按日期范围、审批积压与等待统计、审批统计分组、审批列表分页、已办审批按决议时间排序、已办审批筛选、审批列表导出 CSV、审批列表首屏总数、审批统计按小时分布、审批统计聚合导出、恢复审计统计导出、会话批量移除、会话置顶上限、置顶容量提示、置顶审计与分页、置顶审计日期过滤、置顶审计保留清理、置顶审计 CSV 导出、置顶审计统计、置顶审计统计跟随过滤、置顶审计统计 CSV 导出、置顶审计首屏总数、记住审计过滤与统计窗口、CSV 导出下载审计、计量一致性） |
 | 本地 JWT（W1 D2） | ✅ 已完成 | `tests/test_auth.py` 20 条：签发/验签、过期、alg=none、401 JSON、OpenAPI Bearer、run 归属隔离 |
@@ -257,11 +257,12 @@ oncall/
 | 已移除会话按移除时置顶过滤（ADR-0141） | ✅ 已完成 | `GET /sessions/hidden?was_pinned=true|false`；list/count/total 同口径；带过滤的游标 `w` 绑定过滤，过滤变化旧游标 400；前端折叠区「全部/已置顶/未置顶」；无迁移 |
 | 已移除会话过滤记忆（ADR-0142） | ✅ 已完成 | 折叠区记住「移除时是否置顶」；`oncall.hidden-pin-filter.v1` 只存 true/false；hidden.reset 保留过滤、切换账号清除；无迁移 |
 | 未恢复置顶解释按需显示（ADR-0143） | ✅ 已完成 | 恢复审计统计卡只在「未恢复置顶」大于 0 时显示原因解释；0 时仍保留指标，避免暗示异常；纯前端、无迁移 |
+| 工具历史变更人前缀过滤（ADR-0144） | ✅ 已完成 | `changed_by` 由精确等值改为前缀匹配（PG `LIKE ... ESCAPE`、内存 `startswith`）；完整 id 仍匹配自身；游标/total/导出 filters 口径不变；无迁移 |
 | 导出 CSV 内容哈希（W6 后补） | ✅ 已完成 | `export_audits.content_sha256` 记录服务端返回 CSV 的 SHA-256（含 BOM/CRLF），迁移 `0025` 只加可空列；管理员列表、审计 CSV 与页面短值展示；旧记录为空；不做 HMAC/签名、不在响应头返回哈希；[ADR-0097](docs/decisions/0097-export-content-hash.md) |
 | 工具变更历史日期范围（W6 后补） | ✅ 已完成 | `GET /admin/tools/{name}/history` 支持 `changed_from`/`changed_to`（UTC 自然日，两端同时、最多 365 天）；`[from 00:00Z, to+1d 00:00Z)` 窗口；内存/PG 同口径，无迁移；ToolsPage 历史 Dialog 增加应用/清除日期；[ADR-0098](docs/decisions/0098-tool-history-date-range.md) |
 | 工具变更历史 CSV 导出（W6 后补） | ✅ 已完成 | `GET /admin/tools/{name}/history/export` 与历史同日期窗口、最多 5000 行；CSV 六列、BOM/CRLF/公式防护；导出自身写 `resource=tool_setting_history` 下载审计（`row_count`/`content_sha256`），失败 503；`export_audits` CHECK 扩为 8 种（迁移 `0026`）；前端使用已应用日期并丢弃过期响应；[ADR-0099](docs/decisions/0099-tool-history-export.md) |
 | 工具变更历史分页与总数（W6 后补） | ✅ 已完成 | `GET /admin/tools/{name}/history` 增加 keyset `cursor`（`(changed_at,id)` 降序，绑定工具+日期指纹）与首屏 `total`；后续页 total=null，取满且有更多才给 `next_cursor`；非法/跨筛选游标 400；前端「共 N 条 · 已加载 M 条」与「加载更多」；无迁移；[ADR-0100](docs/decisions/0100-tool-history-pagination.md) |
-| 工具历史变更人/来源过滤（W6 后补） | ✅ 已完成 | `/history` 与 `/history/export` 增加 `changed_by`（精确匹配）与 `source`（`tool|matrix`）；列表 total、keyset 游标与导出审计 filters 都绑定完整筛选；前端变更人输入/来源下拉，应用/清除同时作用于列表与导出；无迁移；[ADR-0101](docs/decisions/0101-tool-history-filters.md) |
+| 工具历史变更人/来源过滤（W6 后补） | ✅ 已完成 | `/history` 与 `/history/export` 增加 `changed_by`（前缀匹配）与 `source`（`tool|matrix`）；列表 total、keyset 游标与导出审计 filters 都绑定完整筛选；前端变更人输入/来源下拉，应用/清除同时作用于列表与导出；无迁移；[ADR-0101](docs/decisions/0101-tool-history-filters.md) |
 | 审计日期预设记忆（W6 后补） | ✅ 已完成 | 只把快捷预设 ID 存浏览器 `localStorage`（`oncall.audit-date-preset.v1`），打开审计页自动应用；改动手填日期或清除会移除记忆，只改用户/会话过滤则保留；无效值与存储不可用静默回退；不跨设备、不记用户/会话过滤；无后端/迁移；[ADR-0075](docs/decisions/0075-audit-preset-memory.md) |
 | 窄屏会话抽屉（W6 后补） | ✅ 已完成 | `<640px` 标题栏菜单按钮打开复用的 `SessionList` 抽屉；遮罩/Escape/X/选择或新会话关闭；≥640px 恢复常驻侧栏；不复制列表状态、不持久化抽屉开合；焦点与滚动见 ADR-0077，左滑关闭见 ADR-0104；无过渡动画；无后端/迁移；[ADR-0076](docs/decisions/0076-session-drawer.md) |
 | 窄屏抽屉焦点陷阱（W6 后补） | ✅ 已完成 | 打开聚焦 X、Tab/Shift+Tab 在抽屉内循环、焦点在外时拉回；`overflow:hidden` + 遮罩 `touch-none`/抽屉 `overscroll-contain` 锁定背景滚动；窄屏 `role=dialog`+`aria-modal`；变宽自动关闭并把焦点移回搜索框；`nextFocusTarget` 纯函数 + 4 tests；不引依赖/无迁移；[ADR-0077](docs/decisions/0077-session-drawer-focus-trap.md) |
@@ -374,7 +375,7 @@ W6 基线（3 轮均值，mock 规则路径，口径见 [baseline-v1](docs/eval/
   `RUN_INTERRUPTED`（[ADR-0017](docs/decisions/0017-stale-run-recovery.md)），只收敛状态、
   不自动重试写工具；工单是否已创建仍需人工按 run_id 对账
 - 工具 schema 在管理页只读；配置覆盖只到「启用/角色」，且多副本部署最长 2s 生效（[ADR-0014](docs/decisions/0014-tool-policy-overrides.md)）
-- 工具配置变更历史只记管理 API：`changed_by` 是 JWT `sub`（没有姓名/部门目录），权限矩阵一次保存没有 batch id、只能按工具逐条看；保留 365 天（ADR-0129）/冷归档、批量回滚（回滚与差异预览见 ADR-0112/0113，回滚来源见 ADR-0114，导出见 ADR-0099，时间范围见 ADR-0098，分页见 ADR-0100，按人/来源过滤见 ADR-0101，最新/最早排序见 ADR-0106），直接改数据库也不会留下应用层记录；并发管理写入是 last-write-wins，`before` 不保证接上前一条 `after`；工具下线后只能通过 API 按旧名字查历史，管理页不再有入口（[ADR-0037](docs/decisions/0037-tool-setting-history.md)）
+- 工具配置变更历史只记管理 API：`changed_by` 是 JWT `sub`（没有姓名/部门目录），权限矩阵一次保存没有 batch id、只能按工具逐条看；保留 365 天（ADR-0129）/冷归档、批量回滚（回滚与差异预览见 ADR-0112/0113，回滚来源见 ADR-0114，导出见 ADR-0099，时间范围见 ADR-0098，分页见 ADR-0100，按人/来源过滤见 ADR-0101（前缀匹配见 ADR-0144），最新/最早排序见 ADR-0106），直接改数据库也不会留下应用层记录；并发管理写入是 last-write-wins，`before` 不保证接上前一条 `after`；工具下线后只能通过 API 按旧名字查历史，管理页不再有入口（[ADR-0037](docs/decisions/0037-tool-setting-history.md)）
 - 引用全文预览是按切片重组的正文，不是原始文件渲染（PDF 排版/表格样式会丢）；没有列表接口、只能凭已知
   `document_id` 打开（[ADR-0018](docs/decisions/0018-citation-fulltext-preview.md)）
 - 多轮上下文只有 3 轮 / 1200 字，追问判定是关键词启发式；连续追问的检索词按链累积（最多 80 字），

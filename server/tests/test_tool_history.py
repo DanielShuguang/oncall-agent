@@ -508,6 +508,14 @@ async def test_history_filters_by_changed_by_and_source(
     assert body["total"] == 2
     assert [item["id"] for item in body["items"]] == [3, 2]
 
+    by_prefix = await client.get(
+        "/api/admin/tools/query_cmdb/history?changed_by=admin_",
+        headers=ADMIN,
+    )
+    assert by_prefix.status_code == 200
+    assert by_prefix.json()["total"] == 3
+    assert [item["id"] for item in by_prefix.json()["items"]] == [3, 2, 1]
+
     matrix = await client.get(
         "/api/admin/tools/query_cmdb/history?changed_by=admin_1&source=matrix",
         headers=ADMIN,

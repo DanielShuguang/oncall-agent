@@ -255,7 +255,7 @@ oncall/
 | 恢复审计统计导出补未恢复置顶响应头（ADR-0139） | ✅ 已完成 | `GET /admin/session-restores/stats/export` 增加 `X-Export-Unrestored`，前端解析；旧后端缺头按 0；CSV/查询/窗口/权限/下载审计不变；无迁移；[ADR-0139](docs/decisions/0139-restore-stats-unrestored-header.md) |
 | 恢复审计统计卡显示未恢复置顶（ADR-0140） | ✅ 已完成 | 统计卡顶部五项汇总增加「未恢复置顶」，优先使用服务端 `unrestored`，旧后端回退 `sessions - repinned`；提示只解释原因；[ADR-0140](docs/decisions/0140-restore-audit-card-unrestored.md) |
 | 已移除会话按移除时置顶过滤（ADR-0141） | ✅ 已完成 | `GET /sessions/hidden?was_pinned=true|false`；list/count/total 同口径；带过滤的游标 `w` 绑定过滤，过滤变化旧游标 400；前端折叠区「全部/已置顶/未置顶」；无迁移 |
-| 已移除会话过滤记忆（ADR-0142） | ✅ 已完成 | 折叠区记住「移除时是否置顶」；`oncall.hidden-pin-filter.v1` 只存 true/false；reset/切换账号清除；无迁移 |
+| 已移除会话过滤记忆（ADR-0142） | ✅ 已完成 | 折叠区记住「移除时是否置顶」；`oncall.hidden-pin-filter.v1` 只存 true/false；hidden.reset 保留过滤、切换账号清除；无迁移 |
 | 导出 CSV 内容哈希（W6 后补） | ✅ 已完成 | `export_audits.content_sha256` 记录服务端返回 CSV 的 SHA-256（含 BOM/CRLF），迁移 `0025` 只加可空列；管理员列表、审计 CSV 与页面短值展示；旧记录为空；不做 HMAC/签名、不在响应头返回哈希；[ADR-0097](docs/decisions/0097-export-content-hash.md) |
 | 工具变更历史日期范围（W6 后补） | ✅ 已完成 | `GET /admin/tools/{name}/history` 支持 `changed_from`/`changed_to`（UTC 自然日，两端同时、最多 365 天）；`[from 00:00Z, to+1d 00:00Z)` 窗口；内存/PG 同口径，无迁移；ToolsPage 历史 Dialog 增加应用/清除日期；[ADR-0098](docs/decisions/0098-tool-history-date-range.md) |
 | 工具变更历史 CSV 导出（W6 后补） | ✅ 已完成 | `GET /admin/tools/{name}/history/export` 与历史同日期窗口、最多 5000 行；CSV 六列、BOM/CRLF/公式防护；导出自身写 `resource=tool_setting_history` 下载审计（`row_count`/`content_sha256`），失败 503；`export_audits` CHECK 扩为 8 种（迁移 `0026`）；前端使用已应用日期并丢弃过期响应；[ADR-0099](docs/decisions/0099-tool-history-export.md) |

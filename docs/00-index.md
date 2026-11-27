@@ -169,7 +169,7 @@
 | [0139](decisions/0139-restore-stats-unrestored-header.md) | 恢复审计统计导出补未恢复置顶响应头 | 统计导出增加 `X-Export-Unrestored`，前端解析；CSV/查询/窗口/权限/下载审计不变；无迁移 |
 | [0140](decisions/0140-restore-audit-card-unrestored.md) | 恢复审计统计卡显示未恢复置顶 | 顶部汇总五项，含未恢复置顶（优先服务端 `unrestored`，旧后端回退派生）；提示只解释原因；纯前端 |
 | [0141](decisions/0141-hidden-session-pin-filter.md) | 已移除会话按移除时置顶过滤 | `GET /sessions/hidden?was_pinned=`；list/count/total 同口径；游标 `w` 绑定过滤，旧无过滤游标仍可用 |
-| [0142](decisions/0142-hidden-pin-filter-memory.md) | 已移除会话过滤记忆 | 折叠区 `oncall.hidden-pin-filter.v1` 只记 true/false；reset/账号切换清除；搜索词不记 |
+| [0142](decisions/0142-hidden-pin-filter-memory.md) | 已移除会话过滤记忆 | 折叠区 `oncall.hidden-pin-filter.v1` 只记 true/false；reset 保留过滤、切换账号清除；搜索词不记 |
 
 > ADR 的写法：背景 → 方案对比 → 决策 → 后果。面试被问"为什么这么做"时，直接念 ADR。
 

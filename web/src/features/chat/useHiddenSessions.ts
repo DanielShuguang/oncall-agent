@@ -5,7 +5,7 @@ import {
   restoreSessions,
   type HiddenSession,
 } from '@/api/sessions';
-import { clearHiddenPinFilter, readHiddenPinFilter, writeHiddenPinFilter } from './hiddenPinFilter';
+import { readHiddenPinFilter, writeHiddenPinFilter } from './hiddenPinFilter';
 import { formatRestoreNotice } from './restoreNotice';
 
 export function useHiddenSessions(refreshSessions: () => void) {
@@ -52,9 +52,8 @@ export function useHiddenSessions(refreshSessions: () => void) {
     setHiddenSelected(new Set());
     updateHiddenQuery('');
     setHiddenDraftQuery('');
-    hiddenWasPinnedRef.current = null;
-    clearHiddenPinFilter();
-    setHiddenWasPinned(null);
+    // 隐藏会话后重置折叠区只是清理本次浏览状态；过滤是用户偏好，
+    // 必须保留到下次打开（切换账号才由 clearLocalPreferences 清理）。
     setHiddenNotice(null);
   };
 

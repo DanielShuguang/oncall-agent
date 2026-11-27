@@ -1,10 +1,12 @@
 /** 恢复审计顶部统计卡（ADR-0065/0066/0067/0070）。 */
 
+import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import type { SessionRestoreAuditFilters, SessionRestoreAuditStats } from '@/api/sessionAudits';
 import { AUDIT_STATS_DAYS, type AuditStatsDays } from './auditFilterMemory';
 import { countUnrestoredPins } from './restoreAuditStats';
+import { RESTORE_ACTIVE_DAYS, visibleRestoreDays } from './restoreAuditDays';
 
 interface AuditStatsCardProps {
   stats: SessionRestoreAuditStats | null;
@@ -31,7 +33,11 @@ export function AuditStatsCard({
   onChangeDays,
   onExport,
 }: AuditStatsCardProps) {
+  const [expandedDays, setExpandedDays] = useState(false);
   const unrestoredPins = stats ? countUnrestoredPins(stats) : 0;
+  const canExpandDays = Boolean(stats && stats.daily.length > RESTORE_ACTIVE_DAYS);
+  const showAllDays = expandedDays && canExpandDays;
+  const visibleDays = stats ? visibleRestoreDays(stats.daily, showAllDays) : [];
   return (
     <Card className="py-0">
       <CardContent className="space-y-3 p-3">
@@ -114,13 +120,15 @@ export function AuditStatsCard({
             {stats.daily.length > 0 ? (
               <div className="grid grid-cols-2 gap-x-4 gap-y-0.5 text-[11px] text-muted-foreground sm:grid-cols-5">
                 <span className="font-medium text-foreground">
-                  最近 {Math.min(7, stats.daily.length)} 个活动日
+                  {showAllDays
+                    ? `全部 ${stats.daily.length} 个活动日`
+                    : `最近 ${Math.min(RESTORE_ACTIVE_DAYS, stats.daily.length)} 个活动日`}
                 </span>
                 <span>恢复</span>
                 <span>会话</span>
                 <span>置顶</span>
                 <span>未恢复</span>
-                {stats.daily.slice(-7).map((day) => (
+                {visibleDays.map((day) => (
                   <div key={day.day} className="contents">
                     <span className="font-mono">{day.day.slice(5)}</span>
                     <span>{day.restores}</span>
@@ -130,6 +138,16 @@ export function AuditStatsCard({
                   </div>
                 ))}
               </div>
+            ) : null}
+            {canExpandDays ? (
+              <Button
+                variant="link"
+                size="sm"
+                className="h-auto p-0 text-[11px]"
+                onClick={() => setExpandedDays((value) => !value)}
+              >
+                {showAllDays ? '只看最近 7 个活动日' : `查看全部 ${stats.daily.length} 个活动日`}
+              </Button>
             ) : null}
           </div>
         ) : null}

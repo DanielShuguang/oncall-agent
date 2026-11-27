@@ -214,16 +214,19 @@ def _encode_session_cursor(
     session_id: str,
     *,
     pinned: bool | None = None,
+    was_pinned: bool | None = None,
 ) -> str:
     """会话列表的 keyset 游标：`(pinned, updated_at, session_id)`，base64(JSON)。
 
-    主列表带 `p`（ADR-0069）；已移除列表不传 `pinned`，保持旧的两字段形状。
+    主列表带 `p`（ADR-0069）；已移除列表带 `w`（ADR-0141），不传时保持旧形状。
     不用 `isoformat|session_id` 拼接，因为 session_id 由客户端生成（1–64 字符），
     可能包含分隔符。
     """
     data: dict[str, object] = {"t": updated_at.isoformat(), "s": session_id}
     if pinned is not None:
         data["p"] = pinned
+    if was_pinned is not None:
+        data["w"] = was_pinned
     raw = json.dumps(data, ensure_ascii=False)
     return base64.urlsafe_b64encode(raw.encode()).decode()
 
@@ -253,6 +256,29 @@ def _decode_session_cursor(cursor: str) -> tuple[datetime, str]:
     """解码已移除列表游标（两字段；多余的 `p` 被忽略）。"""
     updated_at, session_id, _ = _decode_session_cursor_pin(cursor)
     return updated_at, session_id
+
+
+def _decode_hidden_cursor(cursor: str, was_pinned: bool | None) -> tuple[datetime, str]:
+    """解码已移除列表游标，并校验 `was_pinned` 过滤（ADR-0141）。"""
+    try:
+        raw = base64.urlsafe_b64decode(cursor.encode()).decode()
+        data = json.loads(raw)
+        if not isinstance(data, dict):
+            raise ValueError("cursor must be an object")
+        hidden_at = datetime.fromisoformat(str(data["t"]))
+        session_id = data["s"]
+        if not isinstance(session_id, str) or not 1 <= len(session_id) <= 64:
+            raise ValueError("invalid session id")
+        if hidden_at.tzinfo is None:
+            raise ValueError("cursor datetime must be timezone-aware")
+        actual = data.get("w")
+        if actual is not None and not isinstance(actual, bool):
+            raise ValueError("invalid was_pinned flag")
+        if actual is not was_pinned:
+            raise ValueError("cursor filter mismatch")
+        return hidden_at.astimezone(UTC), session_id
+    except (ValueError, TypeError, KeyError, UnicodeDecodeError, binascii.Error) as exc:
+        raise ApiError(400, "INVALID_CURSOR", "cursor 无效，请从第一页重新拉取") from exc
 
 
 @router.get("/sessions")
@@ -322,6 +348,7 @@ async def list_hidden_sessions(
     limit: Annotated[int, Query(ge=1, le=50)] = 50,
     cursor: Annotated[str | None, Query(max_length=512)] = None,
     q: Annotated[str | None, Query(min_length=1, max_length=100)] = None,
+    was_pinned: Annotated[bool | None, Query()] = None,
 ) -> HiddenSessionListResponse:
     """当前用户从列表移除的会话，按移除时间倒序（ADR-0043 / ADR-0047）。
 
@@ -330,11 +357,12 @@ async def list_hidden_sessions(
 
     `q` 与主列表同口径：只匹配显示标题（自定义标题优先，否则首条非空问题），
     不搜回答正文；`cursor` 是 `(hidden_at, session_id)` 的 keyset 游标。
+    `was_pinned` 按移除时是否置顶过滤（ADR-0141），游标绑定该过滤。
     """
     before_hidden_at: datetime | None = None
     before_session_id: str | None = None
     if cursor:
-        before_hidden_at, before_session_id = _decode_session_cursor(cursor)
+        before_hidden_at, before_session_id = _decode_hidden_cursor(cursor, was_pinned)
     query = q.strip() if q is not None else None
     try:
         items = await store.list_hidden_sessions(
@@ -343,11 +371,13 @@ async def list_hidden_sessions(
             before_hidden_at=before_hidden_at,
             before_session_id=before_session_id,
             query=query or None,
+            was_pinned=was_pinned,
         )
         total = (
             await store.count_hidden_sessions(
                 user_id=identity.user_id,
                 query=query or None,
+                was_pinned=was_pinned,
             )
             if not cursor
             else None
@@ -358,7 +388,11 @@ async def list_hidden_sessions(
     if total is not None and total < len(items):
         total = None
     next_cursor = (
-        _encode_session_cursor(items[-1].hidden_at, items[-1].session_id)
+        _encode_session_cursor(
+            items[-1].hidden_at,
+            items[-1].session_id,
+            was_pinned=was_pinned,
+        )
         if len(items) == limit
         else None
     )

@@ -15,6 +15,8 @@ export function useHiddenSessions(refreshSessions: () => void) {
   const [hiddenError, setHiddenError] = useState<string | null>(null);
   // 已移除视图的搜索与分页（ADR-0047）：与主列表共用「标题匹配」口径
   const [hiddenQuery, setHiddenQuery] = useState('');
+  // 按移除时是否置顶过滤（ADR-0141）；游标在服务端绑定该过滤。
+  const [hiddenWasPinned, setHiddenWasPinned] = useState<boolean | null>(null);
   // 批量恢复期间用户仍可能改搜索词；重拉第一页必须用最新关键词，而不是提交时的闭包值。
   const hiddenQueryRef = useRef(hiddenQuery);
   const [hiddenDraftQuery, setHiddenDraftQuery] = useState('');
@@ -47,16 +49,17 @@ export function useHiddenSessions(refreshSessions: () => void) {
     setHiddenSelected(new Set());
     updateHiddenQuery('');
     setHiddenDraftQuery('');
+    setHiddenWasPinned(null);
     setHiddenNotice(null);
   };
 
-  const loadFirstPage = async (query: string) => {
+  const loadFirstPage = async (query: string, wasPinned: boolean | null) => {
     const requestId = ++hiddenRequest.current;
     setHiddenLoading(true);
     setHiddenLoadingMore(false);
     setHiddenError(null);
     try {
-      const page = await listHiddenSessions(50, null, query || null);
+      const page = await listHiddenSessions(50, null, query || null, wasPinned);
       if (requestId === hiddenRequest.current) {
         setHiddenSessions(page.items);
         setHiddenCursor(page.next_cursor);
@@ -83,7 +86,7 @@ export function useHiddenSessions(refreshSessions: () => void) {
     }
     setHiddenOpen(true);
     setHiddenNotice(null);
-    await loadFirstPage(hiddenQuery);
+    await loadFirstPage(hiddenQuery, hiddenWasPinned);
   };
 
   const onHiddenSearch = () => {
@@ -93,7 +96,16 @@ export function useHiddenSessions(refreshSessions: () => void) {
     setHiddenTotal(null);
     setHiddenSelected(new Set());
     setHiddenNotice(null);
-    void loadFirstPage(nextQuery);
+    void loadFirstPage(nextQuery, hiddenWasPinned);
+  };
+
+  const onHiddenWasPinnedChange = (value: boolean | null) => {
+    setHiddenWasPinned(value);
+    setHiddenCursor(null);
+    setHiddenTotal(null);
+    setHiddenSelected(new Set());
+    setHiddenNotice(null);
+    void loadFirstPage(hiddenQuery, value);
   };
 
   const onHiddenLoadMore = async () => {
@@ -102,7 +114,7 @@ export function useHiddenSessions(refreshSessions: () => void) {
     setHiddenLoadingMore(true);
     setHiddenError(null);
     try {
-      const page = await listHiddenSessions(50, hiddenCursor, hiddenQuery || null);
+      const page = await listHiddenSessions(50, hiddenCursor, hiddenQuery || null, hiddenWasPinned);
       if (requestId === hiddenRequest.current) {
         setHiddenSessions((prev) => [...prev, ...page.items]);
         setHiddenCursor(page.next_cursor);
@@ -173,7 +185,7 @@ export function useHiddenSessions(refreshSessions: () => void) {
       setHiddenLoadingMore(false);
       setHiddenSelected(new Set());
       refreshSessions();
-      await loadFirstPage(hiddenQueryRef.current);
+      await loadFirstPage(hiddenQueryRef.current, hiddenWasPinned);
     } catch (err) {
       setHiddenError(err instanceof Error ? err.message : '批量恢复失败');
     } finally {
@@ -188,6 +200,7 @@ export function useHiddenSessions(refreshSessions: () => void) {
     hiddenError,
     hiddenQuery,
     hiddenDraftQuery,
+    hiddenWasPinned,
     setHiddenDraftQuery,
     hiddenCursor,
     hiddenLoadingMore,
@@ -200,6 +213,7 @@ export function useHiddenSessions(refreshSessions: () => void) {
     onToggleHidden,
     onHiddenSearch,
     onHiddenLoadMore,
+    onHiddenWasPinnedChange,
     onRestoreSession,
     onHiddenToggleSelect,
     onHiddenToggleAll,

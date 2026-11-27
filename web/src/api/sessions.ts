@@ -115,10 +115,12 @@ export async function listHiddenSessions(
   limit = 50,
   cursor: string | null = null,
   query: string | null = null,
+  wasPinned: boolean | null = null,
 ): Promise<HiddenSessionPage> {
   const params = new URLSearchParams({ limit: String(limit) });
   if (cursor) params.set('cursor', cursor);
   if (query) params.set('q', query);
+  if (wasPinned !== null) params.set('was_pinned', String(wasPinned));
   return getJson<HiddenSessionPage>(`/sessions/hidden?${params.toString()}`);
 }
 

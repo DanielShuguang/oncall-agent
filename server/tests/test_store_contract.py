@@ -765,6 +765,12 @@ async def _exercise_restore_pin(store: RunStore) -> None:
         item.session_id: item for item in await store.list_hidden_sessions(user_id=user, limit=10)
     }
     assert hidden_a["sess_rp_a"].was_pinned is True
+    assert [
+        item.session_id
+        for item in await store.list_hidden_sessions(user_id=user, limit=10, was_pinned=True)
+    ] == ["sess_rp_a"]
+    assert await store.count_hidden_sessions(user_id=user, was_pinned=True) == 1
+    assert await store.count_hidden_sessions(user_id=user, was_pinned=False) == 0
     assert await store.unhide_session(user_id=user, session_id="sess_rp_a") is True
     restored = {item.session_id: item for item in await store.list_sessions(user_id=user, limit=10)}
     assert restored["sess_rp_a"].pinned is True
@@ -800,6 +806,12 @@ async def _exercise_restore_pin(store: RunStore) -> None:
             "sess_rp_e",
         }
         assert await store.pin_session(user_id=user, session_id="sess_rp_f") is True
+        pinned_hidden = {
+            item.session_id
+            for item in await store.list_hidden_sessions(user_id=user, limit=10, was_pinned=True)
+        }
+        assert pinned_hidden == {"sess_rp_c", "sess_rp_e"}
+        assert await store.count_hidden_sessions(user_id=user, was_pinned=True) == 2
         assert await store.unhide_sessions(
             user_id=user, session_ids=["sess_rp_e", "sess_rp_c"]
         ) == {"sess_rp_e", "sess_rp_c"}

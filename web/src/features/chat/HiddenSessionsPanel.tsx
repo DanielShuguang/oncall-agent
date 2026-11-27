@@ -13,6 +13,7 @@ interface HiddenSessionsPanelProps {
   notice: string | null;
   query: string;
   draftQuery: string;
+  wasPinned: boolean | null;
   hasMore: boolean;
   loadingMore: boolean;
   restoringId: string | null;
@@ -22,6 +23,7 @@ interface HiddenSessionsPanelProps {
   onToggle: () => void;
   onDraftChange: (value: string) => void;
   onSearch: () => void;
+  onWasPinnedChange: (value: boolean | null) => void;
   onLoadMore: () => void;
   onToggleSelect: (sessionId: string) => void;
   onToggleAll: () => void;
@@ -38,6 +40,7 @@ export function HiddenSessionsPanel({
   notice,
   query,
   draftQuery,
+  wasPinned,
   hasMore,
   loadingMore,
   restoringId,
@@ -47,6 +50,7 @@ export function HiddenSessionsPanel({
   onToggle,
   onDraftChange,
   onSearch,
+  onWasPinnedChange,
   onLoadMore,
   onToggleSelect,
   onToggleAll,
@@ -85,6 +89,22 @@ export function HiddenSessionsPanel({
               搜索
             </Button>
           </form>
+          <label className="flex items-center gap-1 text-xs text-muted-foreground">
+            移除时
+            <select
+              value={wasPinned === null ? 'all' : String(wasPinned)}
+              onChange={(event) =>
+                onWasPinnedChange(
+                  event.target.value === 'all' ? null : event.target.value === 'true',
+                )
+              }
+              className="rounded-md border bg-transparent px-1 py-0.5"
+            >
+              <option value="all">全部</option>
+              <option value="true">已置顶</option>
+              <option value="false">未置顶</option>
+            </select>
+          </label>
           <div className="flex items-center justify-between gap-1 px-1">
             <label className="flex items-center gap-1 text-[11px] text-muted-foreground">
               <input

@@ -696,6 +696,48 @@ async def test_hidden_sessions_paginate_and_search(
     assert bad.json()["code"] == "INVALID_CURSOR"
 
 
+async def test_hidden_sessions_filter_by_was_pinned(
+    client: AsyncClient, mem_store: InMemoryRunStore
+) -> None:
+    for session_id, message in (
+        ("sess_p1", "打印机离线"),
+        ("sess_p2", "VPN 掉线"),
+        ("sess_p3", "邮箱打不开"),
+    ):
+        await _run(mem_store, session_id, message)
+    assert (await client.post("/api/sessions/sess_p1/pin")).status_code == 204
+    assert (await client.post("/api/sessions/sess_p2/pin")).status_code == 204
+    for session_id in ("sess_p1", "sess_p2", "sess_p3"):
+        assert (await client.delete(f"/api/sessions/{session_id}")).status_code == 204
+
+    pinned = (await client.get("/api/sessions/hidden", params={"was_pinned": True})).json()
+    assert pinned["total"] == 2
+    assert {item["session_id"] for item in pinned["items"]} == {"sess_p1", "sess_p2"}
+    unpinned = (await client.get("/api/sessions/hidden", params={"was_pinned": False})).json()
+    assert unpinned["total"] == 1
+    assert [item["session_id"] for item in unpinned["items"]] == ["sess_p3"]
+
+    first = (
+        await client.get("/api/sessions/hidden", params={"limit": 1, "was_pinned": True})
+    ).json()
+    assert first["next_cursor"]
+    # 过滤变化后旧游标必须失效，避免不同集合间翻页。
+    cross = await client.get(
+        "/api/sessions/hidden",
+        params={"limit": 1, "cursor": first["next_cursor"]},
+    )
+    assert cross.status_code == 400
+    assert cross.json()["code"] == "INVALID_CURSOR"
+
+    unfiltered = (await client.get("/api/sessions/hidden", params={"limit": 1})).json()
+    mismatch = await client.get(
+        "/api/sessions/hidden",
+        params={"limit": 1, "was_pinned": True, "cursor": unfiltered["next_cursor"]},
+    )
+    assert mismatch.status_code == 400
+    assert mismatch.json()["code"] == "INVALID_CURSOR"
+
+
 async def test_restore_hidden_sessions_batch(
     client: AsyncClient, mem_store: InMemoryRunStore
 ) -> None:

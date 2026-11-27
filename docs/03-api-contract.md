@@ -36,7 +36,7 @@ Base：`/api`　鉴权：`Authorization: Bearer <token>`（v1 用本地签发的
 | POST | `/sessions/{session_id}/pin` | 置顶会话（幂等，204；单用户默认上限 50，`ONCALL_SESSION_PIN_LIMIT` 可配，超出 409） | W6 后补 |
 | DELETE | `/sessions/{session_id}/pin` | 取消置顶（幂等，204） | W6 后补 |
 | DELETE | `/sessions/{session_id}` | 从会话列表移除（软移除；不删 run/事件/审批，204；同事务清置顶） | W6 后补 |
-| GET | `/sessions/hidden` | 本人从列表移除的会话（游标分页 + 标题搜索 + 首屏总数，ADR-0043/0047/0134） | W6 后补 |
+| GET | `/sessions/hidden` | 本人从列表移除的会话（游标分页 + 标题搜索 + 移除时置顶过滤 + 首屏总数，ADR-0043/0047/0134/0141） | W6 后补 |
 | DELETE | `/sessions/{session_id}/hidden` | 恢复已移除的会话（只删 `hidden_sessions` 行，204） | W6 后补 |
 | POST | `/sessions/hide` | 批量从会话列表移除（最多 50，部分成功，返回逐条结果） | W6 后补 |
 | POST | `/sessions/hidden/restore` | 批量恢复已移除会话（最多 50，部分成功，返回逐条结果） | W6 后补 |
@@ -786,7 +786,7 @@ Content-Type: application/json
 ### 3.7 已移除会话的查看与恢复（ADR-0043 / ADR-0047 / ADR-0049）
 
 ```http
-GET /api/sessions/hidden?limit=20&cursor=eyJ0IjoiMjAyNi0xMS0xMlQwOTozMDowMFoiLCJzIjoic2Vzc18wMUgifQ&q=打印
+GET /api/sessions/hidden?limit=20&cursor=eyJ0IjoiMjAyNi0xMS0xMlQwOTozMDowMFoiLCJzIjoic2Vzc18wMUgifQ&q=打印&was_pinned=true
 Authorization: Bearer <token>
 ```
 
@@ -842,6 +842,9 @@ Content-Type: application/json
   （移除不删 run）
 - `was_pinned` 是移除时是否置顶（ADR-0108/0132），只读；恢复时按当前 `pin_limit` 与
   请求顺序尽力恢复，`true` 不保证一定恢复置顶。旧行默认 `false`，不回填
+- 查询参数 `was_pinned=true|false` 按移除时置顶过滤，缺省不过滤（ADR-0141）；`total` 与
+  列表同口径。带过滤的游标含 `w` 字段，游标与请求过滤不一致返回 `400 INVALID_CURSOR`；
+  无过滤的两字段旧游标继续可用，有过滤时必须重新拉第一页
 - 翻页期间恢复/移除会话会让列表变化，可能重复或跳过一页；刷新（重新展开）即重置。
   移除时间本身不会变（重复移除保留第一次时间），所以已加载页的游标仍然稳定
 - 非法 `cursor` 返回 `400 {"code":"INVALID_CURSOR"}`；`q` 超过 100 字符返回 422

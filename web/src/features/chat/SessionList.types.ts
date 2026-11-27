@@ -57,11 +57,13 @@ export interface SessionListProps {
   /** 已移除视图的搜索与分页（ADR-0047） */
   hiddenQuery: string;
   hiddenDraftQuery: string;
+  hiddenWasPinned: boolean | null;
   hiddenHasMore: boolean;
   hiddenLoadingMore: boolean;
   onHiddenDraftChange: (value: string) => void;
   onHiddenSearch: () => void;
   onHiddenLoadMore: () => void;
+  onHiddenWasPinnedChange: (value: boolean | null) => void;
   restoringId: string | null;
   /** 批量恢复（ADR-0049）：选中只覆盖当前已加载页 */
   restoringBatch: boolean;

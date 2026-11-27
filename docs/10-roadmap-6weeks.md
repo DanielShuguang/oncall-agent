@@ -2986,3 +2986,15 @@ ADR-0136/0137 已有按日与窗口 `unrestored`，ADR-0138 让提示优先使�
 验证：前端 39 files/200 tests、`tsc`、`oxlint` 0/0（161 files）、`oxfmt --check` 169 files、`build` 2957；后端沿用 540+43 / 580+3 / 583。
 
 详见 [ADR-0140](decisions/0140-restore-audit-card-unrestored.md)。
+
+## W6 后补：已移除会话按移除时置顶过滤（ADR-0141）
+
+已移除列表已有 `was_pinned` 与首屏总数，但只能逐条翻。ADR-0141 增加只读过滤：
+
+- `GET /sessions/hidden?was_pinned=true|false`，缺省不过滤；
+- 内存/PG 的 list、count、total 同口径；
+- 带过滤的游标含 `w`，过滤变化后旧游标 `400 INVALID_CURSOR`；无过滤旧游标兼容；
+- 折叠区「移除时：全部/已置顶/未置顶」，切换重置游标/总数/勾选，保留搜索词；
+- 无迁移、无索引。
+
+验证：默认 541+43、PG 581+3、PG+Redis 584；前端 39 files/201 tests、build 2957。

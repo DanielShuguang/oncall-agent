@@ -59,11 +59,13 @@ export function SessionList({
   hiddenNotice,
   hiddenQuery,
   hiddenDraftQuery,
+  hiddenWasPinned,
   hiddenHasMore,
   hiddenLoadingMore,
   onHiddenDraftChange,
   onHiddenSearch,
   onHiddenLoadMore,
+  onHiddenWasPinnedChange,
   restoringId,
   restoringBatch,
   hiddenSelected,
@@ -273,6 +275,7 @@ export function SessionList({
         notice={hiddenNotice}
         query={hiddenQuery}
         draftQuery={hiddenDraftQuery}
+        wasPinned={hiddenWasPinned}
         hasMore={hiddenHasMore}
         loadingMore={hiddenLoadingMore}
         restoringId={restoringId}
@@ -283,6 +286,7 @@ export function SessionList({
         onDraftChange={onHiddenDraftChange}
         onSearch={onHiddenSearch}
         onLoadMore={onHiddenLoadMore}
+        onWasPinnedChange={onHiddenWasPinnedChange}
         onToggleSelect={onHiddenToggleSelect}
         onToggleAll={onHiddenToggleAll}
         onRestoreSelected={onRestoreSelected}

@@ -125,11 +125,13 @@ export default function ChatPage() {
         hiddenNotice={hidden.hiddenNotice}
         hiddenQuery={hidden.hiddenQuery}
         hiddenDraftQuery={hidden.hiddenDraftQuery}
+        hiddenWasPinned={hidden.hiddenWasPinned}
         hiddenHasMore={hidden.hiddenCursor !== null}
         hiddenLoadingMore={hidden.hiddenLoadingMore}
         onHiddenDraftChange={hidden.setHiddenDraftQuery}
         onHiddenSearch={hidden.onHiddenSearch}
         onHiddenLoadMore={() => void hidden.onHiddenLoadMore()}
+        onHiddenWasPinnedChange={hidden.onHiddenWasPinnedChange}
         restoringId={hidden.restoringId}
         restoringBatch={hidden.restoringBatch}
         hiddenSelected={hidden.hiddenSelected}

@@ -787,6 +787,7 @@ class RunStore(Protocol):
         before_hidden_at: datetime | None = None,
         before_session_id: str | None = None,
         query: str | None = None,
+        was_pinned: bool | None = None,
     ) -> list[HiddenSessionSummary]:
         """列出该用户从列表移除的会话，按移除时间倒序（ADR-0043）。
 
@@ -799,7 +800,9 @@ class RunStore(Protocol):
         """
         ...
 
-    async def count_hidden_sessions(self, *, user_id: str, query: str | None = None) -> int:
+    async def count_hidden_sessions(
+        self, *, user_id: str, query: str | None = None, was_pinned: bool | None = None
+    ) -> int:
         """统计该用户当前从列表移除的会话数（ADR-0134）。
 
         与 `list_hidden_sessions` 同口径：没有 run 的残留行不计；`query` 仍是
@@ -1558,7 +1561,9 @@ class InMemoryRunStore:
             ]
             return len(candidates)
 
-    def _hidden_session_items(self, user_id: str, query: str | None) -> list[HiddenSessionSummary]:
+    def _hidden_session_items(
+        self, user_id: str, query: str | None, was_pinned: bool | None = None
+    ) -> list[HiddenSessionSummary]:
         by_session: dict[str, list[RunRecord]] = {}
         for record in self._runs.values():
             if record.user_id == user_id:
@@ -1585,6 +1590,8 @@ class InMemoryRunStore:
                     was_pinned=(user_id, session_id) in self._hidden_session_pins,
                 )
             )
+        if was_pinned is not None:
+            items = [item for item in items if item.was_pinned is was_pinned]
         if query:
             needle = query.lower()
             items = [
@@ -1603,9 +1610,10 @@ class InMemoryRunStore:
         before_hidden_at: datetime | None = None,
         before_session_id: str | None = None,
         query: str | None = None,
+        was_pinned: bool | None = None,
     ) -> list[HiddenSessionSummary]:
         async with self._lock:
-            items = self._hidden_session_items(user_id, query)
+            items = self._hidden_session_items(user_id, query, was_pinned)
             if before_hidden_at is not None and before_session_id is not None:
                 items = [
                     item
@@ -1614,9 +1622,11 @@ class InMemoryRunStore:
                 ]
             return items[:limit]
 
-    async def count_hidden_sessions(self, *, user_id: str, query: str | None = None) -> int:
+    async def count_hidden_sessions(
+        self, *, user_id: str, query: str | None = None, was_pinned: bool | None = None
+    ) -> int:
         async with self._lock:
-            return len(self._hidden_session_items(user_id, query))
+            return len(self._hidden_session_items(user_id, query, was_pinned))
 
     async def unhide_session(self, *, user_id: str, session_id: str) -> bool:
         return bool(await self.unhide_sessions(user_id=user_id, session_ids=[session_id]))
@@ -2810,6 +2820,7 @@ class PostgresRunStore:
         before_hidden_at: datetime | None = None,
         before_session_id: str | None = None,
         query: str | None = None,
+        was_pinned: bool | None = None,
     ) -> list[HiddenSessionSummary]:
         # 标题口径与 list_sessions 一致：自定义标题优先，否则最早一条非空 input。
         # 按 hidden_at 排序而不是最近活动时间——「已移除」视图是运维/找回场景。
@@ -2857,6 +2868,8 @@ class PostgresRunStore:
             )
             .where(HiddenSessionRow.user_id == user_id)
         )
+        if was_pinned is not None:
+            stmt = stmt.where(HiddenSessionRow.was_pinned == was_pinned)
         if query:
             # 与主列表同口径：strpos 保证 `%`/`_` 是字面量，同时匹配标题与首条问题
             needle = query.lower()
@@ -2900,7 +2913,9 @@ class PostgresRunStore:
             for row in rows
         ]
 
-    async def count_hidden_sessions(self, *, user_id: str, query: str | None = None) -> int:
+    async def count_hidden_sessions(
+        self, *, user_id: str, query: str | None = None, was_pinned: bool | None = None
+    ) -> int:
         # 与 list_hidden_sessions 同口径，但不取 run_count/游标：按 session_id 去重计数。
         ranked = (
             select(
@@ -2940,6 +2955,8 @@ class PostgresRunStore:
             )
             .where(HiddenSessionRow.user_id == user_id)
         )
+        if was_pinned is not None:
+            stmt = stmt.where(HiddenSessionRow.was_pinned == was_pinned)
         if query:
             needle = query.lower()
             stmt = stmt.where(

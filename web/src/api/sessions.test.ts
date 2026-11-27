@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { hideSessions, pinSession, unpinSession } from './sessions';
+import { hideSessions, listHiddenSessions, pinSession, unpinSession } from './sessions';
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -49,6 +49,26 @@ describe('session batch hide', () => {
     expect(fetchMock.mock.calls[0]?.[1]?.method).toBe('POST');
     expect(fetchMock.mock.calls[0]?.[1]?.body).toBe(
       JSON.stringify({ session_ids: ['sess_a', 'sess_b'] }),
+    );
+  });
+});
+
+describe('hidden sessions filter', () => {
+  it('按移除时置顶过滤并带上分页参数', async () => {
+    const fetchMock = vi.fn<typeof fetch>();
+    fetchMock.mockImplementation(
+      async () =>
+        new Response(JSON.stringify({ items: [], total: 0, next_cursor: null }), {
+          status: 200,
+          headers: { 'content-type': 'application/json' },
+        }),
+    );
+    vi.stubGlobal('fetch', fetchMock);
+
+    await listHiddenSessions(50, 'cursor-1', 'vpn', true);
+
+    expect(fetchMock.mock.calls[0]?.[0]).toBe(
+      '/api/sessions/hidden?limit=50&cursor=cursor-1&q=vpn&was_pinned=true',
     );
   });
 });

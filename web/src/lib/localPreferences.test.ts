@@ -17,6 +17,7 @@ import {
   APPROVAL_STATS_AUTO_REFRESH_STORAGE_KEY,
   APPROVAL_STATS_REFRESH_INTERVAL_STORAGE_KEY,
 } from '@/features/console/approvalStatsRefresh';
+import { HIDDEN_PIN_FILTER_STORAGE_KEY } from '@/features/chat/hiddenPinFilter';
 import { LAST_SESSION_KEY } from '@/features/chat/lastSession';
 import { clearLocalPreferences } from './localPreferences';
 
@@ -24,6 +25,7 @@ describe('clearLocalPreferences', () => {
   it('只清掉会话/审计相关的本地偏好', () => {
     const storage = new MemoryStorage();
     storage.setItem(LAST_SESSION_KEY, 'sess_1');
+    storage.setItem(HIDDEN_PIN_FILTER_STORAGE_KEY, 'true');
     storage.setItem(AUDIT_FILTER_MEMORY_KEY, '{"userId":"u_1","statsDays":7}');
     storage.setItem(AUDIT_DATE_PRESET_STORAGE_KEY, 'last7');
     storage.setItem(PIN_AUDIT_DATE_PRESET_STORAGE_KEY, 'last30');
@@ -42,6 +44,7 @@ describe('clearLocalPreferences', () => {
     clearLocalPreferences(storage);
 
     expect(storage.getItem(LAST_SESSION_KEY)).toBeNull();
+    expect(storage.getItem(HIDDEN_PIN_FILTER_STORAGE_KEY)).toBeNull();
     expect(storage.getItem(AUDIT_FILTER_MEMORY_KEY)).toBeNull();
     expect(storage.getItem(AUDIT_DATE_PRESET_STORAGE_KEY)).toBeNull();
     expect(storage.getItem(PIN_AUDIT_DATE_PRESET_STORAGE_KEY)).toBeNull();

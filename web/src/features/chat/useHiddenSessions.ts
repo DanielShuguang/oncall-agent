@@ -5,6 +5,7 @@ import {
   restoreSessions,
   type HiddenSession,
 } from '@/api/sessions';
+import { clearHiddenPinFilter, readHiddenPinFilter, writeHiddenPinFilter } from './hiddenPinFilter';
 import { formatRestoreNotice } from './restoreNotice';
 
 export function useHiddenSessions(refreshSessions: () => void) {
@@ -16,7 +17,7 @@ export function useHiddenSessions(refreshSessions: () => void) {
   // 已移除视图的搜索与分页（ADR-0047）：与主列表共用「标题匹配」口径
   const [hiddenQuery, setHiddenQuery] = useState('');
   // 按移除时是否置顶过滤（ADR-0141）；游标在服务端绑定该过滤。
-  const [hiddenWasPinned, setHiddenWasPinned] = useState<boolean | null>(null);
+  const [hiddenWasPinned, setHiddenWasPinned] = useState<boolean | null>(readHiddenPinFilter);
   // 批量恢复期间用户仍可能改搜索词；重拉第一页必须用最新关键词，而不是提交时的闭包值。
   const hiddenQueryRef = useRef(hiddenQuery);
   // 批量恢复期间用户可能切换过滤；恢复后重拉必须用最新值，而不是提交时闭包（ADR-0141）。
@@ -52,6 +53,7 @@ export function useHiddenSessions(refreshSessions: () => void) {
     updateHiddenQuery('');
     setHiddenDraftQuery('');
     hiddenWasPinnedRef.current = null;
+    clearHiddenPinFilter();
     setHiddenWasPinned(null);
     setHiddenNotice(null);
   };
@@ -104,6 +106,7 @@ export function useHiddenSessions(refreshSessions: () => void) {
 
   const onHiddenWasPinnedChange = (value: boolean | null) => {
     hiddenWasPinnedRef.current = value;
+    writeHiddenPinFilter(value);
     setHiddenWasPinned(value);
     setHiddenCursor(null);
     setHiddenTotal(null);

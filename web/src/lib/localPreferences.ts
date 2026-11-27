@@ -17,6 +17,7 @@ import { clearApprovalStatsGroup } from '@/features/console/approvalStatsGroup';
 import { clearApprovalFilterMemory } from '@/features/console/approvalFilterMemory';
 import { clearApprovalStatsWindow } from '@/features/console/approvalStatsWindow';
 import { clearPinAuditStatsWindow } from '@/features/console/pinAuditStatsWindow';
+import { clearHiddenPinFilter } from '@/features/chat/hiddenPinFilter';
 import { clearLastSession } from '@/features/chat/lastSession';
 
 export type PreferenceStorage = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>;
@@ -25,6 +26,7 @@ export type PreferenceStorage = Pick<Storage, 'getItem' | 'setItem' | 'removeIte
 export function clearLocalPreferences(storage: PreferenceStorage | null = defaultStorage()): void {
   if (!storage) return;
   clearLastSession(storage);
+  clearHiddenPinFilter(storage);
   clearAuditFilterMemory(storage);
   clearLastAuditDatePreset(storage);
   clearAuditDatePresetFor(PIN_AUDIT_DATE_PRESET_STORAGE_KEY, storage);

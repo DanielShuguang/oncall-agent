@@ -2998,3 +2998,13 @@ ADR-0136/0137 已有按日与窗口 `unrestored`，ADR-0138 让提示优先使�
 - 无迁移、无索引。
 
 验证：默认 541+43、PG 581+3、PG+Redis 584；前端 39 files/201 tests、build 2957。
+
+
+## W6 后补：已移除会话过滤记忆（ADR-0142）
+
+ADR-0141 的「移除时是否置顶」过滤原先只存在组件状态，刷新后回「全部」。ADR-0142 用
+`oncall.hidden-pin-filter.v1` 只记 `true`/`false`；`reset()` 与切换账号清除，搜索词不记。
+无后端、无迁移。
+
+验证：前端 40 files/204 tests、tsc、oxlint 163、format 171、build 2958；后端沿用
+541+43 / 581+3 / 584。

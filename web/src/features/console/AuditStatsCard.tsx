@@ -144,6 +144,7 @@ export function AuditStatsCard({
                 variant="link"
                 size="sm"
                 className="h-auto p-0 text-[11px]"
+                aria-expanded={showAllDays}
                 onClick={() => setExpandedDays((value) => !value)}
               >
                 {showAllDays ? '只看最近 7 个活动日' : `查看全部 ${stats.daily.length} 个活动日`}

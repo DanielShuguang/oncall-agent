@@ -264,6 +264,14 @@ export default function AuditPage() {
       )}
 
       <AuditStatsCard
+        key={JSON.stringify([
+          statsDays,
+          hasDateRange,
+          filters.userId,
+          filters.sessionId,
+          filters.restoredFrom,
+          filters.restoredTo,
+        ])}
         stats={stats}
         loading={statsLoading}
         error={statsError}

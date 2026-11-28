@@ -274,6 +274,24 @@ def test_finalize_caps_ticket_list_at_five() -> None:
     assert "先列最近 5 张" in answer
     assert answer.count("\n- ") == 5
 
+    filtered = initial_state(run_id="r2", user={"id": "u_102"}, query="已解决的工单")
+    filtered_tickets = [{**ticket, "status": "resolved"} for ticket in tickets[:2]]
+    filtered["tool_results"] = [
+        {
+            "tool": "query_tickets",
+            "status": "ok",
+            "result": {
+                "tickets": filtered_tickets,
+                "count": 2,
+                "total": 3,
+                "status": "resolved",
+            },
+        }
+    ]
+    filtered_answer, _ = compose_answer(filtered)
+    assert "你名下「已解决」工单共有 3 张" in filtered_answer
+    assert "先列最近 2 张" in filtered_answer
+
 
 def test_finalize_lists_multiple_assets_from_cmdb() -> None:
     state = initial_state(run_id="r1", user={"id": "u_102"}, query="打印机离线")

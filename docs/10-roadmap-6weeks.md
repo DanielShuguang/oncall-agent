@@ -3097,7 +3097,7 @@ ADR-0149 在回答层补摘要：
 |---|---|
 | 问题 | `query_tickets` 的 `count` 是本次返回条数（受 `limit` 影响），finalize 却当作总数 |
 | 仓储 | `count_for_requester(requester, *, status=None)`，内存/PG 与列表同过滤 |
-| 工具 | 列表结果增加 `total`；`count` 仍表示本次返回条数 |
-| 回答 | `total` 存在时「共有 N 张，先列最近 M 张」；缺失时回退旧文案 |
+| 工具 | 列表结果增加 `total` 与 `status`；`count` 仍表示本次返回条数 |
+| 回答 | `total` 存在时「共有 N 张，先列最近 M 张」；有 `status` 时标注「你名下「已解决」工单共有 N 张」，避免把筛选数说成全部；缺失时回退旧文案 |
 | 范围 | 只读、身份只来自 token；详情路径不变；无 API/迁移 |
 | 验证 | 默认 543+43 / PG 583+3 / PG+Redis 586；ruff 211 / format 211 / mypy 119 |

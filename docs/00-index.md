@@ -177,7 +177,7 @@
 | [0147](decisions/0147-hidden-session-query-memory.md) | 已移除会话搜索词按浏览器记住 | 独立 localStorage key；trim/100 字；空搜索删除；刷新/收起/隐藏保留；切账号清理；无接口/迁移 |
 | [0148](decisions/0148-create-ticket-description.md) | 工单创建收集问题描述 | `create_ticket` 增加可选 `description`（1–500 字）；规则/模型计划缺省用用户原句；写入 `tickets.description`，旧工单不回填；无迁移 |
 | [0149](decisions/0149-ticket-list-description.md) | 工单列表回答显示问题描述摘要 | 列表每张工单行尾追加 `问题：` 摘要（空白折叠、前 60 字）；描述与标题相同不重复；不改工具/API/表 |
-| [0150](decisions/0150-ticket-list-total.md) | 工单列表回答显示真实总数：`count_for_requester`、工具 `total`、finalize 用总数；无迁移 |
+| [0150](decisions/0150-ticket-list-total.md) | 工单列表回答显示真实总数：`count_for_requester`、工具 `total`/`status`、finalize 用总数并按状态标注；无迁移 |
 
 > ADR 的写法：背景 → 方案对比 → 决策 → 后果。面试被问"为什么这么做"时，直接念 ADR。
 

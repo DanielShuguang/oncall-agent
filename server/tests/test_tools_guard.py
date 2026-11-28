@@ -271,6 +271,8 @@ async def test_query_tickets_only_returns_callers_tickets(
     tickets = res.result["tickets"]
     assert [ticket["id"] for ticket in tickets] == [own["id"]]
     assert tickets[0]["requester"] == "u_102"
+    assert res.result["total"] == 1
+    assert res.result["status"] is None
 
 
 async def test_query_tickets_normalizes_and_rejects_malformed_ticket_id(

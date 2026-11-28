@@ -15,10 +15,10 @@
 ## 决策
 
 1. `TicketRepository` 增加 `count_for_requester(requester, *, status=None)`；内存与 PG 同口径过滤。
-2. `query_tickets` 列表结果增加 `total`；`count` 保持“本次返回条数”，不改变旧字段语义。
-3. finalize 优先用整数 `total`：
-   - `total > len(shown)` 时 `你名下共有 N 张工单，先列最近 M 张：`；
-   - `total == len(shown)` 时 `你名下共有 N 张工单：`；
+2. `query_tickets` 列表结果增加 `total` 与 `status`；`count` 保持“本次返回条数”，不改变旧字段语义。
+3. finalize 优先用整数 `total`，并在有 `status` 时给总数加状态限定（避免把“符合条件的 N 张”说成“全部 N 张”）：
+   - `total > len(shown)` 时 `你名下「已解决」工单共有 N 张，先列最近 M 张：`（无 status 为 `你名下共有 N 张工单`）；
+   - `total == len(shown)` 时同理；
    - 缺少 `total`（旧工具结果/测试夹具）时保留旧文案，兼容回放。
 4. 只读、身份仍只来自 `identity.user_id`；不新增 API/迁移。
 
@@ -31,7 +31,8 @@
 ## 验证
 
 - `test_tickets.py` 覆盖内存计数与 status 过滤；`test_tickets_pg.py` 覆盖 PG 计数。
-- `test_agent_graph.py` 的 cap 用例断言“共有 10 张”且只列 5 行；旧无 `total` 夹具保留回退。
+- `test_agent_graph.py` 的 cap 用例断言“共有 10 张”且只列 5 行；另断言 `status=resolved` 时“你名下「已解决」工单共有 3 张”。
+- `test_tools_guard.py` 断言列表结果带 `total`，未过滤时 `status` 为 `None`。
 - 默认 543+43 / PG 583+3 / PG+Redis 586；ruff 211 / format 211 / mypy 119。
 
 ## 待定

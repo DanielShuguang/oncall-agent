@@ -191,15 +191,22 @@ def _tickets_answer(state: AgentState) -> str | None:
     if not shown:
         return "工单信息暂时没查到，请稍后重试或联系 IT 服务台。"
     total = result.get("total") if isinstance(result, dict) else None
+    applied_status = result.get("status") if isinstance(result, dict) else None
+    status_label = (
+        _TICKET_STATUS_LABELS.get(applied_status, applied_status)
+        if isinstance(applied_status, str) and applied_status
+        else None
+    )
+    subject = f"你名下「{status_label}」工单" if status_label else "你名下"
     if isinstance(total, int) and total >= len(shown):
         if total > len(shown):
-            header = f"你名下共有 {total} 张工单，先列最近 {len(shown)} 张："
+            header = f"{subject}共有 {total} 张工单，先列最近 {len(shown)} 张："
         else:
-            header = f"你名下共有 {total} 张工单："
+            header = f"{subject}共有 {total} 张工单："
     elif len(shown) < len(tickets):
-        header = f"你名下最近有 {len(tickets)} 张工单，先列最近 {len(shown)} 张："
+        header = f"{subject}最近有 {len(tickets)} 张工单，先列最近 {len(shown)} 张："
     else:
-        header = f"你名下最近有 {len(tickets)} 张工单："
+        header = f"{subject}最近有 {len(tickets)} 张工单："
     lines = [header]
     for ticket in shown:
         status = str(ticket.get("status") or "")

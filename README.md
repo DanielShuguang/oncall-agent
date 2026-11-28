@@ -263,7 +263,7 @@ oncall/
 | 已移除会话搜索词按浏览器记住（ADR-0147） | ✅ 已完成 | 独立 localStorage key；trim/最长 100 字；空搜索删除；刷新/收起/隐藏后保留；切换账号清理；无接口/迁移；[ADR-0147](docs/decisions/0147-hidden-session-query-memory.md) |
 | 工单创建收集问题描述（ADR-0148） | ✅ 已完成 | `create_ticket` 增加可选 `description`（1–500 字）；规则/模型计划缺省时用用户原句补齐；`tickets.description` 落库，详情可展示；旧工单不回填；无迁移；[ADR-0148](docs/decisions/0148-create-ticket-description.md) |
 | 工单列表显示问题摘要（ADR-0149） | ✅ 已完成 | `query_tickets` 的列表回答在标题后追加 `问题：` 摘要（空白折叠、前 60 字）；描述与标题相同不重复；纯回答层，无迁移；[ADR-0149](docs/decisions/0149-ticket-list-description.md) |
-| 工单列表回答显示真实总数（ADR-0150） | ✅ 已完成 | `query_tickets` 列表结果增加 `total`；finalize 用真实总数，`count` 仍是本次返回条数；无迁移；[ADR-0150](docs/decisions/0150-ticket-list-total.md) |
+| 工单列表回答显示真实总数（ADR-0150） | ✅ 已完成 | `query_tickets` 列表结果增加 `total` 与 `status`；finalize 用真实总数并在状态过滤时标注「已解决」等限定，`count` 仍是本次返回条数；无迁移；[ADR-0150](docs/decisions/0150-ticket-list-total.md) |
 | 导出 CSV 内容哈希（W6 后补） | ✅ 已完成 | `export_audits.content_sha256` 记录服务端返回 CSV 的 SHA-256（含 BOM/CRLF），迁移 `0025` 只加可空列；管理员列表、审计 CSV 与页面短值展示；旧记录为空；不做 HMAC/签名、不在响应头返回哈希；[ADR-0097](docs/decisions/0097-export-content-hash.md) |
 | 工具变更历史日期范围（W6 后补） | ✅ 已完成 | `GET /admin/tools/{name}/history` 支持 `changed_from`/`changed_to`（UTC 自然日，两端同时、最多 365 天）；`[from 00:00Z, to+1d 00:00Z)` 窗口；内存/PG 同口径，无迁移；ToolsPage 历史 Dialog 增加应用/清除日期；[ADR-0098](docs/decisions/0098-tool-history-date-range.md) |
 | 工具变更历史 CSV 导出（W6 后补） | ✅ 已完成 | `GET /admin/tools/{name}/history/export` 与历史同日期窗口、最多 5000 行；CSV 六列、BOM/CRLF/公式防护；导出自身写 `resource=tool_setting_history` 下载审计（`row_count`/`content_sha256`），失败 503；`export_audits` CHECK 扩为 8 种（迁移 `0026`）；前端使用已应用日期并丢弃过期响应；[ADR-0099](docs/decisions/0099-tool-history-export.md) |

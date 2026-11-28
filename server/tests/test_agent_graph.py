@@ -261,6 +261,31 @@ def test_finalize_answers_ticket_status_from_tool_result() -> None:
     assert long_answer.count("问题：") == 0
     assert long_title[:60] in long_answer
 
+    # 未分配工单不应伪造「处理人」；ADR-0152 决策 2
+    unassigned_state = initial_state(run_id="r5", user={"id": "u_102"}, query="我的工单")
+    unassigned_state["tool_results"] = [
+        {
+            "tool": "query_tickets",
+            "status": "ok",
+            "result": {
+                "tickets": [
+                    {
+                        "id": "TCK-UNASSIGNED",
+                        "title": "显示器闪烁",
+                        "description": "外接显示器间歇闪烁",
+                        "priority": "P3",
+                        "status": "open",
+                        "created_at": "2026-11-12T09:00:00+00:00",
+                    }
+                ],
+                "count": 1,
+            },
+        }
+    ]
+    unassigned_answer, _ = compose_answer(unassigned_state)
+    assert "TCK-UNASSIGNED" in unassigned_answer
+    assert "处理人" not in unassigned_answer
+
 
 def test_finalize_handles_empty_and_failed_ticket_query() -> None:
     empty = initial_state(run_id="r1", user={"id": "u_102"}, query="我的工单")

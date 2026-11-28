@@ -23,6 +23,7 @@ from app.agent.nodes.classify import (
     INTENT_TICKET,
     classify_incident,
     ticket_id_from_query,
+    ticket_status_from_query,
     wants_ticket_status,
 )
 from app.agent.nodes.json_utils import extract_json_object
@@ -73,7 +74,14 @@ def rule_plan(state: AgentState) -> list[dict[str, Any]]:
         )
     elif "query_tickets" not in blocked and wants_ticket_status(query):
         ticket_id = ticket_id_from_query(query)
-        args = {"ticket_id": ticket_id} if ticket_id is not None else {"limit": 5}
+        args: dict[str, Any]
+        if ticket_id is not None:
+            args = {"ticket_id": ticket_id}
+        else:
+            args = {"limit": 5}
+            status = ticket_status_from_query(query)
+            if status is not None:
+                args["status"] = status
         plan.append(
             {
                 "tool": "query_tickets",

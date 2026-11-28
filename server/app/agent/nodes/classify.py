@@ -53,6 +53,23 @@ TICKET_STATUS_KEYWORDS = (
     "修好没",
 )
 
+#: 工单列表的显式状态词。只收明确状态，避免把「处理到哪」误判成 in_progress。
+TICKET_STATUS_FILTERS: tuple[tuple[str, tuple[str, ...]], ...] = (
+    ("closed", ("已关闭", "关闭了", "关单了")),
+    ("resolved", ("已解决", "解决了", "已完成", "处理完了")),
+    ("in_progress", ("处理中", "正在处理", "进行中", "已受理")),
+    ("open", ("待处理", "未处理", "还没处理", "排队中")),
+)
+
+
+def ticket_status_from_query(query: str) -> str | None:
+    """从「已解决/处理中/待处理」等明确状态词推导 query_tickets 的 status。"""
+    for status, keywords in TICKET_STATUS_FILTERS:
+        if any(keyword in query for keyword in keywords):
+            return status
+    return None
+
+
 #: 即使句子里有状态问法，这些明确动作仍按开单处理（R10：写操作必须明确表达）。
 EXPLICIT_CREATE_MARKERS = (
     "开单",
@@ -173,6 +190,9 @@ def ticket_id_from_query(query: str) -> str | None:
 def wants_ticket_status(query: str) -> bool:
     """问的是「我已有的工单处理到哪了」，不是要新开单。"""
     if any(keyword in query for keyword in TICKET_STATUS_KEYWORDS):
+        return True
+    # 「已解决的工单」「处理中的工单」：显式状态词本身就是查单意图。
+    if ticket_status_from_query(query) is not None:
         return True
     # 带具体单号：即使没有「进度」词，也是在追问这张单（ADR-0038）。
     if ticket_id_from_query(query) is not None:

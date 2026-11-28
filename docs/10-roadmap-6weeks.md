@@ -3134,3 +3134,18 @@ ADR-0149 在回答层补摘要：
 | 回答 | 创建日期后追加「完成：YYYY-MM-DD」；未解决不显示 |
 | 范围 | 只读回答层；无迁移/API/前端 |
 | 验证 | 默认 543+43；ruff 211 / format 211 / mypy 119 |
+
+---
+
+### W6 后补：工单查询按状态词过滤（ADR-0154）
+
+`query_tickets` 的 schema 从 ADR-0029 起就支持 `status`，但规则计划只传 `limit`；
+「我已解决的工单」「处理中的工单」会列出名下全部。
+
+| 事项 | 落地 |
+|---|---|
+| 状态词 | `classify.py` 的 `TICKET_STATUS_FILTERS`：已解决/已完成→resolved，处理中/进行中→in_progress，待处理/未处理→open，已关闭/关单→closed |
+| 意图 | `wants_ticket_status()` 把显式状态词也视为查单；「处理到哪」不带状态，仍查全部 |
+| 计划 | `rule_plan` 列表分支带 `status`；有 `ticket_id` 时按单号查详情，不带状态 |
+| 范围 | 只改规则计划；工具 schema/仓储/API 未改；无迁移 |
+| 验证 | 默认 544+43 / PG 584+3 / PG+Redis 587；ruff 211 / format 211 / mypy 119 |

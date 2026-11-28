@@ -204,6 +204,21 @@ async def test_rule_plan_queries_tickets_for_status_question() -> None:
     assert plan[0]["args"]["description"] == "帮我报修打印机"
 
 
+def test_rule_plan_filters_ticket_list_by_status_words() -> None:
+    cases = {
+        "我已解决的工单": "resolved",
+        "处理中的工单": "in_progress",
+        "还没处理的工单": "open",
+        "已关闭的工单": "closed",
+    }
+    for query, status in cases.items():
+        state = initial_state(run_id="r-status", user={"id": "u_102"}, query=query)
+        state["intent"] = "knowledge"
+        plan = rule_plan(state)
+        assert [call["tool"] for call in plan] == ["query_tickets"]
+        assert plan[0]["args"] == {"limit": 5, "status": status}
+
+
 def test_finalize_answers_ticket_status_from_tool_result() -> None:
     state = initial_state(run_id="r1", user={"id": "u_102"}, query="我的工单到哪了")
     state["tool_results"] = [

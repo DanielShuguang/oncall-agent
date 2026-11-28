@@ -199,7 +199,9 @@ async def test_rule_plan_queries_tickets_for_status_question() -> None:
 
     write_state = initial_state(run_id="r2", user={"id": "u_102"}, query="帮我报修打印机")
     write_state["intent"] = "ticket_create"
-    assert [call["tool"] for call in rule_plan(write_state)] == ["create_ticket"]
+    plan = rule_plan(write_state)
+    assert [call["tool"] for call in plan] == ["create_ticket"]
+    assert plan[0]["args"]["description"] == "帮我报修打印机"
 
 
 def test_finalize_answers_ticket_status_from_tool_result() -> None:

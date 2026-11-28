@@ -850,7 +850,8 @@ ADR-0029 只回答「最近 N 张的摘要」：用户从回答里拿到单号�
 （106 files）通过；前端未改，仍 **65 tests / 13 files**。无迁移，检索/提示词/多轮历史未改。
 
 已知边界：只查本人、只能按单号精确查；描述最多展示 200 字，且只展示 `tickets` 表里已有的值
-（`create_ticket` 暂不收集 description，自建单没有「问题」行）；状态中文映射仍写死在
+（当时 `create_ticket` 不收集 description，自建单没有「问题」行；后由
+[ADR-0148](decisions/0148-create-ticket-description.md) 补上）；状态中文映射仍写死在
 `finalize`；单号可枚举但被 requester 过滤挡住；编辑/关闭工单属写操作，未设计。
 详见 [ADR-0038](decisions/0038-ticket-detail.md)。
 
@@ -3062,3 +3063,15 @@ ADR-0118 只记住五个 UTC 预设；手填非预设区间刷新即丢。ADR-01
 - 切换账号由 `clearLocalPreferences` 清理；存储不可用时静默回退，搜索仍按当前输入工作。
 - 范围：纯前端；不改查询契约/分页/游标/置顶过滤；无迁移。
 - 验证：前端 42 files / 212 tests；`tsc`、`oxlint` 0/0（167 files）、`oxfmt --check` 175 files、`build` 2960 modules；后端未改 541+43 / 581+3 / 584。
+
+---
+
+## W6 后补：工单创建收集问题描述（ADR-0148）
+
+`create_ticket` 原先只收标题/分类/优先级/资产，`tickets.description` 永远为空，自建工单详情没有「问题」行。本轮补上可选描述：
+
+- `input_schema` 增加可选 `description`（1–500 字）；规则计划与模型计划缺省时用用户原句（截 500）补齐，模型显式值优先。
+- `TicketRepository.create` 内存/PG 都写入 `tickets.description`；详情仍按 ADR-0038 展示，列表不展示描述。
+- 旧工单不回填；描述与标题同边界（用户原句，最多 500 字），不新增脱敏/编辑能力。
+- 范围：工具参数 + 计划 + 仓储；无迁移，不改审批/权限/回答格式。
+- 验证：默认 542+43 / PG 582+3 / PG+Redis 585；`test_tickets.py`、`test_agent_graph.py`、`test_playbooks.py` 定向 25 passed；ruff 211 / format 211 / mypy 119。

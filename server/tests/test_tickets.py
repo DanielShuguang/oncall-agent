@@ -7,6 +7,22 @@ import asyncio
 from app.tools.tickets import InMemoryTicketRepository
 
 
+async def test_create_persists_description() -> None:
+    repo = InMemoryTicketRepository()
+    created = await repo.create(
+        title="打印机离线",
+        description="三楼打印机无法连接网络，重启无效",
+        category="hardware",
+        priority="P2",
+        requester="u_102",
+    )
+
+    assert created["description"] == "三楼打印机无法连接网络，重启无效"
+    found = await repo.get_for_requester("u_102", created["id"])
+    assert found is not None
+    assert found["description"] == "三楼打印机无法连接网络，重启无效"
+
+
 async def test_list_for_requester_only_returns_own_tickets() -> None:
     repo = InMemoryTicketRepository()
     own = await repo.create(

@@ -41,7 +41,11 @@ async def test_pg_lists_only_requesters_tickets_in_created_order(
         title="打印机离线", category="hardware", priority="P2", requester="u_102"
     )
     second = await pg_tickets.create(
-        title="VPN 连不上", category="network", priority="P1", requester="u_102"
+        title="VPN 连不上",
+        description="VPN 连不上，远程办公受影响",
+        category="network",
+        priority="P1",
+        requester="u_102",
     )
     await pg_tickets.create(
         title="别人的工单", category="hardware", priority="P3", requester="u_205"
@@ -61,11 +65,10 @@ async def test_pg_lists_only_requesters_tickets_in_created_order(
     detail = await pg_tickets.get_for_requester("u_102", second["id"])
     assert detail is not None
     assert detail["id"] == second["id"]
-    # 详情要带出创建时未收集、但表里可能已有的描述与处理人
+    # 详情要带出创建时收集的描述，以及后续由 IT 写入的处理人
     async with pg_tickets._sessionmaker() as session, session.begin():
         row = await session.get(Ticket, second["id"])
         assert row is not None
-        row.description = "VPN 连不上，远程办公受影响"
         row.assignee = "u_902"
     detail = await pg_tickets.get_for_requester("u_102", second["id"])
     assert detail is not None

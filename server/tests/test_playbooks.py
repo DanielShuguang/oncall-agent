@@ -63,6 +63,8 @@ async def test_three_playbooks_run_back_to_back(
     assert resolved.status_code == 200
     assert resolved.json()["run_status"] == "completed"
     assert mem_tickets.count() == 1
+    created = await mem_tickets.list_for_requester("u_102")
+    assert created[0]["description"] == "帮我申请开通 VPN 权限"
 
     # ③ 知识问答：纯 RAG，带引用
     vpn = await _run(client, "VPN 连不上怎么办", session_id="sess_p3")

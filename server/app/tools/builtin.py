@@ -43,6 +43,7 @@ async def query_cmdb(*, asset_id: str | None = None, identity: Identity) -> dict
 async def create_ticket(
     *,
     title: str,
+    description: str | None = None,
     category: str,
     priority: str,
     asset_id: str | None = None,
@@ -55,6 +56,7 @@ async def create_ticket(
     """
     return await get_ticket_repository().create(
         title=title,
+        description=description,
         category=category,
         priority=priority,
         requester=identity.user_id,
@@ -158,6 +160,12 @@ def build_registry() -> ToolRegistry:
                 "type": "object",
                 "properties": {
                     "title": {"type": "string", "description": "工单标题"},
+                    "description": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 500,
+                        "description": "问题描述；写清现象、范围与已尝试步骤",
+                    },
                     "category": {"type": "string", "description": "问题分类"},
                     "priority": {
                         "type": "string",

@@ -56,6 +56,7 @@ def rule_plan(state: AgentState) -> list[dict[str, Any]]:
                 "tool": "create_ticket",
                 "args": {
                     "title": query[:100],
+                    "description": query[:500],
                     "category": incident,
                     "priority": "P2",
                 },
@@ -186,7 +187,9 @@ async def _calls_from_text(
         raw_args = item.get("args")
         args: dict[str, Any] = dict(raw_args) if isinstance(raw_args, dict) else {}
         if tool == "create_ticket":
-            args.setdefault("title", str(state.get("query", ""))[:100])
+            query = str(state.get("query", ""))
+            args.setdefault("title", query[:100])
+            args.setdefault("description", query[:500])
             args.setdefault("category", incident)
             args.setdefault("priority", "P2")
 

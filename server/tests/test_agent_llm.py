@@ -179,9 +179,9 @@ async def test_plan_normalizes_ticket_description() -> None:
     gateway = FakeGateway(
         {
             Purpose.PLAN: [
-                '{"calls":[{"tool":"create_ticket","args":{"title":"x",'
+                '{"calls":[{"tool":"create_ticket","args":{"title":null,'
                 '"description":"   ","category":"hardware","priority":"P2"}}]}',
-                '{"calls":[{"tool":"create_ticket","args":{"title":"x",'
+                '{"calls":[{"tool":"create_ticket","args":{"title":"' + "t" * 120 + '",'
                 '"description":"' + "y" * 600 + '","category":"hardware","priority":"P2"}}]}',
             ]
         }
@@ -190,10 +190,12 @@ async def test_plan_normalizes_ticket_description() -> None:
 
     fallback = await plan_node(state, _deps(gateway))
     assert fallback["plan_source"] == "llm"
+    assert fallback["plan"][0]["args"]["title"] == "帮我报修打印机"
     assert fallback["plan"][0]["args"]["description"] == "帮我报修打印机"
 
     clamped = await plan_node(state, _deps(gateway))
     assert clamped["plan_source"] == "llm"
+    assert clamped["plan"][0]["args"]["title"] == "t" * 100
     assert clamped["plan"][0]["args"]["description"] == "y" * 500
 
 

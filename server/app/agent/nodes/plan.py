@@ -188,14 +188,18 @@ async def _calls_from_text(
         args: dict[str, Any] = dict(raw_args) if isinstance(raw_args, dict) else {}
         if tool == "create_ticket":
             query = str(state.get("query", ""))
-            args.setdefault("title", query[:100])
+            title = args.get("title")
+            if not isinstance(title, str) or not title.strip():
+                args["title"] = query[:100]
+            else:
+                # 模型偶尔会忽略 schema 的 maxLength；截断而不是丢弃整条调用
+                args["title"] = title[:100]
             args.setdefault("category", incident)
             args.setdefault("priority", "P2")
             description = args.get("description")
             if not isinstance(description, str) or not description.strip():
                 args["description"] = query[:500]
             else:
-                # 模型偶尔会忽略 schema 的 maxLength；截断而不是丢弃整条调用
                 args["description"] = description[:500]
 
         try:

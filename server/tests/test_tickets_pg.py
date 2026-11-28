@@ -77,3 +77,6 @@ async def test_pg_lists_only_requesters_tickets_in_created_order(
     assert await pg_tickets.get_for_requester("u_205", second["id"]) is None
     assert await pg_tickets.get_for_requester("u_102", "TCK-DEADBEEF") is None
     assert await pg_tickets.list_for_requester("u_102", status="resolved") == []
+    assert await pg_tickets.count_for_requester("u_102") == 2
+    assert await pg_tickets.count_for_requester("u_102", status="open") == 2
+    assert await pg_tickets.count_for_requester("u_102", status="resolved") == 0

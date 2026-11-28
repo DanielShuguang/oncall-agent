@@ -3088,3 +3088,16 @@ ADR-0149 在回答层补摘要：
 - 标题仍显示前 60 字，但比较使用完整标题；完整描述仍在详情里看。
 - 范围：纯回答层；不改工具 schema / API / 表 / 审批；无迁移。
 - 验证：默认 543+43 / PG 583+3 / PG+Redis 586；`test_agent_graph.py` 19 passed；ruff 211 / format 211 / mypy 119；前端未改 42/212、build 2960。
+
+---
+
+### W6 后补：工单列表回答显示真实总数（ADR-0150）
+
+| 事项 | 落地 |
+|---|---|
+| 问题 | `query_tickets` 的 `count` 是本次返回条数（受 `limit` 影响），finalize 却当作总数 |
+| 仓储 | `count_for_requester(requester, *, status=None)`，内存/PG 与列表同过滤 |
+| 工具 | 列表结果增加 `total`；`count` 仍表示本次返回条数 |
+| 回答 | `total` 存在时「共有 N 张，先列最近 M 张」；缺失时回退旧文案 |
+| 范围 | 只读、身份只来自 token；详情路径不变；无 API/迁移 |
+| 验证 | 默认 543+43 / PG 583+3 / PG+Redis 586；ruff 211 / format 211 / mypy 119 |

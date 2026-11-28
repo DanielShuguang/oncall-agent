@@ -190,7 +190,13 @@ def _tickets_answer(state: AgentState) -> str | None:
     shown = [ticket for ticket in tickets[:5] if isinstance(ticket, dict)]
     if not shown:
         return "工单信息暂时没查到，请稍后重试或联系 IT 服务台。"
-    if len(shown) < len(tickets):
+    total = result.get("total") if isinstance(result, dict) else None
+    if isinstance(total, int) and total >= len(shown):
+        if total > len(shown):
+            header = f"你名下共有 {total} 张工单，先列最近 {len(shown)} 张："
+        else:
+            header = f"你名下共有 {total} 张工单："
+    elif len(shown) < len(tickets):
         header = f"你名下最近有 {len(tickets)} 张工单，先列最近 {len(shown)} 张："
     else:
         header = f"你名下最近有 {len(tickets)} 张工单："

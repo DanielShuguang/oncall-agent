@@ -63,6 +63,9 @@ async def test_list_for_requester_filters_status() -> None:
     opened = await repo.list_for_requester("u_102", status="open")
     assert [row["id"] for row in opened] == [open_ticket["id"]]
     assert await repo.list_for_requester("u_102", status="closed") == []
+    assert await repo.count_for_requester("u_102") == 2
+    assert await repo.count_for_requester("u_102", status="open") == 1
+    assert await repo.count_for_requester("u_102", status="closed") == 0
 
 
 async def test_get_for_requester_is_scoped_and_missing_returns_none() -> None:

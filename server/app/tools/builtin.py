@@ -84,7 +84,8 @@ async def query_tickets(
         ticket = await repository.get_for_requester(identity.user_id, normalized)
         return {"ticket": ticket}
     rows = await repository.list_for_requester(identity.user_id, status=status, limit=limit)
-    return {"tickets": rows, "count": len(rows)}
+    total = await repository.count_for_requester(identity.user_id, status=status)
+    return {"tickets": rows, "count": len(rows), "total": total}
 
 
 def build_registry() -> ToolRegistry:

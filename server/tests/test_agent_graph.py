@@ -262,10 +262,15 @@ def test_finalize_caps_ticket_list_at_five() -> None:
         for index in range(6)
     ]
     state["tool_results"] = [
-        {"tool": "query_tickets", "status": "ok", "result": {"tickets": tickets, "count": 6}}
+        {
+            "tool": "query_tickets",
+            "status": "ok",
+            "result": {"tickets": tickets, "count": 6, "total": 10},
+        }
     ]
     answer, _ = compose_answer(state)
-    # 头部不能声称列了 6 张，正文只展示最近 5 张
+    # 头部用真实总数 10，正文只展示最近 5 张
+    assert "共有 10 张" in answer
     assert "先列最近 5 张" in answer
     assert answer.count("\n- ") == 5
 

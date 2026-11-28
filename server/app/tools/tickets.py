@@ -11,7 +11,7 @@ import uuid
 from datetime import UTC, datetime
 from typing import TYPE_CHECKING, Any, Protocol
 
-from sqlalchemy import select
+from sqlalchemy import func, select
 
 from app.models.business import Ticket
 
@@ -43,6 +43,10 @@ class TicketRepository(Protocol):
         self, requester: str, *, status: str | None = None, limit: int = 5
     ) -> list[dict[str, Any]]:
         """查某人自己的工单，按创建时间倒序；只读，不返回别人的工单。"""
+        ...
+
+    async def count_for_requester(self, requester: str, *, status: str | None = None) -> int:
+        """与 list_for_requester 同过滤条件下的总数，不受 limit 影响。"""
         ...
 
 
@@ -107,6 +111,15 @@ class InMemoryTicketRepository:
         rows.sort(key=lambda ticket: (ticket["created_at"], ticket["id"]), reverse=True)
         return [dict(ticket) for ticket in rows[:limit]]
 
+    async def count_for_requester(self, requester: str, *, status: str | None = None) -> int:
+        async with self._lock:
+            return sum(
+                1
+                for ticket in self._tickets.values()
+                if ticket["requester"] == requester
+                and (status is None or ticket["status"] == status)
+            )
+
     def count(self) -> int:
         return len(self._tickets)
 
@@ -164,6 +177,13 @@ class PostgresTicketRepository:
         async with self._sessionmaker() as session:
             rows = (await session.scalars(query)).all()
         return [_ticket_dict(row) for row in rows]
+
+    async def count_for_requester(self, requester: str, *, status: str | None = None) -> int:
+        query = select(func.count()).select_from(Ticket).where(Ticket.requester == requester)
+        if status is not None:
+            query = query.where(Ticket.status == status)
+        async with self._sessionmaker() as session:
+            return int(await session.scalar(query) or 0)
 
 
 def _ticket_dict(row: Ticket) -> dict[str, Any]:

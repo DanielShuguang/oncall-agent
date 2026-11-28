@@ -215,15 +215,18 @@ def _tickets_answer(state: AgentState) -> str | None:
         status_label = _TICKET_STATUS_LABELS.get(status, status or "未知")
         created = str(ticket.get("created_at") or "")[:10]
         suffix = f"（{created}）" if created else ""
-        title = str(ticket.get("title") or "未命名")
+        title = " ".join(str(ticket.get("title") or "未命名").split())
         line = (
             f"- {ticket.get('id', '-')}（{status_label} / "
             f"{ticket.get('priority', 'P2')}）：{title[:60]}{suffix}"
         )
-        description = str(ticket.get("description") or "").strip()
+        # 规则计划会同时写 title=query[:100]、description=query[:500]；
+        # 只比完整 title 会在 query>100 时让前 60 字重复一遍。
+        description = " ".join(str(ticket.get("description") or "").split())
         if description and description != title:
-            snippet = " ".join(description.split())[:60]
-            line += f"；问题：{snippet}"
+            snippet = description[:60]
+            if snippet and not title.startswith(snippet):
+                line += f"；问题：{snippet}"
         lines.append(line)
     return "\n".join(lines) + "\n"
 

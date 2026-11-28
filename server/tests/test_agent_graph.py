@@ -233,6 +233,32 @@ def test_finalize_answers_ticket_status_from_tool_result() -> None:
     assert citations == []
     assert "知识库里没有检索到" not in answer
 
+    # 规则计划把原句同时写进 title/description；title 被截断时也不能重复展示前 60 字
+    long_title = "打印机无法连接网络" * 10
+    long_state = initial_state(run_id="r4", user={"id": "u_102"}, query="我的工单")
+    long_state["tool_results"] = [
+        {
+            "tool": "query_tickets",
+            "status": "ok",
+            "result": {
+                "tickets": [
+                    {
+                        "id": "TCK-LONG",
+                        "title": long_title,
+                        "description": long_title + "，请联系行政。",
+                        "priority": "P2",
+                        "status": "open",
+                        "created_at": "2026-11-11T09:00:00+00:00",
+                    }
+                ],
+                "count": 1,
+            },
+        }
+    ]
+    long_answer, _ = compose_answer(long_state)
+    assert long_answer.count("问题：") == 0
+    assert long_title[:60] in long_answer
+
 
 def test_finalize_handles_empty_and_failed_ticket_query() -> None:
     empty = initial_state(run_id="r1", user={"id": "u_102"}, query="我的工单")

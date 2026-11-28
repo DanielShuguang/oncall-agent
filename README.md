@@ -168,7 +168,7 @@ oncall/
 
 | 模块 | 状态 | 验证方式 |
 |---|---|---|
-| 文档（12 篇 + 151 篇 ADR + 评测基线） | ✅ 完成 | — |
+| 文档（12 篇 + 152 篇 ADR + 评测基线） | ✅ 完成 | — |
 | 前端骨架（状态机 / SSE 客户端 / 页面 / 审批卡 / 运行回放 / 成本页） | ✅ 可用 | `tsc --noEmit`、`oxlint 0`、`oxfmt --check` 通过；`vitest` 41 files / 209 tests；`pnpm build` 成功（2959 modules） |
 | 后端骨架（事件契约 / SSE / 健康检查） | ✅ 可运行 | 默认 `pytest` **543 passed + 43 skipped**；设 `ONCALL_TEST_DATABASE_URL`（指向一个可清空的库）后 **583 passed + 3 skipped**，再加 `ONCALL_TEST_REDIS_URL` 为 **586 passed**（含并发 seq、pgvector 检索、可见性矩阵、会话历史隔离、审批并发与事务回滚、孤儿回收并发、保留清理契约与审批快照、引用快照与内容回收、个人预算与账本快照、工单自助查询、工单详情、会话列表/标题搜索/分页/重命名/移除/恢复/置顶、资产查询接表、运行过程回放与载荷上限、批量会话详情、工具配置变更历史、历史引用回填、已移除会话分页与搜索、已移除会话批量恢复、批量恢复逐条结果、会话恢复审计、会话恢复审计分页、恢复审计按 session 反查、恢复审计 CSV 导出、恢复审计列表总数、恢复审计统计、恢复审计统计按过滤、恢复审计按日期范围、审批积压与等待统计、审批统计分组、审批列表分页、已办审批按决议时间排序、已办审批筛选、审批列表导出 CSV、审批列表首屏总数、审批统计按小时分布、审批统计聚合导出、恢复审计统计导出、会话批量移除、会话置顶上限、置顶容量提示、置顶审计与分页、置顶审计日期过滤、置顶审计保留清理、置顶审计 CSV 导出、置顶审计统计、置顶审计统计跟随过滤、置顶审计统计 CSV 导出、置顶审计首屏总数、记住审计过滤与统计窗口、CSV 导出下载审计、计量一致性） |
 | 本地 JWT（W1 D2） | ✅ 已完成 | `tests/test_auth.py` 20 条：签发/验签、过期、alg=none、401 JSON、OpenAPI Bearer、run 归属隔离 |
@@ -263,7 +263,8 @@ oncall/
 | 已移除会话搜索词按浏览器记住（ADR-0147） | ✅ 已完成 | 独立 localStorage key；trim/最长 100 字；空搜索删除；刷新/收起/隐藏后保留；切换账号清理；无接口/迁移；[ADR-0147](docs/decisions/0147-hidden-session-query-memory.md) |
 | 工单创建收集问题描述（ADR-0148） | ✅ 已完成 | `create_ticket` 增加可选 `description`（1–500 字）；规则/模型计划缺省时用用户原句补齐；`tickets.description` 落库，详情可展示；旧工单不回填；无迁移；[ADR-0148](docs/decisions/0148-create-ticket-description.md) |
 | 工单列表显示问题摘要（ADR-0149） | ✅ 已完成 | `query_tickets` 的列表回答在标题后追加 `问题：` 摘要（空白折叠、前 60 字）；描述与标题相同不重复；纯回答层，无迁移；[ADR-0149](docs/decisions/0149-ticket-list-description.md) |
-| 工单空结果按状态说明（ADR-0151） | ✅ 已完成 | 状态过滤下没有结果时回答「你名下没有查到「已解决」工单」，不再暗示名下完全没有工单；无迁移；[ADR-0151](docs/decisions/0151-ticket-empty-filtered-answer.md) |
+| 工单空结果按状态说明（ADR-0151）
+| 工单列表显示处理人（ADR-0152） | ✅ 已完成 | 列表行在问题摘要后追加已分配处理人；未分配不显示；无迁移；[ADR-0152](docs/decisions/0152-ticket-list-assignee.md) | | ✅ 已完成 | 状态过滤下没有结果时回答「你名下没有查到「已解决」工单」，不再暗示名下完全没有工单；无迁移；[ADR-0151](docs/decisions/0151-ticket-empty-filtered-answer.md) |
 | 工单列表回答显示真实总数（ADR-0150） | ✅ 已完成 | `query_tickets` 列表结果增加 `total` 与 `status`；finalize 用真实总数并在状态过滤时标注「已解决」等限定，`count` 仍是本次返回条数；无迁移；[ADR-0150](docs/decisions/0150-ticket-list-total.md) |
 | 导出 CSV 内容哈希（W6 后补） | ✅ 已完成 | `export_audits.content_sha256` 记录服务端返回 CSV 的 SHA-256（含 BOM/CRLF），迁移 `0025` 只加可空列；管理员列表、审计 CSV 与页面短值展示；旧记录为空；不做 HMAC/签名、不在响应头返回哈希；[ADR-0097](docs/decisions/0097-export-content-hash.md) |
 | 工具变更历史日期范围（W6 后补） | ✅ 已完成 | `GET /admin/tools/{name}/history` 支持 `changed_from`/`changed_to`（UTC 自然日，两端同时、最多 365 天）；`[from 00:00Z, to+1d 00:00Z)` 窗口；内存/PG 同口径，无迁移；ToolsPage 历史 Dialog 增加应用/清除日期；[ADR-0098](docs/decisions/0098-tool-history-date-range.md) |

@@ -227,6 +227,9 @@ def _tickets_answer(state: AgentState) -> str | None:
             snippet = description[:60]
             if snippet and not title.startswith(snippet):
                 line += f"；问题：{snippet}"
+        assignee = " ".join(str(ticket.get("assignee") or "").split())
+        if assignee:
+            line += f"；处理人：{assignee}"
         lines.append(line)
     return "\n".join(lines) + "\n"
 

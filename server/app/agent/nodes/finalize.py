@@ -220,6 +220,9 @@ def _tickets_answer(state: AgentState) -> str | None:
             f"- {ticket.get('id', '-')}（{status_label} / "
             f"{ticket.get('priority', 'P2')}）：{title[:60]}{suffix}"
         )
+        resolved = str(ticket.get("resolved_at") or "")[:10]
+        if resolved:
+            line += f"；完成：{resolved}"
         # 规则计划会同时写 title=query[:100]、description=query[:500]；
         # 只比完整 title 会在 query>100 时让前 60 字重复一遍。
         description = " ".join(str(ticket.get("description") or "").split())

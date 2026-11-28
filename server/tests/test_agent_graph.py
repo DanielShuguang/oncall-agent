@@ -235,6 +235,29 @@ def test_finalize_answers_ticket_status_from_tool_result() -> None:
     assert citations == []
     assert "知识库里没有检索到" not in answer
 
+    resolved_state = initial_state(run_id="r6", user={"id": "u_102"}, query="我的工单")
+    resolved_state["tool_results"] = [
+        {
+            "tool": "query_tickets",
+            "status": "ok",
+            "result": {
+                "tickets": [
+                    {
+                        "id": "TCK-RESOLVED",
+                        "title": "VPN 无法连接",
+                        "priority": "P2",
+                        "status": "resolved",
+                        "created_at": "2026-11-11T09:00:00+00:00",
+                        "resolved_at": "2026-11-12T18:00:00+00:00",
+                    }
+                ],
+                "count": 1,
+            },
+        }
+    ]
+    resolved_answer, _ = compose_answer(resolved_state)
+    assert "完成：2026-11-12" in resolved_answer
+
     # 规则计划把原句同时写进 title/description；title 被截断时也不能重复展示前 60 字
     long_title = "打印机无法连接网络" * 10
     long_state = initial_state(run_id="r4", user={"id": "u_102"}, query="我的工单")

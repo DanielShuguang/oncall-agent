@@ -184,19 +184,21 @@ def _tickets_answer(state: AgentState) -> str | None:
     tickets = result.get("tickets") if isinstance(result, dict) else None
     if not isinstance(tickets, list):
         return "工单信息暂时没查到，请稍后重试或联系 IT 服务台。"
-    if not tickets:
-        return "你名下暂时没有查到工单。"
-    # 工具允许 limit 到 20，回答只列最近 5 张；头部按实际展示数量说，别声称列了 20 张。
-    shown = [ticket for ticket in tickets[:5] if isinstance(ticket, dict)]
-    if not shown:
-        return "工单信息暂时没查到，请稍后重试或联系 IT 服务台。"
-    total = result.get("total") if isinstance(result, dict) else None
     applied_status = result.get("status") if isinstance(result, dict) else None
     status_label = (
         _TICKET_STATUS_LABELS.get(applied_status, applied_status)
         if isinstance(applied_status, str) and applied_status
         else None
     )
+    if not tickets:
+        if status_label:
+            return f"你名下没有查到「{status_label}」工单。"
+        return "你名下暂时没有查到工单。"
+    # 工具允许 limit 到 20，回答只列最近 5 张；头部按实际展示数量说，别声称列了 20 张。
+    shown = [ticket for ticket in tickets[:5] if isinstance(ticket, dict)]
+    if not shown:
+        return "工单信息暂时没查到，请稍后重试或联系 IT 服务台。"
+    total = result.get("total") if isinstance(result, dict) else None
     subject = f"你名下「{status_label}」工单" if status_label else "你名下"
     if isinstance(total, int) and total >= len(shown):
         if total > len(shown):

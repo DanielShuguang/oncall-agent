@@ -243,6 +243,17 @@ def test_finalize_handles_empty_and_failed_ticket_query() -> None:
     assert "没有查到工单" in answer
     assert citations == []
 
+    filtered = initial_state(run_id="r3", user={"id": "u_102"}, query="已解决的工单")
+    filtered["tool_results"] = [
+        {
+            "tool": "query_tickets",
+            "status": "ok",
+            "result": {"tickets": [], "count": 0, "total": 0, "status": "resolved"},
+        }
+    ]
+    filtered_answer, _ = compose_answer(filtered)
+    assert "没有查到「已解决」工单" in filtered_answer
+
     failed = initial_state(run_id="r2", user={"id": "u_102"}, query="我的工单")
     failed["tool_results"] = [{"tool": "query_tickets", "status": "error", "result": None}]
     answer, _ = compose_answer(failed)

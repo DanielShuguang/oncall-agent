@@ -219,6 +219,14 @@ def test_rule_plan_filters_ticket_list_by_status_words() -> None:
         assert plan[0]["args"] == {"limit": 5, "status": status}
 
 
+def test_rule_plan_ignores_status_words_without_ticket_context() -> None:
+    for query in ("如何处理中文字符", "已完成的培训有哪些"):
+        state = initial_state(run_id="r-status-context", user={"id": "u_102"}, query=query)
+        state["intent"] = "knowledge"
+        plan = rule_plan(state)
+        assert all(call["tool"] != "query_tickets" for call in plan)
+
+
 def test_finalize_answers_ticket_status_from_tool_result() -> None:
     state = initial_state(run_id="r1", user={"id": "u_102"}, query="我的工单到哪了")
     state["tool_results"] = [

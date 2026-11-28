@@ -3144,8 +3144,8 @@ ADR-0149 在回答层补摘要：
 
 | 事项 | 落地 |
 |---|---|
-| 状态词 | `classify.py` 的 `TICKET_STATUS_FILTERS`：已解决/已完成→resolved，处理中/进行中→in_progress，待处理/未处理→open，已关闭/关单→closed |
-| 意图 | `wants_ticket_status()` 把显式状态词也视为查单；「处理到哪」不带状态，仍查全部 |
+| 状态词 | `classify.py` 的 `TICKET_STATUS_FILTERS`：已解决/已完成→resolved，处理中/进行中→in_progress，待处理/未处理→open，已关闭/关单→closed；须同时带「工单/报修/单号」语境 |
+| 意图 | `wants_ticket_status()` 把「状态词 + 工单语境」视为查单；「如何处理中文字符」不命中；「处理到哪」不带状态，仍查全部 |
 | 计划 | `rule_plan` 列表分支带 `status`；有 `ticket_id` 时按单号查详情，不带状态 |
 | 范围 | 只改规则计划；工具 schema/仓储/API 未改；无迁移 |
-| 验证 | 默认 544+43 / PG 584+3 / PG+Redis 587；ruff 211 / format 211 / mypy 119 |
+| 验证 | 默认 545+43 / PG 585+3 / PG+Redis 588；ruff 211 / format 211 / mypy 119 |

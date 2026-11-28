@@ -136,9 +136,10 @@ class AgentState(TypedDict, total=False):
 > 引用（[ADR-0029](decisions/0029-ticket-self-service-query.md)）。用户给出具体单号时，
 > 规则计划把 `ticket_id` 带进参数，finalize 用描述/处理人/解决时间直接回答
 > （[ADR-0038](decisions/0038-ticket-detail.md)）。问句里出现「已解决 / 处理中 /
-> 待处理 / 已关闭」等显式状态词时，规则计划把 `status` 传给 `query_tickets`
-> （[ADR-0154](decisions/0154-ticket-status-word-filter.md)）；「处理到哪」这类
-> 模糊进度问法不带状态，仍查全部。
+> 待处理 / 已关闭」等显式状态词、且带有「工单 / 报修 / 单号」语境时，规则计划把
+> `status` 传给 `query_tickets`（[ADR-0154](decisions/0154-ticket-status-word-filter.md)）；
+> 「如何处理中文字符」这类知识问题不会命中；「处理到哪」这类模糊进度问法不带状态，
+> 仍查全部。
 
 ## 4. 为什么 plan 用 LLM 而 act 不用
 

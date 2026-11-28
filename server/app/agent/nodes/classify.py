@@ -61,6 +61,9 @@ TICKET_STATUS_FILTERS: tuple[tuple[str, tuple[str, ...]], ...] = (
     ("open", ("待处理", "未处理", "还没处理", "排队中")),
 )
 
+#: 状态词必须和工单语境同时出现，避免「如何处理中文字符」被当成查工单。
+TICKET_STATUS_CONTEXT = ("工单", "报修", "单号")
+
 
 def ticket_status_from_query(query: str) -> str | None:
     """从「已解决/处理中/待处理」等明确状态词推导 query_tickets 的 status。"""
@@ -191,8 +194,11 @@ def wants_ticket_status(query: str) -> bool:
     """问的是「我已有的工单处理到哪了」，不是要新开单。"""
     if any(keyword in query for keyword in TICKET_STATUS_KEYWORDS):
         return True
-    # 「已解决的工单」「处理中的工单」：显式状态词本身就是查单意图。
-    if ticket_status_from_query(query) is not None:
+    # 「已解决的工单」「处理中的工单」：状态词 + 工单语境才是查单意图。
+    # 单个「处理中」可能出现在「如何处理中文字符」这类知识问题里，不能直接命中。
+    if ticket_status_from_query(query) is not None and any(
+        marker in query for marker in TICKET_STATUS_CONTEXT
+    ):
         return True
     # 带具体单号：即使没有「进度」词，也是在追问这张单（ADR-0038）。
     if ticket_id_from_query(query) is not None:

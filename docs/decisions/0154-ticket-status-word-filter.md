@@ -26,8 +26,9 @@
    - `open`：待处理 / 未处理 / 还没处理 / 排队中。
 2. 新增 `ticket_status_from_query(query)` 返回上述状态或 `None`。只收显式状态词，
    「处理到哪」「进度怎么查」不带状态，保持查全部。
-3. `wants_ticket_status()` 在原有进度词之外，把「显式状态词」也视为查单意图；
-   否则「我已解决的工单」不会被规则计划选中。
+3. `wants_ticket_status()` 在原有进度词之外，要求「显式状态词 + 工单语境
+   （工单 / 报修 / 单号）」同时出现才视为查单意图；否则「我已解决的工单」不会被
+   规则计划选中，而「如何处理中文字符」也不会误判成查工单。
 4. `rule_plan` 的列表分支设置 `status`；有 `ticket_id` 时仍按单号查详情，
    `status` 不参与（工具 schema 只在列表模式使用它）。
 5. 总数、空结果、完成日期、处理人、问题摘要等回答口径沿用 ADR-0150/0151/0152/0153；
@@ -47,9 +48,12 @@
 - `server/tests/test_agent_graph.py` 新增
   `test_rule_plan_filters_ticket_list_by_status_words`：四种状态词分别得到
   `resolved` / `in_progress` / `open` / `closed`，args 含 `limit=5` 和对应 `status`。
+- 新增 `test_rule_plan_ignores_status_words_without_ticket_context`：没有「工单 /
+  报修 / 单号」语境的「如何处理中文字符」「已完成的培训有哪些」不会被选中
+  `query_tickets`。
 - 原有「我的工单处理到哪了」用例仍断言 `args == {"limit": 5}`，锁定不带状态。
-- 默认全量 **544 passed + 43 skipped**、PG-only **584 passed + 3 skipped**、
-  PG+Redis **587 passed**；`ruff check` / `ruff format --check` 211 files、
+- 默认全量 **545 passed + 43 skipped**、PG-only **585 passed + 3 skipped**、
+  PG+Redis **588 passed**；`ruff check` / `ruff format --check` 211 files、
   `mypy app` 119 files 通过；前端未改 42 files/212 tests、build 2960。
 
 ## 待定

@@ -215,6 +215,7 @@ def test_finalize_answers_ticket_status_from_tool_result() -> None:
                     {
                         "id": "TCK-1A2B3C4D",
                         "title": "打印机离线",
+                        "description": "三楼打印机无法连接网络",
                         "priority": "P2",
                         "status": "in_progress",
                         "created_at": "2026-11-11T09:00:00+00:00",
@@ -227,6 +228,7 @@ def test_finalize_answers_ticket_status_from_tool_result() -> None:
     answer, citations = compose_answer(state)
     assert "TCK-1A2B3C4D" in answer
     assert "处理中" in answer
+    assert "问题：三楼打印机无法连接网络" in answer
     # 查自己的工单不需要知识库引用，也不能落成「知识库没有」的拒答
     assert citations == []
     assert "知识库里没有检索到" not in answer

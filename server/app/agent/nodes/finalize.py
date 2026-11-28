@@ -200,11 +200,16 @@ def _tickets_answer(state: AgentState) -> str | None:
         status_label = _TICKET_STATUS_LABELS.get(status, status or "未知")
         created = str(ticket.get("created_at") or "")[:10]
         suffix = f"（{created}）" if created else ""
-        title = str(ticket.get("title") or "未命名")[:60]
-        lines.append(
+        title = str(ticket.get("title") or "未命名")
+        line = (
             f"- {ticket.get('id', '-')}（{status_label} / "
-            f"{ticket.get('priority', 'P2')}）：{title}{suffix}"
+            f"{ticket.get('priority', 'P2')}）：{title[:60]}{suffix}"
         )
+        description = str(ticket.get("description") or "").strip()
+        if description and description != title:
+            snippet = " ".join(description.split())[:60]
+            line += f"；问题：{snippet}"
+        lines.append(line)
     return "\n".join(lines) + "\n"
 
 

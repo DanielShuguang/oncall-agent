@@ -3071,7 +3071,20 @@ ADR-0118 只记住五个 UTC 预设；手填非预设区间刷新即丢。ADR-01
 `create_ticket` 原先只收标题/分类/优先级/资产，`tickets.description` 永远为空，自建工单详情没有「问题」行。本轮补上可选描述：
 
 - `input_schema` 增加可选 `description`（1–500 字）；规则计划与模型计划缺省时用用户原句（截 500）补齐，模型显式值优先。
-- `TicketRepository.create` 内存/PG 都写入 `tickets.description`；详情仍按 ADR-0038 展示，列表不展示描述。
+- `TicketRepository.create` 内存/PG 都写入 `tickets.description`；详情仍按 ADR-0038 展示，列表在标题后展示摘要（ADR-0149）。
 - 旧工单不回填；描述与标题同边界（用户原句，最多 500 字），不新增脱敏/编辑能力。
 - 范围：工具参数 + 计划 + 仓储；无迁移，不改审批/权限/回答格式。
 - 验证：默认 543+43 / PG 583+3 / PG+Redis 586；`test_tickets.py`、`test_agent_graph.py`、`test_playbooks.py` 定向 25 passed；ruff 211 / format 211 / mypy 119。
+
+---
+
+## W6 后补：工单列表回答显示问题描述摘要（ADR-0149）
+
+`query_tickets` 的列表回答原先只显示 id/状态/优先级/标题/日期，多张标题相似的工单无法区分。
+ADR-0149 在回答层补摘要：
+
+- 每行标题后追加 `；问题：<前 60 字>`；描述先折叠空白，避免多行输入撑乱列表。
+- 描述与完整标题相同则不重复（旧规则计划可能把用户原句同时写进 title/description）。
+- 标题仍显示前 60 字，但比较使用完整标题；完整描述仍在详情里看。
+- 范围：纯回答层；不改工具 schema / API / 表 / 审批；无迁移。
+- 验证：默认 543+43 / PG 583+3 / PG+Redis 586；`test_agent_graph.py` 19 passed；ruff 211 / format 211 / mypy 119；前端未改 42/212、build 2960。

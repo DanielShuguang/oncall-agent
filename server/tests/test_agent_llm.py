@@ -174,6 +174,29 @@ async def test_plan_drops_write_when_intent_is_not_ticket() -> None:
     assert delta["plan_source"] == "fallback"
 
 
+async def test_plan_normalizes_ticket_description() -> None:
+    """模型漏传/传空描述时补原句；超长时截断而不是丢弃整条调用。"""
+    gateway = FakeGateway(
+        {
+            Purpose.PLAN: [
+                '{"calls":[{"tool":"create_ticket","args":{"title":"x",'
+                '"description":"   ","category":"hardware","priority":"P2"}}]}',
+                '{"calls":[{"tool":"create_ticket","args":{"title":"x",'
+                '"description":"' + "y" * 600 + '","category":"hardware","priority":"P2"}}]}',
+            ]
+        }
+    )
+    state = _state("帮我报修打印机", intent="ticket_create")
+
+    fallback = await plan_node(state, _deps(gateway))
+    assert fallback["plan_source"] == "llm"
+    assert fallback["plan"][0]["args"]["description"] == "帮我报修打印机"
+
+    clamped = await plan_node(state, _deps(gateway))
+    assert clamped["plan_source"] == "llm"
+    assert clamped["plan"][0]["args"]["description"] == "y" * 500
+
+
 async def test_plan_retries_once_then_falls_back() -> None:
     gateway = FakeGateway({Purpose.PLAN: ["不是 JSON", "还不是 JSON"]})
     delta = await plan_node(_state("打印机离线", intent="asset_check"), _deps(gateway))

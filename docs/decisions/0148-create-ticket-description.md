@@ -30,8 +30,9 @@
    `string`、`minLength=1`、`maxLength=500`；不放进 `required`。
 2. `create_ticket` handler 把 `description` 原样传给 `TicketRepository.create`；
    内存与 Postgres 实现都写入 `tickets.description`。
-3. 规则计划（mock/降级）把 `query[:500]` 放进 `description`；模型计划在缺省时
-   用 `state["query"][:500]` 补齐，模型显式给值则用模型值。标题仍截 100 字。
+3. 规则计划（mock/降级）把 `query[:500]` 放进 `description`；模型计划在缺省、空白或
+   非字符串时用 `state["query"][:500]` 补齐，显式字符串超过 500 字则截断，避免因
+   schema 上限丢弃整条模型调用。标题仍截 100 字。
 4. 字数只做 schema 上限，不做内容过滤/脱敏；与 `title` 使用同一边界：
    模型参数来自用户原句，治理层仍拒绝 `user_id` 等身份字段（R9）。
 5. 已有工单的 `description` 保持 `NULL`，不回填；旧数据详情仍不显示「问题」行。
@@ -56,7 +57,9 @@
 - `server/tests/test_agent_graph.py` 断言规则计划的 `description` 为用户原句。
 - `server/tests/test_playbooks.py` 在审批通过后断言落库工单的 `description`
   等于「帮我申请开通 VPN 权限」。
-- 默认 `uv run pytest` 通过（新增 1 个测试函数）；`ruff check` / `ruff format --check` /
+- `server/tests/test_agent_llm.py` 新增 `test_plan_normalizes_ticket_description`：
+  模型描述为空白时回退原句、600 字时截到 500 字且仍走模型计划。
+- 默认 `uv run pytest` 通过（新增 2 个测试函数，543+43 / 583+3 / 586）；`ruff check` / `ruff format --check` /
   `mypy app` 通过；PG 工单集成用例在有测试库时通过。
 
 ## 待定

@@ -3074,4 +3074,4 @@ ADR-0118 只记住五个 UTC 预设；手填非预设区间刷新即丢。ADR-01
 - `TicketRepository.create` 内存/PG 都写入 `tickets.description`；详情仍按 ADR-0038 展示，列表不展示描述。
 - 旧工单不回填；描述与标题同边界（用户原句，最多 500 字），不新增脱敏/编辑能力。
 - 范围：工具参数 + 计划 + 仓储；无迁移，不改审批/权限/回答格式。
-- 验证：默认 542+43 / PG 582+3 / PG+Redis 585；`test_tickets.py`、`test_agent_graph.py`、`test_playbooks.py` 定向 25 passed；ruff 211 / format 211 / mypy 119。
+- 验证：默认 543+43 / PG 583+3 / PG+Redis 586；`test_tickets.py`、`test_agent_graph.py`、`test_playbooks.py` 定向 25 passed；ruff 211 / format 211 / mypy 119。

@@ -189,9 +189,14 @@ async def _calls_from_text(
         if tool == "create_ticket":
             query = str(state.get("query", ""))
             args.setdefault("title", query[:100])
-            args.setdefault("description", query[:500])
             args.setdefault("category", incident)
             args.setdefault("priority", "P2")
+            description = args.get("description")
+            if not isinstance(description, str) or not description.strip():
+                args["description"] = query[:500]
+            else:
+                # 模型偶尔会忽略 schema 的 maxLength；截断而不是丢弃整条调用
+                args["description"] = description[:500]
 
         try:
             validate_args(spec.input_schema, args)

@@ -151,6 +151,9 @@ class AgentState(TypedDict, total=False):
 > 问句含「保修/过保/到期/保质」时，单台与列表资产回答在状态后追加
 > `保修至 YYYY-MM-DD`（来自 `warranty_until`，为空不显示）；故障/状态问句不追加
 > （[ADR-0160](decisions/0160-asset-warranty-answer.md)）。
+>
+> 问句含「在哪/位置/放在/位于/工位」时，单台与列表资产回答在状态后追加
+> `位置 3F-东区`；空值不显示（[ADR-0161](decisions/0161-asset-answer-location.md)）。
 
 ## 4. 为什么 plan 用 LLM 而 act 不用
 

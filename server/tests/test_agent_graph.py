@@ -552,6 +552,29 @@ def test_finalize_single_asset_includes_warranty() -> None:
     assert "保修至 2027-03-31" in answer
 
 
+def test_finalize_single_asset_includes_location() -> None:
+    state = initial_state(run_id="r1", user={"id": "u_102"}, query="我的电脑在哪")
+    state["tool_results"] = [
+        {
+            "tool": "query_cmdb",
+            "status": "ok",
+            "result": {
+                "assets": [
+                    {
+                        "asset_id": "PC-20481",
+                        "model": "ThinkPad T14",
+                        "status": "online",
+                        "location": "3F-东区",
+                    }
+                ],
+                "count": 1,
+            },
+        }
+    ]
+    answer, _ = compose_answer(state)
+    assert "位置 3F-东区" in answer
+
+
 def test_finalize_handles_empty_and_failed_asset_query() -> None:
     empty = initial_state(run_id="r1", user={"id": "u_102"}, query="我的电脑保修到什么时候")
     empty["tool_results"] = [

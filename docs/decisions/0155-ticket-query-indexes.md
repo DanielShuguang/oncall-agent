@@ -39,7 +39,7 @@
 ## 验证
 
 - 迁移 `0030` 的 `upgrade → alembic check → downgrade 0029 → upgrade` 往返通过。
-- 默认全量 545+43、PG-only 585+3、PG+Redis 588；ruff 211 / format 211 / mypy 119。
+- 默认全量 545+43；PG+Redis 588（本轮实测）；PG-only 585+3（同一套件跳过 3 条 Redis 用例，未单独重跑）；ruff 212 / format 212 / mypy 119。
 - 前端未改，42 files/212 tests、build 2960。
 
 ## 待定

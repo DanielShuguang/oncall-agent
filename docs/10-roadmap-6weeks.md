@@ -3161,4 +3161,4 @@ ADR-0149 在回答层补摘要：
 | 索引 | `idx_tickets_requester_created (requester, created_at DESC)`；`idx_tickets_requester_status_created (requester, status, created_at DESC)` |
 | 迁移 | `0030` 只创建/删除索引，不改表结构/API/回答 |
 | 范围 | 无前端变更；资产 `owner_id` 索引仍未做 |
-| 验证 | 迁移 0030 往返；默认 545+43 / PG 585+3 / PG+Redis 588；ruff 211 / format 211 / mypy 119 |
+| 验证 | 迁移 0030 往返；默认 545+43；PG+Redis 588；ruff 212 / format 212 / mypy 119 |

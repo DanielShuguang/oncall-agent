@@ -34,10 +34,14 @@ async def query_cmdb(*, asset_id: str | None = None, identity: Identity) -> dict
     仓储也只按注入的 `identity.user_id` 过滤（R9）。空结果是合法结果，
     由 finalize 说明「没查到资产」，不是工具失败。
     """
-    rows = await get_asset_repository().list_for_owner(
-        identity.user_id, asset_id=asset_id, limit=20
+    repository = get_asset_repository()
+    rows = await repository.list_for_owner(identity.user_id, asset_id=asset_id, limit=20)
+    total = (
+        len(rows)
+        if len(rows) < 20
+        else await repository.count_for_owner(identity.user_id, asset_id=asset_id)
     )
-    return {"assets": rows, "count": len(rows)}
+    return {"assets": rows, "count": len(rows), "total": total}
 
 
 async def create_ticket(

@@ -30,6 +30,10 @@ async def test_list_for_owner_filters_asset_id_and_limits() -> None:
     # 别人不能借 asset_id 越权查
     assert await repo.list_for_owner("u_205", asset_id="PC-20481") == []
 
+    assert await repo.count_for_owner("u_102") == 2
+    assert await repo.count_for_owner("u_102", asset_id="PC-20499") == 1
+    assert await repo.count_for_owner("u_205", asset_id="PC-20481") == 0
+
 
 async def test_add_injects_asset_for_tests_and_demo() -> None:
     repo = InMemoryAssetRepository()

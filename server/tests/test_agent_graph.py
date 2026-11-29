@@ -433,6 +433,35 @@ def test_finalize_lists_multiple_assets_from_cmdb() -> None:
     assert "PC-20499" in answer
 
 
+def test_finalize_reports_total_assets_beyond_limit() -> None:
+    state = initial_state(run_id="r1", user={"id": "u_102"}, query="我的电脑保修到什么时候")
+    state["tool_results"] = [
+        {
+            "tool": "query_cmdb",
+            "status": "ok",
+            "result": {
+                "assets": [
+                    {
+                        "asset_id": "PC-20481",
+                        "model": "ThinkPad T14",
+                        "status": "online",
+                    },
+                    {
+                        "asset_id": "PC-20499",
+                        "model": "Dell U2723QE",
+                        "status": "online",
+                    },
+                ],
+                "count": 2,
+                "total": 5,
+            },
+        }
+    ]
+    answer, _ = compose_answer(state)
+    assert "你名下共有 5 台资产" in answer
+    assert "先列最近 2 台" in answer
+
+
 def test_finalize_handles_empty_and_failed_asset_query() -> None:
     empty = initial_state(run_id="r1", user={"id": "u_102"}, query="我的电脑保修到什么时候")
     empty["tool_results"] = [

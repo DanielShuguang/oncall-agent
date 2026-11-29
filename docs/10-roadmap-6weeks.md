@@ -3173,5 +3173,19 @@ ADR-0149 在回答层补摘要：
 |---|---|
 | 索引 | `idx_assets_owner (owner_id)` |
 | 迁移 | `0031` 只创建/删除索引，不改表结构/API/前端 |
-| 范围 | 不建 `(owner_id, status)` 组合索引；资产分页/搜索、共享设备权限仍不做 |
+| 范围 | 不建 `(owner_id, status)` 组合索引；资产列表总数见 ADR-0157；分页/搜索、共享设备权限仍不做 |
 | 验证 | 迁移 0031 往返；默认 545+43；PG+Redis 588；ruff 213 / format 213 / mypy 119 |
+
+---
+
+### W6 后补：资产列表回答显示真实总数（ADR-0157）
+
+`query_cmdb` 最多返回 20 台，`finalize` 原先用返回条数当总数。
+
+| 事项 | 落地 |
+|---|---|
+| 仓储 | `AssetRepository.count_for_owner(owner_id, *, asset_id=None)`，内存/PG 同过滤 |
+| 工具 | `query_cmdb` 返回 `count` 与 `total`；只有取满 20 台才查 count |
+| 回答 | `total > len(assets)` 时写「共有 N 台，先列最近 M 台」；单台/空/失败不变 |
+| 范围 | 不做分页/搜索/共享权限；无 API/前端/迁移 |
+| 验证 | 默认 546+43 / PG 586+3 / PG+Redis 589；ruff 213 / format 213 / mypy 119；前端 42/212、build 2960 |

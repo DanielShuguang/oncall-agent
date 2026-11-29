@@ -74,3 +74,7 @@ async def test_pg_query_cmdb_reads_assets_table_and_owner_is_scoped(
     limited = await repo.list_for_owner("u_102", asset_id="PC-20499")
     assert [row["asset_id"] for row in limited] == ["PC-20499"]
     assert await repo.list_for_owner("u_205", asset_id="PC-20481") == []
+
+    assert await repo.count_for_owner("u_102") == 2
+    assert await repo.count_for_owner("u_102", asset_id="PC-20499") == 1
+    assert await repo.count_for_owner("u_205", asset_id="PC-20481") == 0

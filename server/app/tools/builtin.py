@@ -28,7 +28,11 @@ _TICKET_ID_RE = re.compile(r"TCK-[0-9A-F]{8}")
 
 
 async def query_cmdb(
-    *, asset_id: str | None = None, status: str | None = None, identity: Identity
+    *,
+    asset_id: str | None = None,
+    status: str | None = None,
+    asset_type: str | None = None,
+    identity: Identity,
 ) -> dict[str, Any]:
     """查当前用户名下资产（只读）。
 
@@ -38,14 +42,29 @@ async def query_cmdb(
     """
     repository = get_asset_repository()
     rows = await repository.list_for_owner(
-        identity.user_id, asset_id=asset_id, status=status, limit=20
+        identity.user_id,
+        asset_id=asset_id,
+        status=status,
+        asset_type=asset_type,
+        limit=20,
     )
     total = (
         len(rows)
         if len(rows) < 20
-        else await repository.count_for_owner(identity.user_id, asset_id=asset_id, status=status)
+        else await repository.count_for_owner(
+            identity.user_id,
+            asset_id=asset_id,
+            status=status,
+            asset_type=asset_type,
+        )
     )
-    return {"assets": rows, "count": len(rows), "total": total, "status": status}
+    return {
+        "assets": rows,
+        "count": len(rows),
+        "total": total,
+        "status": status,
+        "asset_type": asset_type,
+    }
 
 
 async def create_ticket(
@@ -117,6 +136,11 @@ def build_registry() -> ToolRegistry:
                         "type": "string",
                         "enum": ["online", "offline", "repairing"],
                         "description": "资产状态：online/offline/repairing",
+                    },
+                    "asset_type": {
+                        "type": "string",
+                        "enum": ["laptop", "desktop", "monitor", "printer", "server"],
+                        "description": "资产类型：laptop/desktop/monitor/printer/server",
                     },
                 },
                 "additionalProperties": False,

@@ -144,7 +144,9 @@ class AgentState(TypedDict, total=False):
 > 资产查询同理：用户问「我名下离线的资产 / 维修中的设备」时，规则计划把
 > `online/offline/repairing` 传给 `query_cmdb`（[ADR-0158](decisions/0158-asset-status-filter.md)）；
 > 状态词只在 `asset_check` 意图下生效，不单独升级意图；「不正常/不可用」
-> 不会被当成 online（否定消歧，ADR-0158）。
+> 不会被当成 online（否定消歧，ADR-0158）。类型词同理：打印机/显示器/笔记本/
+> 台式机/服务器映射到 `asset_type`，且需出现在「我的/我名下」之后或句中有状态词；
+> 「我电脑连不上打印机」中的「打印机」不当作资产类型（[ADR-0159](decisions/0159-asset-type-filter.md)）。
 
 ## 4. 为什么 plan 用 LLM 而 act 不用
 

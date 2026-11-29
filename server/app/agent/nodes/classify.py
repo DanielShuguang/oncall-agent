@@ -102,6 +102,34 @@ def _mentions_unnegated(query: str, keyword: str) -> bool:
         start = index + 1
 
 
+ASSET_TYPE_FILTERS: tuple[tuple[str, tuple[str, ...]], ...] = (
+    ("printer", ("打印机",)),
+    ("monitor", ("显示器",)),
+    ("laptop", ("笔记本",)),
+    ("desktop", ("台式机", "台式电脑")),
+    ("server", ("服务器",)),
+)
+
+
+def asset_type_from_query(query: str) -> str | None:
+    """从「我的打印机/笔记本」等明确类型词推导 query_cmdb 的 asset_type。
+
+    只映射明确设备名，「电脑」不映射（可能是笔记本或台式机）。类型词还必须
+    出现在「我的/我名下」之后，或句子里同时有状态词：否则「我电脑连不上打印机」
+    里的「打印机」只是连接对象，不是要查的设备类型（ADR-0159）。
+    """
+    status = asset_status_from_query(query)
+    for asset_type, keywords in ASSET_TYPE_FILTERS:
+        for keyword in keywords:
+            index = query.find(keyword)
+            if index < 0:
+                continue
+            prefix = query[max(0, index - 4) : index]
+            if status is not None or "我的" in prefix or "我名下" in prefix:
+                return asset_type
+    return None
+
+
 def asset_status_from_query(query: str) -> str | None:
     """从「离线的资产/维修中的设备」等明确状态词推导 query_cmdb 的 status。"""
     for status, keywords in ASSET_STATUS_FILTERS:

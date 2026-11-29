@@ -158,7 +158,7 @@ async def test_plan_rejects_forged_identity_args() -> None:
     assert delta["plan"][0]["tool"] == "query_cmdb"
     args = delta["plan"][0]["args"]
     assert "owner_id" not in args
-    assert args == {"status": "offline"}
+    assert args == {"status": "offline", "asset_type": "printer"}
     assert delta["usage"]["calls"] == 2
 
 

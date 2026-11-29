@@ -88,11 +88,16 @@ def _asset_prefix(state: AgentState) -> str | None:
         if isinstance(applied_status, str) and applied_status
         else None
     )
+    applied_type = result.get("asset_type") if isinstance(result, dict) else None
+    type_label = (
+        _ASSET_TYPE_LABELS.get(applied_type, applied_type)
+        if isinstance(applied_type, str) and applied_type
+        else None
+    )
+    scope = _asset_scope(status_label, type_label)
     if not assets:
-        if status_label:
-            return (
-                f"你名下没有查到「{status_label}」资产（CMDB 里没有登记），我按通用步骤给你建议。"
-            )
+        if scope:
+            return f"你名下没有查到{scope}资产（CMDB 里没有登记），我按通用步骤给你建议。"
         return "你名下暂时没有查到资产记录（CMDB 里没有登记），我按通用步骤给你建议。"
     if len(assets) == 1 and isinstance(assets[0], dict):
         asset = assets[0]
@@ -111,13 +116,13 @@ def _asset_prefix(state: AgentState) -> str | None:
 
     shown = "、".join(describe(item) for item in assets[:3])
     total = result.get("total") if isinstance(result, dict) else None
-    if status_label is None:
+    if scope is None:
         if isinstance(total, int) and total > len(assets):
             return f"你名下共有 {total} 台资产，先列 {len(assets)} 台（按资产号），例如：{shown}。"
         if len(assets) <= 3:
             return f"已确认你名下 {len(assets)} 台资产：{shown}。"
         return f"已确认你名下 {len(assets)} 台资产，例如：{shown}。"
-    subject = f"你名下「{status_label}」资产"
+    subject = f"你名下{scope}资产"
     if isinstance(total, int) and total > len(assets):
         return f"{subject}共有 {total} 台，先列 {len(assets)} 台（按资产号），例如：{shown}。"
     if len(assets) <= 3:
@@ -137,6 +142,23 @@ def _ticket_prefix(state: AgentState) -> str | None:
         return "工单没有创建成功，请手动提交或联系 IT 服务台。"
     return None
 
+
+def _asset_scope(status_label: str | None, type_label: str | None) -> str | None:
+    labels = [label for label in (status_label, type_label) if label]
+    if not labels:
+        return None
+    if len(labels) == 1:
+        return f"「{labels[0]}」"
+    return f"「{labels[0]}」的「{labels[1]}」"
+
+
+_ASSET_TYPE_LABELS = {
+    "laptop": "笔记本",
+    "desktop": "台式机",
+    "monitor": "显示器",
+    "printer": "打印机",
+    "server": "服务器",
+}
 
 _ASSET_STATUS_LABELS = {
     "online": "在线",

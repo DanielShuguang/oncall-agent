@@ -51,6 +51,13 @@ async def test_list_for_owner_filters_asset_id_and_limits() -> None:
     ]
     assert await repo.count_for_owner("u_102", status="repairing") == 1
     assert await repo.count_for_owner("u_102", status="offline") == 0
+    assert [row["asset_id"] for row in await repo.list_for_owner("u_102", asset_type="laptop")] == [
+        "PC-20481",
+        "PC-90002",
+    ]
+    assert await repo.count_for_owner("u_102", asset_type="laptop") == 2
+    assert await repo.count_for_owner("u_102", asset_type="monitor") == 1
+    assert await repo.count_for_owner("u_102", asset_type="printer") == 0
 
 
 async def test_add_injects_asset_for_tests_and_demo() -> None:

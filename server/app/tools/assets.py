@@ -27,12 +27,19 @@ if TYPE_CHECKING:
 
 class AssetRepository(Protocol):
     async def list_for_owner(
-        self, owner_id: str, *, asset_id: str | None = None, limit: int = 20
+        self,
+        owner_id: str,
+        *,
+        asset_id: str | None = None,
+        status: str | None = None,
+        limit: int = 20,
     ) -> list[dict[str, Any]]:
         """查某人名下资产，最多 `limit` 台；只读，不返回别人的资产。"""
         ...
 
-    async def count_for_owner(self, owner_id: str, *, asset_id: str | None = None) -> int:
+    async def count_for_owner(
+        self, owner_id: str, *, asset_id: str | None = None, status: str | None = None
+    ) -> int:
         """查某人名下资产总数；与列表同过滤，用于回答「还有更多」。"""
         ...
 
@@ -92,21 +99,32 @@ class InMemoryAssetRepository:
         }
 
     async def list_for_owner(
-        self, owner_id: str, *, asset_id: str | None = None, limit: int = 20
+        self,
+        owner_id: str,
+        *,
+        asset_id: str | None = None,
+        status: str | None = None,
+        limit: int = 20,
     ) -> list[dict[str, Any]]:
         rows = [
             asset
             for asset in self._assets.values()
-            if asset["owner_id"] == owner_id and (asset_id is None or asset["asset_id"] == asset_id)
+            if asset["owner_id"] == owner_id
+            and (asset_id is None or asset["asset_id"] == asset_id)
+            and (status is None or asset["status"] == status)
         ]
         rows.sort(key=lambda asset: asset["asset_id"])
         return [dict(asset) for asset in rows[:limit]]
 
-    async def count_for_owner(self, owner_id: str, *, asset_id: str | None = None) -> int:
+    async def count_for_owner(
+        self, owner_id: str, *, asset_id: str | None = None, status: str | None = None
+    ) -> int:
         return sum(
             1
             for asset in self._assets.values()
-            if asset["owner_id"] == owner_id and (asset_id is None or asset["asset_id"] == asset_id)
+            if asset["owner_id"] == owner_id
+            and (asset_id is None or asset["asset_id"] == asset_id)
+            and (status is None or asset["status"] == status)
         )
 
     def add(self, asset: dict[str, Any]) -> None:
@@ -119,20 +137,31 @@ class PostgresAssetRepository:
         self._sessionmaker = sessionmaker
 
     async def list_for_owner(
-        self, owner_id: str, *, asset_id: str | None = None, limit: int = 20
+        self,
+        owner_id: str,
+        *,
+        asset_id: str | None = None,
+        status: str | None = None,
+        limit: int = 20,
     ) -> list[dict[str, Any]]:
         query = select(Asset).where(Asset.owner_id == owner_id)
         if asset_id is not None:
             query = query.where(Asset.id == asset_id)
+        if status is not None:
+            query = query.where(Asset.status == status)
         query = query.order_by(Asset.id).limit(limit)
         async with self._sessionmaker() as session:
             rows = (await session.scalars(query)).all()
         return [_asset_dict(row) for row in rows]
 
-    async def count_for_owner(self, owner_id: str, *, asset_id: str | None = None) -> int:
+    async def count_for_owner(
+        self, owner_id: str, *, asset_id: str | None = None, status: str | None = None
+    ) -> int:
         query = select(func.count()).select_from(Asset).where(Asset.owner_id == owner_id)
         if asset_id is not None:
             query = query.where(Asset.id == asset_id)
+        if status is not None:
+            query = query.where(Asset.status == status)
         async with self._sessionmaker() as session:
             return int(await session.scalar(query) or 0)
 

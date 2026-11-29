@@ -73,6 +73,22 @@ def ticket_status_from_query(query: str) -> str | None:
     return None
 
 
+#: 资产状态的显式词；只在已判定为资产查询时使用，避免「电脑坏了」被误当成资产查询。
+ASSET_STATUS_FILTERS: tuple[tuple[str, tuple[str, ...]], ...] = (
+    ("repairing", ("维修中", "维修", "报修中", "故障", "坏了", "损坏")),
+    ("offline", ("离线", "不在线", "掉线", "断网")),
+    ("online", ("在线", "正常", "可用")),
+)
+
+
+def asset_status_from_query(query: str) -> str | None:
+    """从「离线的资产/维修中的设备」等明确状态词推导 query_cmdb 的 status。"""
+    for status, keywords in ASSET_STATUS_FILTERS:
+        if any(keyword in query for keyword in keywords):
+            return status
+    return None
+
+
 #: 即使句子里有状态问法，这些明确动作仍按开单处理（R10：写操作必须明确表达）。
 EXPLICIT_CREATE_MARKERS = (
     "开单",

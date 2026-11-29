@@ -27,7 +27,9 @@ from app.tools.tickets import get_ticket_repository
 _TICKET_ID_RE = re.compile(r"TCK-[0-9A-F]{8}")
 
 
-async def query_cmdb(*, asset_id: str | None = None, identity: Identity) -> dict[str, Any]:
+async def query_cmdb(
+    *, asset_id: str | None = None, status: str | None = None, identity: Identity
+) -> dict[str, Any]:
     """查当前用户名下资产（只读）。
 
     模型可以按资产号缩小范围，但不能指定 owner：`owner_id` 不在 schema 里，
@@ -35,13 +37,15 @@ async def query_cmdb(*, asset_id: str | None = None, identity: Identity) -> dict
     由 finalize 说明「没查到资产」，不是工具失败。
     """
     repository = get_asset_repository()
-    rows = await repository.list_for_owner(identity.user_id, asset_id=asset_id, limit=20)
+    rows = await repository.list_for_owner(
+        identity.user_id, asset_id=asset_id, status=status, limit=20
+    )
     total = (
         len(rows)
         if len(rows) < 20
-        else await repository.count_for_owner(identity.user_id, asset_id=asset_id)
+        else await repository.count_for_owner(identity.user_id, asset_id=asset_id, status=status)
     )
-    return {"assets": rows, "count": len(rows), "total": total}
+    return {"assets": rows, "count": len(rows), "total": total, "status": status}
 
 
 async def create_ticket(
@@ -108,6 +112,11 @@ def build_registry() -> ToolRegistry:
                         "minLength": 1,
                         "maxLength": 32,
                         "description": "资产号，可缩小到某一台",
+                    },
+                    "status": {
+                        "type": "string",
+                        "enum": ["online", "offline", "repairing"],
+                        "description": "资产状态：online/offline/repairing",
                     },
                 },
                 "additionalProperties": False,

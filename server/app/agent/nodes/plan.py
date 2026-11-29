@@ -21,6 +21,7 @@ from app.agent.nodes.classify import (
     INTENT_ASSET,
     INTENT_KNOWLEDGE,
     INTENT_TICKET,
+    asset_status_from_query,
     classify_incident,
     ticket_id_from_query,
     ticket_status_from_query,
@@ -65,10 +66,14 @@ def rule_plan(state: AgentState) -> list[dict[str, Any]]:
             }
         )
     elif intent == INTENT_ASSET and "query_cmdb" not in blocked:
+        asset_args: dict[str, Any] = {}
+        asset_status = asset_status_from_query(query)
+        if asset_status is not None:
+            asset_args["status"] = asset_status
         plan.append(
             {
                 "tool": "query_cmdb",
-                "args": {},
+                "args": asset_args,
                 "reason": "先确认名下资产状态，再给排查建议",
             }
         )

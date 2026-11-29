@@ -3189,3 +3189,17 @@ ADR-0149 在回答层补摘要：
 | 回答 | `total > len(assets)` 时写「共有 N 台，先列 M 台（按资产号）」；单台/空/失败不变 |
 | 范围 | 不做分页/搜索/共享权限；无 API/前端/迁移 |
 | 验证 | 默认 546+43 / PG 586+3 / PG+Redis 589；ruff 213 / format 213 / mypy 119；前端 42/212、build 2960 |
+
+---
+
+### W6 后补：资产查询按状态词过滤（ADR-0158）
+
+`query_cmdb` 原先只支持资产号；用户问「我名下离线的资产」时会列出全部。
+
+| 事项 | 落地 |
+|---|---|
+| 工具 | schema 增加 `status` enum `online/offline/repairing`；`AssetRepository.list_for_owner`/`count_for_owner` 同过滤 |
+| 规则计划 | `asset_status_from_query` 映射「维修/故障/坏了 → repairing」「离线/掉线 → offline」「在线/正常 → online」；只在 `asset_check` 意图下生效 |
+| 回答 | 有状态时「你名下「维修中」资产…」；空结果「没有查到「离线」资产」 |
+| 范围 | 不做类型/位置/保修期组合、多状态；无 API/前端/迁移 |
+| 验证 | 默认 548+43 / PG 588+3 / PG+Redis 591；ruff 213 / format 213 / mypy 119；前端 42/212、build 2960 |

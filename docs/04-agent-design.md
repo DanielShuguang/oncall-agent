@@ -140,6 +140,10 @@ class AgentState(TypedDict, total=False):
 > `status` 传给 `query_tickets`（[ADR-0154](decisions/0154-ticket-status-word-filter.md)）；
 > 「如何处理中文字符」这类知识问题不会命中；「处理到哪」这类模糊进度问法不带状态，
 > 仍查全部。
+>
+> 资产查询同理：用户问「我名下离线的资产 / 维修中的设备」时，规则计划把
+> `online/offline/repairing` 传给 `query_cmdb`（[ADR-0158](decisions/0158-asset-status-filter.md)）；
+> 状态词只在 `asset_check` 意图下生效，不单独升级意图。
 
 ## 4. 为什么 plan 用 LLM 而 act 不用
 

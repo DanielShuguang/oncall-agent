@@ -219,6 +219,33 @@ def test_rule_plan_filters_ticket_list_by_status_words() -> None:
         assert plan[0]["args"] == {"limit": 5, "status": status}
 
 
+def test_rule_plan_filters_asset_list_by_status_words() -> None:
+    cases = {
+        "我名下离线的资产": "offline",
+        "我维修中的设备": "repairing",
+        "我名下的在线资产": "online",
+    }
+    for query, status in cases.items():
+        state = initial_state(run_id="r-asset-status", user={"id": "u_102"}, query=query)
+        state["intent"] = "asset_check"
+        plan = rule_plan(state)
+        assert [call["tool"] for call in plan] == ["query_cmdb"]
+        assert plan[0]["args"] == {"status": status}
+
+
+def test_finalize_asset_status_empty_answer() -> None:
+    state = initial_state(run_id="r-asset-status", user={"id": "u_102"}, query="我名下离线的资产")
+    state["tool_results"] = [
+        {
+            "tool": "query_cmdb",
+            "status": "ok",
+            "result": {"assets": [], "count": 0, "total": 0, "status": "offline"},
+        }
+    ]
+    answer, _ = compose_answer(state)
+    assert "你名下没有查到「离线」资产" in answer
+
+
 def test_rule_plan_ignores_status_words_without_ticket_context() -> None:
     for query in ("如何处理中文字符", "已完成的培训有哪些"):
         state = initial_state(run_id="r-status-context", user={"id": "u_102"}, query=query)

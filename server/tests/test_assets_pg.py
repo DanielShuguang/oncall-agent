@@ -60,7 +60,13 @@ async def test_pg_query_cmdb_reads_assets_table_and_owner_is_scoped(
                     model="Dell U2723QE",
                     status="online",
                 ),
-                Asset(id="PC-20517", owner_id="u_205", type="laptop", model="MacBook Pro 14"),
+                Asset(
+                    id="PC-20517",
+                    owner_id="u_205",
+                    type="laptop",
+                    model="MacBook Pro 14",
+                    status="repairing",
+                ),
             ]
         )
         await session.commit()
@@ -78,3 +84,8 @@ async def test_pg_query_cmdb_reads_assets_table_and_owner_is_scoped(
     assert await repo.count_for_owner("u_102") == 2
     assert await repo.count_for_owner("u_102", asset_id="PC-20499") == 1
     assert await repo.count_for_owner("u_205", asset_id="PC-20481") == 0
+    assert [row["asset_id"] for row in await repo.list_for_owner("u_205", status="repairing")] == [
+        "PC-20517"
+    ]
+    assert await repo.count_for_owner("u_205", status="repairing") == 1
+    assert await repo.count_for_owner("u_205", status="offline") == 0

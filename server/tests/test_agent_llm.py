@@ -156,7 +156,9 @@ async def test_plan_rejects_forged_identity_args() -> None:
     # 模型不能通过 args 指定查谁的资产（R9）。
     assert delta["plan_source"] == "fallback"
     assert delta["plan"][0]["tool"] == "query_cmdb"
-    assert delta["plan"][0]["args"] == {}
+    args = delta["plan"][0]["args"]
+    assert "owner_id" not in args
+    assert args == {"status": "offline"}
     assert delta["usage"]["calls"] == 2
 
 

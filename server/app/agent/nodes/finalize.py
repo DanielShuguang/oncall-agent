@@ -82,7 +82,17 @@ def _asset_prefix(state: AgentState) -> str | None:
     if not isinstance(assets, list):
         # 工具失败不中断 run，按 docs/06 §6 的降级话术继续给建议
         return "资产信息暂时没查到（数据可能过期），我按通用步骤给你建议。"
+    applied_status = result.get("status") if isinstance(result, dict) else None
+    status_label = (
+        _ASSET_STATUS_LABELS.get(applied_status, applied_status)
+        if isinstance(applied_status, str) and applied_status
+        else None
+    )
     if not assets:
+        if status_label:
+            return (
+                f"你名下没有查到「{status_label}」资产（CMDB 里没有登记），我按通用步骤给你建议。"
+            )
         return "你名下暂时没有查到资产记录（CMDB 里没有登记），我按通用步骤给你建议。"
     if len(assets) == 1 and isinstance(assets[0], dict):
         asset = assets[0]
@@ -101,11 +111,18 @@ def _asset_prefix(state: AgentState) -> str | None:
 
     shown = "、".join(describe(item) for item in assets[:3])
     total = result.get("total") if isinstance(result, dict) else None
+    if status_label is None:
+        if isinstance(total, int) and total > len(assets):
+            return f"你名下共有 {total} 台资产，先列 {len(assets)} 台（按资产号），例如：{shown}。"
+        if len(assets) <= 3:
+            return f"已确认你名下 {len(assets)} 台资产：{shown}。"
+        return f"已确认你名下 {len(assets)} 台资产，例如：{shown}。"
+    subject = f"你名下「{status_label}」资产"
     if isinstance(total, int) and total > len(assets):
-        return f"你名下共有 {total} 台资产，先列 {len(assets)} 台（按资产号），例如：{shown}。"
+        return f"{subject}共有 {total} 台，先列 {len(assets)} 台（按资产号），例如：{shown}。"
     if len(assets) <= 3:
-        return f"已确认你名下 {len(assets)} 台资产：{shown}。"
-    return f"已确认你名下 {len(assets)} 台资产，例如：{shown}。"
+        return f"已确认{subject} {len(assets)} 台：{shown}。"
+    return f"已确认{subject} {len(assets)} 台，例如：{shown}。"
 
 
 def _ticket_prefix(state: AgentState) -> str | None:
@@ -120,6 +137,12 @@ def _ticket_prefix(state: AgentState) -> str | None:
         return "工单没有创建成功，请手动提交或联系 IT 服务台。"
     return None
 
+
+_ASSET_STATUS_LABELS = {
+    "online": "在线",
+    "offline": "离线",
+    "repairing": "维修中",
+}
 
 _TICKET_STATUS_LABELS = {
     "open": "待处理",

@@ -34,6 +34,24 @@ async def test_list_for_owner_filters_asset_id_and_limits() -> None:
     assert await repo.count_for_owner("u_102", asset_id="PC-20499") == 1
     assert await repo.count_for_owner("u_205", asset_id="PC-20481") == 0
 
+    repo.add(
+        {
+            "asset_id": "PC-90002",
+            "owner_id": "u_102",
+            "type": "laptop",
+            "model": "ThinkPad X1",
+            "location": "5F",
+            "ip": "10.20.99.2",
+            "warranty_until": "2028-01-01",
+            "status": "repairing",
+        }
+    )
+    assert [row["asset_id"] for row in await repo.list_for_owner("u_102", status="repairing")] == [
+        "PC-90002"
+    ]
+    assert await repo.count_for_owner("u_102", status="repairing") == 1
+    assert await repo.count_for_owner("u_102", status="offline") == 0
+
 
 async def test_add_injects_asset_for_tests_and_demo() -> None:
     repo = InMemoryAssetRepository()

@@ -17,6 +17,7 @@ from app.models.base import Base, utcnow
 
 class Asset(Base):
     __tablename__ = "assets"
+    __table_args__ = (Index("idx_assets_owner", "owner_id"),)
 
     id: Mapped[str] = mapped_column(String(32), primary_key=True)
     owner_id: Mapped[str] = mapped_column(String(64), nullable=False)

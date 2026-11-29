@@ -727,7 +727,7 @@ ADR-0030 的会话列表第一版留了两个「取不到」：`GET /sessions` �
 | 计划 | `rule_plan` 资产分支 `args={}`；`_calls_from_text` 不再补 `owner_id`；`prompts/plan.md` 示例同步改为 `args: {}` |
 | 结果 | 返回 `{"assets": [...], "count": N}`；空列表是合法结果（不是 `not_found`），最多 20 台、按资产号升序 |
 | 回答 | `finalize` 支持 1 台 / 2–3 台 / >3 台；空结果说「没有查到资产记录」，工具失败仍说「数据可能过期」 |
-| 数据 | **无迁移**：`assets` 表早已存在；`owner_id` 暂不加索引（200 条 seed 可接受） |
+| 数据 | **无迁移**：`assets` 表早已存在；`owner_id` 暂不加索引（200 条 seed 可接受；后由 ADR-0156 补上） |
 
 验证：默认 **433 passed + 32 skipped**；临时 Postgres 下 **462 passed + 3 skipped**；
 再加 Redis 为 **465 passed**（45.12s）。
@@ -3160,5 +3160,18 @@ ADR-0149 在回答层补摘要：
 |---|---|
 | 索引 | `idx_tickets_requester_created (requester, created_at DESC)`；`idx_tickets_requester_status_created (requester, status, created_at DESC)` |
 | 迁移 | `0030` 只创建/删除索引，不改表结构/API/回答 |
-| 范围 | 无前端变更；资产 `owner_id` 索引仍未做 |
+| 范围 | 无前端变更；资产 `owner_id` 索引见 ADR-0156 |
 | 验证 | 迁移 0030 往返；默认 545+43；PG+Redis 588；ruff 212 / format 212 / mypy 119 |
+
+---
+
+### W6 后补：资产查询 owner_id 索引（ADR-0156）
+
+`query_cmdb` 按 `owner_id` 查本人资产；`assets` 原先只有主键，数据量增长后会全表扫描。
+
+| 事项 | 落地 |
+|---|---|
+| 索引 | `idx_assets_owner (owner_id)` |
+| 迁移 | `0031` 只创建/删除索引，不改表结构/API/前端 |
+| 范围 | 不建 `(owner_id, status)` 组合索引；资产分页/搜索、共享设备权限仍不做 |
+| 验证 | 迁移 0031 往返；默认 545+43；PG+Redis 588；ruff 213 / format 213 / mypy 119 |

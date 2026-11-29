@@ -81,9 +81,34 @@ ASSET_STATUS_FILTERS: tuple[tuple[str, tuple[str, ...]], ...] = (
 )
 
 
+def _mentions_unnegated(query: str, keyword: str) -> bool:
+    """判断 query 是否出现未被「不/没/无/未/无法/不能」否定的关键词。
+
+    「笔记本不正常」「电脑不可用」里的「正常」「可用」是肯定词被否定，
+    不能据此推导 online，否则会把故障设备过滤成在线设备。只对 online
+    这组肯定词做消歧；离线/维修状态本身已经是否定/故障词。
+    """
+    start = 0
+    while True:
+        index = query.find(keyword, start)
+        if index < 0:
+            return False
+        prefix = query[max(0, index - 3) : index]
+        if not any(
+            prefix.endswith(negation)
+            for negation in ("不", "没", "无", "未", "无法", "不能", "不太")
+        ):
+            return True
+        start = index + 1
+
+
 def asset_status_from_query(query: str) -> str | None:
     """从「离线的资产/维修中的设备」等明确状态词推导 query_cmdb 的 status。"""
     for status, keywords in ASSET_STATUS_FILTERS:
+        if status == "online":
+            if any(_mentions_unnegated(query, keyword) for keyword in keywords):
+                return status
+            continue
         if any(keyword in query for keyword in keywords):
             return status
     return None

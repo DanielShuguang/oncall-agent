@@ -23,7 +23,8 @@
 2. `asset_status_from_query` 只映射明确状态词：
    - `repairing`：维修中/维修/报修中/故障/坏了/损坏；
    - `offline`：离线/不在线/掉线/断网；
-   - `online`：在线/正常/可用。
+   - `online`：在线/正常/可用；但只在**未被否定**时生效（「不正常」「不可用」「不太正常」
+     不算 online，回退到不带状态，列出全部并展示状态）。
 3. 只在 `intent == asset_check` 时调用该函数；状态词本身不升级意图。因此
    「如何处理中文字符」不会被当成资产查询。
 4. `AssetRepository.list_for_owner` / `count_for_owner` 增加 `status` 过滤，内存/PG
@@ -37,7 +38,8 @@
 
 - 规则计划可以回答「我名下离线的资产」；模型计划也可显式传 `status`。
 - 状态词是启发式，同义词/英文状态不覆盖；`status` 值以 assets 表的
-  `online/offline/repairing` 为准。
+  `online/offline/repairing` 为准。online 的肯定词做了否定消歧，但
+  「不是离线」这类双重否定仍可能误判。
 - 只做单状态过滤，不做多状态/类型/日期组合。
 - 无 API/前端变更。
 
@@ -47,9 +49,10 @@
 - `test_assets_pg.py`：PG 仓储同过滤。
 - `test_agent_graph.py`：
   - 规则计划把「离线的资产 / 维修中的设备 / 在线的资产」映射为对应 status；
+  - 「不正常」「不可用」「不太正常」不推导 online（否定词消歧）；
   - 空结果回答「你名下没有查到「离线」资产」。
-- 默认 **548 passed + 43 skipped**；PG-only **588 passed + 3 skipped**；
-  PG+Redis **591 passed**；`ruff check`/`ruff format --check` 213 files；
+- 默认 **549 passed + 43 skipped**；PG-only **589 passed + 3 skipped**；
+  PG+Redis **592 passed**；`ruff check`/`ruff format --check` 213 files；
   `mypy app` 119 files；前端未改 42 files/212 tests、build 2960。
 
 ## 待定

@@ -3202,4 +3202,4 @@ ADR-0149 在回答层补摘要：
 | 规则计划 | `asset_status_from_query` 映射「维修/故障/坏了 → repairing」「离线/掉线 → offline」「在线/正常 → online」；只在 `asset_check` 意图下生效 |
 | 回答 | 有状态时「你名下「维修中」资产…」；空结果「没有查到「离线」资产」 |
 | 范围 | 不做类型/位置/保修期组合、多状态；无 API/前端/迁移 |
-| 验证 | 默认 548+43 / PG 588+3 / PG+Redis 591；ruff 213 / format 213 / mypy 119；前端 42/212、build 2960 |
+| 验证 | 默认 549+43 / PG 589+3 / PG+Redis 592；ruff 213 / format 213 / mypy 119；前端 42/212、build 2960 |

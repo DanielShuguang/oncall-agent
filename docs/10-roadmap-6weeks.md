@@ -3149,3 +3149,16 @@ ADR-0149 在回答层补摘要：
 | 计划 | `rule_plan` 列表分支带 `status`；有 `ticket_id` 时按单号查详情，不带状态 |
 | 范围 | 只改规则计划；工具 schema/仓储/API 未改；无迁移 |
 | 验证 | 默认 545+43 / PG 585+3 / PG+Redis 588；ruff 211 / format 211 / mypy 119 |
+
+---
+
+### W6 后补：工单查询索引（ADR-0155）
+
+`query_tickets` 的列表与 `count_for_requester` 都按 `requester` 过滤、`created_at` 倒序；`tickets` 原先只有主键。
+
+| 事项 | 落地 |
+|---|---|
+| 索引 | `idx_tickets_requester_created (requester, created_at DESC)`；`idx_tickets_requester_status_created (requester, status, created_at DESC)` |
+| 迁移 | `0030` 只创建/删除索引，不改表结构/API/回答 |
+| 范围 | 无前端变更；资产 `owner_id` 索引仍未做 |
+| 验证 | 迁移 0030 往返；默认 545+43 / PG 585+3 / PG+Redis 588；ruff 211 / format 211 / mypy 119 |

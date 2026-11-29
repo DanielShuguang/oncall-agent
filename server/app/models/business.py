@@ -9,7 +9,7 @@ from __future__ import annotations
 
 from datetime import date, datetime
 
-from sqlalchemy import Date, DateTime, ForeignKey, String, Text, text
+from sqlalchemy import Date, DateTime, ForeignKey, Index, String, Text, text
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.models.base import Base, utcnow
@@ -30,6 +30,16 @@ class Asset(Base):
 
 class Ticket(Base):
     __tablename__ = "tickets"
+    __table_args__ = (
+        # 工单列表与计数都按 requester 过滤、created_at 倒序（ADR-0155）。
+        Index("idx_tickets_requester_created", "requester", text("created_at DESC")),
+        Index(
+            "idx_tickets_requester_status_created",
+            "requester",
+            "status",
+            text("created_at DESC"),
+        ),
+    )
 
     id: Mapped[str] = mapped_column(String(32), primary_key=True)
     title: Mapped[str] = mapped_column(String(255), nullable=False)

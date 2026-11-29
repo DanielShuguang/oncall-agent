@@ -3186,6 +3186,6 @@ ADR-0149 在回答层补摘要：
 |---|---|
 | 仓储 | `AssetRepository.count_for_owner(owner_id, *, asset_id=None)`，内存/PG 同过滤 |
 | 工具 | `query_cmdb` 返回 `count` 与 `total`；只有取满 20 台才查 count |
-| 回答 | `total > len(assets)` 时写「共有 N 台，先列最近 M 台」；单台/空/失败不变 |
+| 回答 | `total > len(assets)` 时写「共有 N 台，先列 M 台（按资产号）」；单台/空/失败不变 |
 | 范围 | 不做分页/搜索/共享权限；无 API/前端/迁移 |
 | 验证 | 默认 546+43 / PG 586+3 / PG+Redis 589；ruff 213 / format 213 / mypy 119；前端 42/212、build 2960 |

@@ -102,7 +102,7 @@ def _asset_prefix(state: AgentState) -> str | None:
     shown = "、".join(describe(item) for item in assets[:3])
     total = result.get("total") if isinstance(result, dict) else None
     if isinstance(total, int) and total > len(assets):
-        return f"你名下共有 {total} 台资产，先列最近 {len(assets)} 台，例如：{shown}。"
+        return f"你名下共有 {total} 台资产，先列 {len(assets)} 台（按资产号），例如：{shown}。"
     if len(assets) <= 3:
         return f"已确认你名下 {len(assets)} 台资产：{shown}。"
     return f"已确认你名下 {len(assets)} 台资产，例如：{shown}。"

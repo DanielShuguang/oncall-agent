@@ -459,7 +459,7 @@ def test_finalize_reports_total_assets_beyond_limit() -> None:
     ]
     answer, _ = compose_answer(state)
     assert "你名下共有 5 台资产" in answer
-    assert "先列最近 2 台" in answer
+    assert "先列 2 台（按资产号）" in answer
 
 
 def test_finalize_handles_empty_and_failed_asset_query() -> None:

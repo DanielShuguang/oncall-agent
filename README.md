@@ -270,7 +270,7 @@ oncall/
 | 工单查询按状态词过滤（ADR-0154） | ✅ 已完成 | 规则计划从「已解决/处理中/待处理/已关闭」等显式状态词推导 `query_tickets.status`；「处理到哪」等模糊进度仍查全部；无迁移；[ADR-0154](docs/decisions/0154-ticket-status-word-filter.md) |
 | 工单查询索引（ADR-0155） | ✅ 已完成 | `tickets` 增加 `(requester, created_at DESC)` 与 `(requester, status, created_at DESC)` 两条索引（迁移 `0030`），覆盖 `query_tickets` 列表与 `count_for_requester`；无 API/前端变更；[ADR-0155](docs/decisions/0155-ticket-query-indexes.md) |
 | 资产查询索引（ADR-0156） | ✅ 已完成 | `assets` 增加 `idx_assets_owner (owner_id)` 单列索引（迁移 `0031`），覆盖按本人查资产；无 API/前端变更；[ADR-0156](docs/decisions/0156-asset-owner-index.md) |
-| 资产列表总数（ADR-0157） | ✅ 已完成 | `query_cmdb` 返回 `count`/`total`；仓储 `count_for_owner` 与列表同过滤；回答在超过 20 台时说明「共有 N 台，先列最近 M 台」；无 API/前端/迁移；[ADR-0157](docs/decisions/0157-asset-total.md) |
+| 资产列表总数（ADR-0157） | ✅ 已完成 | `query_cmdb` 返回 `count`/`total`；仓储 `count_for_owner` 与列表同过滤；回答在超过 20 台时说明「共有 N 台，先列 M 台（按资产号）」；无 API/前端/迁移；[ADR-0157](docs/decisions/0157-asset-total.md) |
 | 导出 CSV 内容哈希（W6 后补） | ✅ 已完成 | `export_audits.content_sha256` 记录服务端返回 CSV 的 SHA-256（含 BOM/CRLF），迁移 `0025` 只加可空列；管理员列表、审计 CSV 与页面短值展示；旧记录为空；不做 HMAC/签名、不在响应头返回哈希；[ADR-0097](docs/decisions/0097-export-content-hash.md) |
 | 工具变更历史日期范围（W6 后补） | ✅ 已完成 | `GET /admin/tools/{name}/history` 支持 `changed_from`/`changed_to`（UTC 自然日，两端同时、最多 365 天）；`[from 00:00Z, to+1d 00:00Z)` 窗口；内存/PG 同口径，无迁移；ToolsPage 历史 Dialog 增加应用/清除日期；[ADR-0098](docs/decisions/0098-tool-history-date-range.md) |
 | 工具变更历史 CSV 导出（W6 后补） | ✅ 已完成 | `GET /admin/tools/{name}/history/export` 与历史同日期窗口、最多 5000 行；CSV 六列、BOM/CRLF/公式防护；导出自身写 `resource=tool_setting_history` 下载审计（`row_count`/`content_sha256`），失败 503；`export_audits` CHECK 扩为 8 种（迁移 `0026`）；前端使用已应用日期并丢弃过期响应；[ADR-0099](docs/decisions/0099-tool-history-export.md) |

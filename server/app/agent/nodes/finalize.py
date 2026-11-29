@@ -99,19 +99,25 @@ def _asset_prefix(state: AgentState) -> str | None:
         if scope:
             return f"你名下没有查到{scope}资产（CMDB 里没有登记），我按通用步骤给你建议。"
         return "你名下暂时没有查到资产记录（CMDB 里没有登记），我按通用步骤给你建议。"
+    query = state.get("query") or ""
+    wants_warranty = any(word in query for word in ("保修", "过保", "到期", "保质"))
     if len(assets) == 1 and isinstance(assets[0], dict):
         asset = assets[0]
+        warranty = str(asset.get("warranty_until") or "").strip()
+        suffix = f"，保修至 {warranty}" if wants_warranty and warranty else ""
         return (
             f"已确认你名下的 {asset.get('model', '设备')}"
-            f"（{asset.get('asset_id', '-')}）状态为 {asset.get('status', '未知')}。"
+            f"（{asset.get('asset_id', '-')}）状态为 {asset.get('status', '未知')}{suffix}。"
         )
 
     def describe(item: object) -> str:
         if not isinstance(item, dict):
             return "设备"
+        warranty = str(item.get("warranty_until") or "").strip()
+        suffix = f"，保修至 {warranty}" if wants_warranty and warranty else ""
         return (
             f"{item.get('model', '设备')}"
-            f"（{item.get('asset_id', '-')}，{item.get('status', '未知')}）"
+            f"（{item.get('asset_id', '-')}，{item.get('status', '未知')}{suffix}）"
         )
 
     shown = "、".join(describe(item) for item in assets[:3])

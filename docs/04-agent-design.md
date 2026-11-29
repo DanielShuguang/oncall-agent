@@ -147,6 +147,10 @@ class AgentState(TypedDict, total=False):
 > 不会被当成 online（否定消歧，ADR-0158）。类型词同理：打印机/显示器/笔记本/
 > 台式机/服务器映射到 `asset_type`，且需出现在「我的/我名下」之后或句中有状态词；
 > 「我电脑连不上打印机」中的「打印机」不当作资产类型（[ADR-0159](decisions/0159-asset-type-filter.md)）。
+>
+> 问句含「保修/过保/到期/保质」时，单台与列表资产回答在状态后追加
+> `保修至 YYYY-MM-DD`（来自 `warranty_until`，为空不显示）；故障/状态问句不追加
+> （[ADR-0160](decisions/0160-asset-warranty-answer.md)）。
 
 ## 4. 为什么 plan 用 LLM 而 act 不用
 

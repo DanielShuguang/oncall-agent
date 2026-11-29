@@ -508,6 +508,7 @@ def test_finalize_reports_total_assets_beyond_limit() -> None:
                         "asset_id": "PC-20481",
                         "model": "ThinkPad T14",
                         "status": "online",
+                        "warranty_until": "2027-03-31",
                     },
                     {
                         "asset_id": "PC-20499",
@@ -523,6 +524,30 @@ def test_finalize_reports_total_assets_beyond_limit() -> None:
     answer, _ = compose_answer(state)
     assert "你名下共有 5 台资产" in answer
     assert "先列 2 台（按资产号）" in answer
+    assert "保修至 2027-03-31" in answer
+
+
+def test_finalize_single_asset_includes_warranty() -> None:
+    state = initial_state(run_id="r1", user={"id": "u_102"}, query="我的电脑保修到什么时候")
+    state["tool_results"] = [
+        {
+            "tool": "query_cmdb",
+            "status": "ok",
+            "result": {
+                "assets": [
+                    {
+                        "asset_id": "PC-20481",
+                        "model": "ThinkPad T14",
+                        "status": "online",
+                        "warranty_until": "2027-03-31",
+                    }
+                ],
+                "count": 1,
+            },
+        }
+    ]
+    answer, _ = compose_answer(state)
+    assert "保修至 2027-03-31" in answer
 
 
 def test_finalize_handles_empty_and_failed_asset_query() -> None:

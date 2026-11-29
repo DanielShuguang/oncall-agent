@@ -237,6 +237,7 @@ def test_rule_plan_filters_asset_list_by_status_words() -> None:
 def test_rule_plan_filters_asset_list_by_type_words() -> None:
     cases = {
         "我的打印机": {"asset_type": "printer"},
+        "我名下的一台打印机": {"asset_type": "printer"},
         "我的笔记本电脑": {"asset_type": "laptop"},
         "维修中的显示器": {"status": "repairing", "asset_type": "monitor"},
     }

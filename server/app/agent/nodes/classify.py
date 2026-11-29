@@ -124,7 +124,9 @@ def asset_type_from_query(query: str) -> str | None:
             index = query.find(keyword)
             if index < 0:
                 continue
-            prefix = query[max(0, index - 4) : index]
+            # 往前看 6 个字，覆盖「我名下的一台打印机」这类短语；
+            # 但不能长到把「我电脑连不上打印机」里的「我」也算进来。
+            prefix = query[max(0, index - 6) : index]
             if status is not None or "我的" in prefix or "我名下" in prefix:
                 return asset_type
     return None

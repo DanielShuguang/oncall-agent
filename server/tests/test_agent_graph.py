@@ -480,6 +480,7 @@ def test_finalize_lists_multiple_assets_from_cmdb() -> None:
                         "model": "ThinkPad T14",
                         "status": "online",
                         "warranty_until": "2027-03-31",
+                        "location": "3F-东区",
                     },
                     {
                         "asset_id": "PC-20499",
@@ -496,6 +497,7 @@ def test_finalize_lists_multiple_assets_from_cmdb() -> None:
     assert "PC-20481" in answer
     assert "PC-20499" in answer
     assert "保修至" not in answer
+    assert "位置" not in answer
 
 
 def test_finalize_reports_total_assets_beyond_limit() -> None:
@@ -573,6 +575,36 @@ def test_finalize_single_asset_includes_location() -> None:
     ]
     answer, _ = compose_answer(state)
     assert "位置 3F-东区" in answer
+
+
+def test_finalize_lists_asset_locations_when_asked() -> None:
+    state = initial_state(run_id="r1", user={"id": "u_102"}, query="我名下的资产在哪")
+    state["tool_results"] = [
+        {
+            "tool": "query_cmdb",
+            "status": "ok",
+            "result": {
+                "assets": [
+                    {
+                        "asset_id": "PC-20481",
+                        "model": "ThinkPad T14",
+                        "status": "online",
+                        "location": "3F-东区",
+                    },
+                    {
+                        "asset_id": "PC-20499",
+                        "model": "Dell U2723QE",
+                        "status": "online",
+                        "location": "3F-西区",
+                    },
+                ],
+                "count": 2,
+            },
+        }
+    ]
+    answer, _ = compose_answer(state)
+    assert "位置 3F-东区" in answer
+    assert "位置 3F-西区" in answer
 
 
 def test_finalize_handles_empty_and_failed_asset_query() -> None:

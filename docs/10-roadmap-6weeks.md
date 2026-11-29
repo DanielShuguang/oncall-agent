@@ -3244,4 +3244,4 @@ ADR-0149 在回答层补摘要：
 | 触发 | 问句含「在哪/位置/放在/位于/工位」；单台与列表共用 `extras` |
 | 输出 | 状态后追加 `，位置 <location>`；空值不显示 |
 | 范围 | 不加参数/过滤/迁移；位置过滤未做 |
-| 验证 | `test_agent_graph.py` 29 passed；默认 553+43；ruff 213 / format 213 / mypy 119 |
+| 验证 | `test_agent_graph.py` 30 passed；默认 554+43；ruff 213 / format 213 / mypy 119 |

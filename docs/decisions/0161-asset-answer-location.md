@@ -31,7 +31,7 @@
 
 - 新增 `test_agent_graph.py::test_finalize_single_asset_includes_location`：
   query「我的电脑在哪」、`location: "3F-东区"`，断言「位置 3F-东区」。
-- `test_agent_graph.py` 29 passed；默认全量 553 passed + 43 skipped（新增 1 测试）。
+- `test_agent_graph.py` 30 passed；默认全量 554 passed + 43 skipped（新增 2 测试）。
 - 无迁移；PG/PG+Redis 行为不变（仅回答层）。
 
 ## 待定

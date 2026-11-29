@@ -479,6 +479,7 @@ def test_finalize_lists_multiple_assets_from_cmdb() -> None:
                         "asset_id": "PC-20481",
                         "model": "ThinkPad T14",
                         "status": "online",
+                        "warranty_until": "2027-03-31",
                     },
                     {
                         "asset_id": "PC-20499",
@@ -494,6 +495,7 @@ def test_finalize_lists_multiple_assets_from_cmdb() -> None:
     assert "已确认你名下 2 台资产" in answer
     assert "PC-20481" in answer
     assert "PC-20499" in answer
+    assert "保修至" not in answer
 
 
 def test_finalize_reports_total_assets_beyond_limit() -> None:

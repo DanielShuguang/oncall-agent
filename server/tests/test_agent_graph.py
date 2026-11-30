@@ -13,6 +13,7 @@ from app.agent.nodes.classify import (
     classify_node,
     needs_model,
     ticket_id_from_query,
+    ticket_priority_from_query,
     wants_ticket_status,
 )
 from app.agent.nodes.finalize import compose_answer
@@ -226,6 +227,8 @@ def test_rule_plan_filters_ticket_list_by_priority_words() -> None:
         "我的紧急工单": "P1",
         "最高优先级工单": "P0",
         "我的 P3 工单": "P3",
+        # 中文紧邻时 \b 失效；这里专门覆盖「P0工单」这种写法。
+        "P0工单": "P0",
     }
     for query, priority in cases.items():
         state = initial_state(run_id="r-priority", user={"id": "u_102"}, query=query)
@@ -239,6 +242,8 @@ def test_priority_words_without_ticket_context_are_not_list_queries() -> None:
     # 「紧急报修」更像开单；只有「工单/单号」才当列表查询。
     assert wants_ticket_status("紧急报修打印机") is False
     assert wants_ticket_status("我的紧急工单") is True
+    assert ticket_priority_from_query("P0工单") == "P0"
+    assert ticket_priority_from_query("IP0 工单") is None
 
 
 def test_rule_plan_filters_asset_list_by_status_words() -> None:

@@ -87,7 +87,9 @@ TICKET_PRIORITY_FILTERS: tuple[tuple[str, tuple[str, ...]], ...] = (
 
 def ticket_priority_from_query(query: str) -> str | None:
     """从「高优先级/紧急/P1」等词推导 query_tickets 的 priority。"""
-    match = re.search(r"\bP[0-3]\b", query.upper())
+    # 不能直接用 \b：中文在 Python 正则里也是 \w，「P0工单」的 0/工 之间没有边界。
+    # 只排除 ASCII 字母数字相邻，避免把 IP0 / P10 里的 P1 当成优先级。
+    match = re.search(r"(?<![A-Z0-9])P[0-3](?![0-9])", query.upper())
     if match is not None:
         return match.group(0)
     for priority, keywords in TICKET_PRIORITY_FILTERS:

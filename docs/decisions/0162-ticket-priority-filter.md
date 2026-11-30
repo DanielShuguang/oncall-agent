@@ -21,7 +21,8 @@
    内存按 `ticket["priority"] == priority`；PG `where(Ticket.priority == priority)`；
    列表仍按 `created_at DESC, id DESC`。
 3. 规则计划从问句推导优先级：
-   - `P0`–`P3` 直接匹配（大小写不敏感，按词边界）；
+   - `P0`–`P3` 直接匹配（大小写不敏感）；中文紧邻的「P0工单」也算，
+     但排除 `IP0` / `P10` 这类相邻 ASCII/数字；
    - 「最高优先级 / 非常紧急 / 特别紧急」→ `P0`；
    - 「高优先级 / 高优 / 紧急」→ `P1`；
    - 「普通优先级 / 中优先级 / 普通」→ `P2`；
@@ -47,7 +48,7 @@
 - `test_agent_graph.py::test_rule_plan_filters_ticket_list_by_priority_words`：
   高优/紧急/最高/P3 分别得到 P1/P1/P0/P3。
 - `test_agent_graph.py::test_priority_words_without_ticket_context_are_not_list_queries`：
-  「紧急报修打印机」不命中，「我的紧急工单」命中。
+  「紧急报修打印机」不命中，「我的紧急工单」命中；`P0工单` 命中，`IP0` 不命中。
 - `test_finalize_handles_empty_and_failed_ticket_query`：空结果按 `priority=P1` 写
   「没有查到「高优先级」工单」。
 - 默认全量 557 passed + 43 skipped；PG+Redis 600 passed；PG-only 597+3 由同一套件跳过

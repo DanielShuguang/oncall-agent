@@ -64,12 +64,35 @@ TICKET_STATUS_FILTERS: tuple[tuple[str, tuple[str, ...]], ...] = (
 #: 状态词必须和工单语境同时出现，避免「如何处理中文字符」被当成查工单。
 TICKET_STATUS_CONTEXT = ("工单", "报修", "单号")
 
+#: 优先级词只认「工单/单号」；「紧急报修」更像开单，不能当列表查询。
+TICKET_PRIORITY_CONTEXT = ("工单", "单号")
+
 
 def ticket_status_from_query(query: str) -> str | None:
     """从「已解决/处理中/待处理」等明确状态词推导 query_tickets 的 status。"""
     for status, keywords in TICKET_STATUS_FILTERS:
         if any(keyword in query for keyword in keywords):
             return status
+    return None
+
+
+#: 工单列表的显式优先级词；P0–P3 也接受小写。
+TICKET_PRIORITY_FILTERS: tuple[tuple[str, tuple[str, ...]], ...] = (
+    ("P0", ("最高优先级", "非常紧急", "特别紧急")),
+    ("P1", ("高优先级", "高优", "紧急")),
+    ("P2", ("普通优先级", "中优先级", "普通")),
+    ("P3", ("低优先级", "低优")),
+)
+
+
+def ticket_priority_from_query(query: str) -> str | None:
+    """从「高优先级/紧急/P1」等词推导 query_tickets 的 priority。"""
+    match = re.search(r"\bP[0-3]\b", query.upper())
+    if match is not None:
+        return match.group(0)
+    for priority, keywords in TICKET_PRIORITY_FILTERS:
+        if any(keyword in query for keyword in keywords):
+            return priority
     return None
 
 
@@ -269,6 +292,12 @@ def wants_ticket_status(query: str) -> bool:
     # 单个「处理中」可能出现在「如何处理中文字符」这类知识问题里，不能直接命中。
     if ticket_status_from_query(query) is not None and any(
         marker in query for marker in TICKET_STATUS_CONTEXT
+    ):
+        return True
+    # 「我的高优先级工单」：优先级词 + 工单/单号语境才算查单；
+    # 「紧急报修」没有「工单」字样，更像开单，不能在这里命中。
+    if ticket_priority_from_query(query) is not None and any(
+        marker in query for marker in TICKET_PRIORITY_CONTEXT
     ):
         return True
     # 带具体单号：即使没有「进度」词，也是在追问这张单（ADR-0038）。

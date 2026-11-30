@@ -25,6 +25,7 @@ from app.agent.nodes.classify import (
     asset_type_from_query,
     classify_incident,
     ticket_id_from_query,
+    ticket_priority_from_query,
     ticket_status_from_query,
     wants_ticket_status,
 )
@@ -91,6 +92,9 @@ def rule_plan(state: AgentState) -> list[dict[str, Any]]:
             status = ticket_status_from_query(query)
             if status is not None:
                 args["status"] = status
+            priority = ticket_priority_from_query(query)
+            if priority is not None:
+                args["priority"] = priority
         plan.append(
             {
                 "tool": "query_tickets",

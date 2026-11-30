@@ -220,6 +220,27 @@ def test_rule_plan_filters_ticket_list_by_status_words() -> None:
         assert plan[0]["args"] == {"limit": 5, "status": status}
 
 
+def test_rule_plan_filters_ticket_list_by_priority_words() -> None:
+    cases = {
+        "我的高优先级工单": "P1",
+        "我的紧急工单": "P1",
+        "最高优先级工单": "P0",
+        "我的 P3 工单": "P3",
+    }
+    for query, priority in cases.items():
+        state = initial_state(run_id="r-priority", user={"id": "u_102"}, query=query)
+        state["intent"] = "knowledge"
+        plan = rule_plan(state)
+        assert [call["tool"] for call in plan] == ["query_tickets"]
+        assert plan[0]["args"] == {"limit": 5, "priority": priority}
+
+
+def test_priority_words_without_ticket_context_are_not_list_queries() -> None:
+    # 「紧急报修」更像开单；只有「工单/单号」才当列表查询。
+    assert wants_ticket_status("紧急报修打印机") is False
+    assert wants_ticket_status("我的紧急工单") is True
+
+
 def test_rule_plan_filters_asset_list_by_status_words() -> None:
     cases = {
         "我名下离线的资产": "offline",
@@ -416,6 +437,17 @@ def test_finalize_handles_empty_and_failed_ticket_query() -> None:
     ]
     filtered_answer, _ = compose_answer(filtered)
     assert "没有查到「已解决」工单" in filtered_answer
+
+    priority = initial_state(run_id="r4", user={"id": "u_102"}, query="我的高优先级工单")
+    priority["tool_results"] = [
+        {
+            "tool": "query_tickets",
+            "status": "ok",
+            "result": {"tickets": [], "count": 0, "total": 0, "priority": "P1"},
+        }
+    ]
+    priority_answer, _ = compose_answer(priority)
+    assert "没有查到「高优先级」工单" in priority_answer
 
     failed = initial_state(run_id="r2", user={"id": "u_102"}, query="我的工单")
     failed["tool_results"] = [{"tool": "query_tickets", "status": "error", "result": None}]

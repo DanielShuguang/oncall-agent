@@ -189,6 +189,13 @@ _TICKET_STATUS_LABELS = {
     "closed": "已关闭",
 }
 
+_TICKET_PRIORITY_LABELS = {
+    "P0": "最高优先级",
+    "P1": "高优先级",
+    "P2": "普通优先级",
+    "P3": "低优先级",
+}
+
 
 def _planned_ticket_id(state: AgentState) -> str | None:
     """从计划里取本次查询的单号；tool_result 的 payload 不带 args。"""
@@ -254,16 +261,30 @@ def _tickets_answer(state: AgentState) -> str | None:
         if isinstance(applied_status, str) and applied_status
         else None
     )
+    applied_priority = result.get("priority") if isinstance(result, dict) else None
+    priority_label = (
+        _TICKET_PRIORITY_LABELS.get(applied_priority, applied_priority)
+        if isinstance(applied_priority, str) and applied_priority
+        else None
+    )
+    scope = "的".join(
+        label
+        for label in (
+            status_label and f"「{status_label}」",
+            priority_label and f"「{priority_label}」",
+        )
+        if label
+    )
     if not tickets:
-        if status_label:
-            return f"你名下没有查到「{status_label}」工单。"
+        if scope:
+            return f"你名下没有查到{scope}工单。"
         return "你名下暂时没有查到工单。"
     # 工具允许 limit 到 20，回答只列最近 5 张；头部按实际展示数量说，别声称列了 20 张。
     shown = [ticket for ticket in tickets[:5] if isinstance(ticket, dict)]
     if not shown:
         return "工单信息暂时没查到，请稍后重试或联系 IT 服务台。"
     total = result.get("total") if isinstance(result, dict) else None
-    subject = f"你名下「{status_label}」工单" if status_label else "你名下"
+    subject = f"你名下{scope}工单" if scope else "你名下"
     if isinstance(total, int) and total >= len(shown):
         if total > len(shown):
             header = f"{subject}共有 {total} 张工单，先列最近 {len(shown)} 张："

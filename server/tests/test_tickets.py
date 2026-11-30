@@ -68,6 +68,20 @@ async def test_list_for_requester_filters_status() -> None:
     assert await repo.count_for_requester("u_102", status="closed") == 0
 
 
+async def test_list_for_requester_filters_priority() -> None:
+    repo = InMemoryTicketRepository()
+    urgent = await repo.create(
+        title="VPN 连不上", category="network", priority="P1", requester="u_102"
+    )
+    await repo.create(title="打印机离线", category="hardware", priority="P2", requester="u_102")
+
+    urgent_rows = await repo.list_for_requester("u_102", priority="P1")
+    assert [row["id"] for row in urgent_rows] == [urgent["id"]]
+    assert await repo.list_for_requester("u_102", priority="P0") == []
+    assert await repo.count_for_requester("u_102", priority="P1") == 1
+    assert await repo.count_for_requester("u_102", priority="P0") == 0
+
+
 async def test_get_for_requester_is_scoped_and_missing_returns_none() -> None:
     repo = InMemoryTicketRepository()
     mine = await repo.create(

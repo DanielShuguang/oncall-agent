@@ -190,7 +190,7 @@ app/tools/
 | 工具 | 读/写 | 超时 | 角色 | 说明 |
 |---|---|---|---|---|
 | `query_cmdb` | 读 | 2000ms | 所有 | 查当前用户名下资产，可按资产号/状态（online/offline/repairing）/类型（laptop/desktop/monitor/printer/server）缩小；返回 `total` 总数（ADR-0157/0158/0159；问句含保修/过保/到期/保质时回答附 `保修至`（ADR-0160）；问句含位置词时回答附位置（ADR-0161） | |
-| `query_tickets` | 读 | 2000ms | 所有 | 查该用户历史工单；可按单号查一张的详情；列表结果带 `total`（ADR-0150）；规则计划在状态词 + 工单语境下传 `status`（ADR-0154） |
+| `query_tickets` | 读 | 2000ms | 所有 | 查该用户历史工单；可按单号查一张的详情；列表结果带 `total`（ADR-0150）；规则计划在状态词 + 工单语境下传 `status`（ADR-0154），在优先级词 + 「工单/单号」语境下传 `priority`（ADR-0162） |
 | `search_kb` | 读 | 1500ms | 所有 | 知识库混合检索 |
 | `run_diagnostic` | 读 | 10000ms | it_support | 只读检测（ping/端口/驱动版本） |
 | `create_ticket` | **写** | 3000ms | 所有（需审批） | 创建工单 |

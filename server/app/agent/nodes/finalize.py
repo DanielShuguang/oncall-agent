@@ -196,6 +196,13 @@ _TICKET_PRIORITY_LABELS = {
     "P3": "低优先级",
 }
 
+_TICKET_CATEGORY_LABELS = {
+    "hardware": "硬件",
+    "network": "网络",
+    "software": "软件",
+    "account": "账号",
+}
+
 
 def _planned_ticket_id(state: AgentState) -> str | None:
     """从计划里取本次查询的单号；tool_result 的 payload 不带 args。"""
@@ -267,11 +274,18 @@ def _tickets_answer(state: AgentState) -> str | None:
         if isinstance(applied_priority, str) and applied_priority
         else None
     )
+    applied_category = result.get("category") if isinstance(result, dict) else None
+    category_label = (
+        _TICKET_CATEGORY_LABELS.get(applied_category, applied_category)
+        if isinstance(applied_category, str) and applied_category
+        else None
+    )
     scope = "的".join(
         label
         for label in (
             status_label and f"「{status_label}」",
             priority_label and f"「{priority_label}」",
+            category_label and f"「{category_label}」",
         )
         if label
     )

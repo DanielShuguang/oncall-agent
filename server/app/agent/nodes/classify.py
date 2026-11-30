@@ -98,6 +98,25 @@ def ticket_priority_from_query(query: str) -> str | None:
     return None
 
 
+#: 工单分类词；只在「工单」语境下使用，避免把「打印坏了」当成查单。
+TICKET_CATEGORY_FILTERS: tuple[tuple[str, tuple[str, ...]], ...] = (
+    ("network", ("网络", "断网", "WiFi", "wifi", "VPN", "vpn", "连不上网")),
+    ("hardware", ("硬件", "打印机", "电脑", "显示器", "蓝屏", "电池")),
+    ("software", ("软件", "应用", "邮箱", "邮件")),
+    ("account", ("账号", "账户", "密码", "登录", "权限")),
+)
+
+TICKET_CATEGORY_CONTEXT = ("工单",)
+
+
+def ticket_category_from_query(query: str) -> str | None:
+    """从「网络工单/打印机工单/密码工单」推导 query_tickets 的 category。"""
+    for category, keywords in TICKET_CATEGORY_FILTERS:
+        if any(keyword in query for keyword in keywords):
+            return category
+    return None
+
+
 #: 资产状态的显式词；只在已判定为资产查询时使用，避免「电脑坏了」被误当成资产查询。
 ASSET_STATUS_FILTERS: tuple[tuple[str, tuple[str, ...]], ...] = (
     ("repairing", ("维修中", "维修", "报修中", "故障", "坏了", "损坏")),
@@ -179,6 +198,12 @@ EXPLICIT_CREATE_MARKERS = (
     "要报修",
     "需要报修",
     "想报修",
+)
+
+#: 「开一张报修工单」「开个工单」这类没有「开单」二字的明确动作。
+#: 不写成 `开` + 任意字 + `工单`，避免把「我开的工单」当成新写操作。
+CREATE_TICKET_PATTERN = re.compile(
+    r"(?:开|创建|新建|提|提交)(?:一张|一个|个)?(?:报修|故障|IT|网络|硬件|软件|账号)?工单"
 )
 
 #: 过去时的「开单」是在问已经开好的单，不是新的写操作。
@@ -302,6 +327,11 @@ def wants_ticket_status(query: str) -> bool:
         marker in query for marker in TICKET_PRIORITY_CONTEXT
     ):
         return True
+    # 「我的网络工单」「打印机工单」：分类词必须带「工单」，避免「打印机坏了」被当成查单。
+    if ticket_category_from_query(query) is not None and any(
+        marker in query for marker in TICKET_CATEGORY_CONTEXT
+    ):
+        return True
     # 带具体单号：即使没有「进度」词，也是在追问这张单（ADR-0038）。
     if ticket_id_from_query(query) is not None:
         return True
@@ -313,6 +343,10 @@ def wants_ticket_status(query: str) -> bool:
 
 def wants_explicit_create(query: str) -> bool:
     """句子里是否有「现在就要开单」的明确动作（过去时不算）。"""
+    if any(past in query for past in PAST_TENSE_CREATE_MARKERS):
+        return False
+    if CREATE_TICKET_PATTERN.search(query) is not None:
+        return True
     for marker in EXPLICIT_CREATE_MARKERS:
         if marker == "开单" and any(past in query for past in PAST_TENSE_CREATE_MARKERS):
             continue

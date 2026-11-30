@@ -85,3 +85,8 @@ async def test_pg_lists_only_requesters_tickets_in_created_order(
     ]
     assert await pg_tickets.count_for_requester("u_102", priority="P1") == 1
     assert await pg_tickets.count_for_requester("u_102", priority="P0") == 0
+    assert [
+        row["id"] for row in await pg_tickets.list_for_requester("u_102", category="network")
+    ] == [second["id"]]
+    assert await pg_tickets.count_for_requester("u_102", category="network") == 1
+    assert await pg_tickets.count_for_requester("u_102", category="account") == 0

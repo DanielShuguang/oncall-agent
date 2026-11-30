@@ -96,6 +96,7 @@ async def query_tickets(
     ticket_id: str | None = None,
     status: str | None = None,
     priority: str | None = None,
+    category: str | None = None,
     limit: int = 5,
     identity: Identity,
 ) -> dict[str, Any]:
@@ -112,15 +113,22 @@ async def query_tickets(
         ticket = await repository.get_for_requester(identity.user_id, normalized)
         return {"ticket": ticket}
     rows = await repository.list_for_requester(
-        identity.user_id, status=status, priority=priority, limit=limit
+        identity.user_id,
+        status=status,
+        priority=priority,
+        category=category,
+        limit=limit,
     )
-    total = await repository.count_for_requester(identity.user_id, status=status, priority=priority)
+    total = await repository.count_for_requester(
+        identity.user_id, status=status, priority=priority, category=category
+    )
     return {
         "tickets": rows,
         "count": len(rows),
         "total": total,
         "status": status,
         "priority": priority,
+        "category": category,
     }
 
 
@@ -186,6 +194,11 @@ def build_registry() -> ToolRegistry:
                         "type": "string",
                         "description": "按优先级筛选（只在列表模式生效）",
                         "enum": ["P0", "P1", "P2", "P3"],
+                    },
+                    "category": {
+                        "type": "string",
+                        "description": "按问题分类筛选（只在列表模式生效）",
+                        "enum": ["hardware", "network", "software", "account"],
                     },
                     "limit": {
                         "type": "integer",

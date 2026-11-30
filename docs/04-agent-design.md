@@ -140,7 +140,9 @@ class AgentState(TypedDict, total=False):
 > `status` 传给 `query_tickets`（[ADR-0154](decisions/0154-ticket-status-word-filter.md)）；
 > 「如何处理中文字符」这类知识问题不会命中；「处理到哪」这类模糊进度问法不带状态，
 > 仍查全部。优先级词同理：P0–P3 / 最高优先级 / 高优先级 / 紧急 / 普通 / 低优先级
-> 映射到 `priority`，但必须带「工单 / 单号」语境；「紧急报修打印机」仍按开单处理
+> 映射到 `priority`，但必须带「工单 / 单号」语境；「紧急报修打印机」仍按开单处理。
+> 分类词（网络 / 硬件 / 软件 / 账号）只在带「工单」时映射到 `category`；
+> 「打印机坏了」仍走知识/资产排查（ADR-0163）
 > （[ADR-0162](decisions/0162-ticket-priority-filter.md)）。
 >
 > 资产查询同理：用户问「我名下离线的资产 / 维修中的设备」时，规则计划把

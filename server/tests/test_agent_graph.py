@@ -721,6 +721,7 @@ def test_ticket_detail_query_by_ticket_id() -> None:
                     "priority": "P2",
                     "status": "in_progress",
                     "assignee": "张工",
+                    "asset_id": "PC-20481",
                     "created_at": "2026-11-11T09:00:00+00:00",
                     "resolved_at": "2026-11-12T10:30:00+00:00",
                 }
@@ -730,6 +731,7 @@ def test_ticket_detail_query_by_ticket_id() -> None:
     answer, citations = compose_answer(state)
     assert "你名下工单 TCK-1A2B3C4D（处理中 / P2）" in answer
     assert "三楼打印机无法连接网络" in answer
+    assert "资产：PC-20481" in answer
     assert "处理人：张工" in answer
     assert "解决：2026-11-12" in answer
     assert citations == []

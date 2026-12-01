@@ -277,7 +277,7 @@ oncall/
 | 资产回答显示位置（ADR-0161） | ✅ 已完成 | 问句含「在哪/位置/放在/位于/工位」时，单台与列表资产回答附 `位置 <location>`；空值不显示；无 API/前端/迁移；[ADR-0161](docs/decisions/0161-asset-answer-location.md) |
 | 工单列表按优先级过滤（ADR-0162） | ✅ 已完成 | `query_tickets` 增加 `priority`（P0/P1/P2/P3）；规则计划按最高/高/普通/低优先级、紧急与 P 级词传入；必须带「工单/单号」语境，「紧急报修」仍按开单；回答按状态+优先级拼 scope；无迁移；[ADR-0162](docs/decisions/0162-ticket-priority-filter.md) |
 | 工单列表按分类过滤（ADR-0163） | ✅ 已完成 | `query_tickets` 增加 `category`（hardware/network/software/account）；规则计划只在分类词 + 「工单」语境传入，「打印机坏了」不误查单；回答按状态/优先级/分类拼 scope；无迁移；[ADR-0163](docs/decisions/0163-ticket-category-filter.md) |
-| 工单列表显示关联资产（ADR-0164） | ✅ 已完成 | 工单列表行按需显示 `asset_id`（`资产：PC-20481`）；空值不显示；无迁移/前端；[ADR-0164](docs/decisions/0164-ticket-list-asset.md) |
+| 工单列表与详情显示关联资产（ADR-0164） | ✅ 已完成 | 工单列表行与详情按需显示 `asset_id`（`资产：PC-20481`）；空值不显示；无迁移/前端；[ADR-0164](docs/decisions/0164-ticket-list-asset.md) |
 | 导出 CSV 内容哈希（W6 后补） | ✅ 已完成 | `export_audits.content_sha256` 记录服务端返回 CSV 的 SHA-256（含 BOM/CRLF），迁移 `0025` 只加可空列；管理员列表、审计 CSV 与页面短值展示；旧记录为空；不做 HMAC/签名、不在响应头返回哈希；[ADR-0097](docs/decisions/0097-export-content-hash.md) |
 | 工具变更历史日期范围（W6 后补） | ✅ 已完成 | `GET /admin/tools/{name}/history` 支持 `changed_from`/`changed_to`（UTC 自然日，两端同时、最多 365 天）；`[from 00:00Z, to+1d 00:00Z)` 窗口；内存/PG 同口径，无迁移；ToolsPage 历史 Dialog 增加应用/清除日期；[ADR-0098](docs/decisions/0098-tool-history-date-range.md) |
 | 工具变更历史 CSV 导出（W6 后补） | ✅ 已完成 | `GET /admin/tools/{name}/history/export` 与历史同日期窗口、最多 5000 行；CSV 六列、BOM/CRLF/公式防护；导出自身写 `resource=tool_setting_history` 下载审计（`row_count`/`content_sha256`），失败 503；`export_audits` CHECK 扩为 8 种（迁移 `0026`）；前端使用已应用日期并丢弃过期响应；[ADR-0099](docs/decisions/0099-tool-history-export.md) |

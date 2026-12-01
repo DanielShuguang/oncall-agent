@@ -232,6 +232,9 @@ def _ticket_detail_answer(ticket: Any, ticket_id: str | None) -> str:
     description = ticket.get("description")
     if isinstance(description, str) and description.strip():
         lines.append(f"问题：{description.strip()[:200]}")
+    asset_id = str(ticket.get("asset_id") or "").strip()
+    if asset_id:
+        lines.append(f"资产：{asset_id}")
     assignee = ticket.get("assignee")
     lines.append(f"处理人：{assignee if isinstance(assignee, str) and assignee else '未分配'}")
     created = str(ticket.get("created_at") or "")[:10]

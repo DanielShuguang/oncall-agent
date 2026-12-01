@@ -12,6 +12,7 @@ from app.agent.nodes.classify import (
     classify_intent,
     classify_node,
     needs_model,
+    ticket_asset_id_from_query,
     ticket_id_from_query,
     ticket_priority_from_query,
     wants_explicit_create,
@@ -277,6 +278,9 @@ def test_category_words_without_ticket_context_are_not_list_queries() -> None:
     assert wants_explicit_create("帮我开一张报修工单") is True
     # 分类词 + 明确开单：意图必须先走开单，不能被分类查单抢走。
     assert classify_intent("打印机坏了，帮我开一张报修工单", "hardware") == "ticket_create"
+    # 资产号只取「字母 + 纯数字」，工单号 TCK-… 不能被当成资产。
+    assert ticket_asset_id_from_query("PC-20481 的工单") == "PC-20481"
+    assert ticket_asset_id_from_query("TCK-12345678 的工单") is None
 
 
 def test_rule_plan_filters_asset_list_by_status_words() -> None:

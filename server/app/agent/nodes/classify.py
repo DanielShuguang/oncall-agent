@@ -312,7 +312,7 @@ def ticket_id_from_query(query: str) -> str | None:
 
 
 #: 资产号形如 PC-20481；只取字母前缀 + 纯数字，避免把工单号 TCK-1A2B3C4D 当成资产。
-ASSET_ID_PATTERN = re.compile(r"\b[A-Za-z]{2,4}-\d{3,}\b")
+ASSET_ID_PATTERN = re.compile(r"\b(?![Tt][Cc][Kk]-)[A-Za-z]{2,4}-\d{3,}\b")
 
 
 def ticket_asset_id_from_query(query: str) -> str | None:

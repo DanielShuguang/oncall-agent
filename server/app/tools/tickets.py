@@ -46,6 +46,7 @@ class TicketRepository(Protocol):
         status: str | None = None,
         priority: str | None = None,
         category: str | None = None,
+        asset_id: str | None = None,
         limit: int = 5,
     ) -> list[dict[str, Any]]:
         """查某人自己的工单，按创建时间倒序；只读，不返回别人的工单。"""
@@ -58,6 +59,7 @@ class TicketRepository(Protocol):
         status: str | None = None,
         priority: str | None = None,
         category: str | None = None,
+        asset_id: str | None = None,
     ) -> int:
         """与 list_for_requester 同过滤条件下的总数，不受 limit 影响。"""
         ...
@@ -117,6 +119,7 @@ class InMemoryTicketRepository:
         status: str | None = None,
         priority: str | None = None,
         category: str | None = None,
+        asset_id: str | None = None,
         limit: int = 5,
     ) -> list[dict[str, Any]]:
         async with self._lock:
@@ -127,6 +130,7 @@ class InMemoryTicketRepository:
                 and (status is None or ticket["status"] == status)
                 and (priority is None or ticket["priority"] == priority)
                 and (category is None or ticket["category"] == category)
+                and (asset_id is None or ticket["asset_id"] == asset_id)
             ]
         # ISO-8601 UTC 字符串可直接按字典序倒排；id 兜底保证同一微秒内顺序稳定
         rows.sort(key=lambda ticket: (ticket["created_at"], ticket["id"]), reverse=True)
@@ -139,6 +143,7 @@ class InMemoryTicketRepository:
         status: str | None = None,
         priority: str | None = None,
         category: str | None = None,
+        asset_id: str | None = None,
     ) -> int:
         async with self._lock:
             return sum(
@@ -148,6 +153,7 @@ class InMemoryTicketRepository:
                 and (status is None or ticket["status"] == status)
                 and (priority is None or ticket["priority"] == priority)
                 and (category is None or ticket["category"] == category)
+                and (asset_id is None or ticket["asset_id"] == asset_id)
             )
 
     def count(self) -> int:
@@ -204,6 +210,7 @@ class PostgresTicketRepository:
         status: str | None = None,
         priority: str | None = None,
         category: str | None = None,
+        asset_id: str | None = None,
         limit: int = 5,
     ) -> list[dict[str, Any]]:
         query = select(Ticket).where(Ticket.requester == requester)
@@ -213,6 +220,8 @@ class PostgresTicketRepository:
             query = query.where(Ticket.priority == priority)
         if category is not None:
             query = query.where(Ticket.category == category)
+        if asset_id is not None:
+            query = query.where(Ticket.asset_id == asset_id)
         query = query.order_by(Ticket.created_at.desc(), Ticket.id.desc()).limit(limit)
         async with self._sessionmaker() as session:
             rows = (await session.scalars(query)).all()
@@ -225,6 +234,7 @@ class PostgresTicketRepository:
         status: str | None = None,
         priority: str | None = None,
         category: str | None = None,
+        asset_id: str | None = None,
     ) -> int:
         query = select(func.count()).select_from(Ticket).where(Ticket.requester == requester)
         if status is not None:
@@ -233,6 +243,8 @@ class PostgresTicketRepository:
             query = query.where(Ticket.priority == priority)
         if category is not None:
             query = query.where(Ticket.category == category)
+        if asset_id is not None:
+            query = query.where(Ticket.asset_id == asset_id)
         async with self._sessionmaker() as session:
             return int(await session.scalar(query) or 0)
 

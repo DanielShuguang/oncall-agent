@@ -82,6 +82,30 @@ async def test_list_for_requester_filters_priority() -> None:
     assert await repo.count_for_requester("u_102", priority="P0") == 0
 
 
+async def test_list_for_requester_filters_asset() -> None:
+    repo = InMemoryTicketRepository()
+    first = await repo.create(
+        title="打印机离线",
+        category="hardware",
+        priority="P2",
+        requester="u_102",
+        asset_id="PC-20481",
+    )
+    await repo.create(
+        title="显示器闪烁",
+        category="hardware",
+        priority="P2",
+        requester="u_102",
+        asset_id="PC-20499",
+    )
+    await repo.create(title="无关联资产", category="account", priority="P3", requester="u_102")
+
+    rows = await repo.list_for_requester("u_102", asset_id="PC-20481")
+    assert [row["id"] for row in rows] == [first["id"]]
+    assert await repo.count_for_requester("u_102", asset_id="PC-20481") == 1
+    assert await repo.count_for_requester("u_102", asset_id="PC-40404") == 0
+
+
 async def test_list_for_requester_filters_category() -> None:
     repo = InMemoryTicketRepository()
     network = await repo.create(

@@ -283,6 +283,7 @@ def _tickets_answer(state: AgentState) -> str | None:
         if isinstance(applied_category, str) and applied_category
         else None
     )
+    applied_asset = result.get("asset_id") if isinstance(result, dict) else None
     scope = "的".join(
         label
         for label in (
@@ -292,6 +293,8 @@ def _tickets_answer(state: AgentState) -> str | None:
         )
         if label
     )
+    if isinstance(applied_asset, str) and applied_asset:
+        scope = f"资产 {applied_asset} 的{scope}"
     if not tickets:
         if scope:
             return f"你名下没有查到{scope}工单。"

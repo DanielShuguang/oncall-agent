@@ -11,7 +11,7 @@ from sqlalchemy import text
 from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 from sqlalchemy.pool import NullPool
 
-from app.models import Base, Ticket
+from app.models import Asset, Base, Ticket
 from app.tools.tickets import PostgresTicketRepository
 
 
@@ -40,12 +40,15 @@ async def test_pg_lists_only_requesters_tickets_in_created_order(
     first = await pg_tickets.create(
         title="打印机离线", category="hardware", priority="P2", requester="u_102"
     )
+    async with pg_tickets._sessionmaker() as session, session.begin():
+        session.add(Asset(id="PC-20481", owner_id="u_102", type="laptop"))
     second = await pg_tickets.create(
         title="VPN 连不上",
         description="VPN 连不上，远程办公受影响",
         category="network",
         priority="P1",
         requester="u_102",
+        asset_id="PC-20481",
     )
     await pg_tickets.create(
         title="别人的工单", category="hardware", priority="P3", requester="u_205"
@@ -90,3 +93,8 @@ async def test_pg_lists_only_requesters_tickets_in_created_order(
     ] == [second["id"]]
     assert await pg_tickets.count_for_requester("u_102", category="network") == 1
     assert await pg_tickets.count_for_requester("u_102", category="account") == 0
+    assert [
+        row["id"] for row in await pg_tickets.list_for_requester("u_102", asset_id="PC-20481")
+    ] == [second["id"]]
+    assert await pg_tickets.count_for_requester("u_102", asset_id="PC-20481") == 1
+    assert await pg_tickets.count_for_requester("u_102", asset_id="PC-40404") == 0

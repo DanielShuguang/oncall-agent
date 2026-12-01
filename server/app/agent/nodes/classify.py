@@ -311,6 +311,15 @@ def ticket_id_from_query(query: str) -> str | None:
     return match.group(0).upper() if match is not None else None
 
 
+#: 资产号形如 PC-20481；只取字母前缀 + 纯数字，避免把工单号 TCK-1A2B3C4D 当成资产。
+ASSET_ID_PATTERN = re.compile(r"\b[A-Za-z]{2,4}-\d{3,}\b")
+
+
+def ticket_asset_id_from_query(query: str) -> str | None:
+    match = ASSET_ID_PATTERN.search(query)
+    return match.group(0).upper() if match is not None else None
+
+
 def wants_ticket_status(query: str) -> bool:
     """问的是「我已有的工单处理到哪了」，不是要新开单。"""
     if any(keyword in query for keyword in TICKET_STATUS_KEYWORDS):
@@ -330,6 +339,11 @@ def wants_ticket_status(query: str) -> bool:
     # 「我的网络工单」「打印机工单」：分类词必须带「工单」，避免「打印机坏了」被当成查单。
     if ticket_category_from_query(query) is not None and any(
         marker in query for marker in TICKET_CATEGORY_CONTEXT
+    ):
+        return True
+    # 「PC-20481 的工单」：资产号 + 工单语境，按资产查本人历史工单。
+    if ticket_asset_id_from_query(query) is not None and any(
+        marker in query for marker in TICKET_STATUS_CONTEXT
     ):
         return True
     # 带具体单号：即使没有「进度」词，也是在追问这张单（ADR-0038）。

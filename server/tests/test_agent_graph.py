@@ -261,6 +261,14 @@ def test_rule_plan_filters_ticket_list_by_category_words() -> None:
         assert [call["tool"] for call in plan] == ["query_tickets"]
         assert plan[0]["args"] == {"limit": 5, "category": category}
 
+    asset_state = initial_state(
+        run_id="r-asset-ticket", user={"id": "u_102"}, query="PC-20481 的工单"
+    )
+    asset_state["intent"] = "knowledge"
+    asset_plan = rule_plan(asset_state)
+    assert [call["tool"] for call in asset_plan] == ["query_tickets"]
+    assert asset_plan[0]["args"] == {"limit": 5, "asset_id": "PC-20481"}
+
 
 def test_category_words_without_ticket_context_are_not_list_queries() -> None:
     assert wants_ticket_status("打印机坏了") is False
@@ -491,6 +499,17 @@ def test_finalize_handles_empty_and_failed_ticket_query() -> None:
     ]
     category_answer, _ = compose_answer(category)
     assert "没有查到「网络」工单" in category_answer
+
+    asset = initial_state(run_id="r6", user={"id": "u_102"}, query="PC-20481 的工单")
+    asset["tool_results"] = [
+        {
+            "tool": "query_tickets",
+            "status": "ok",
+            "result": {"tickets": [], "count": 0, "total": 0, "asset_id": "PC-20481"},
+        }
+    ]
+    asset_answer, _ = compose_answer(asset)
+    assert "没有查到资产 PC-20481 的工单" in asset_answer
 
     failed = initial_state(run_id="r2", user={"id": "u_102"}, query="我的工单")
     failed["tool_results"] = [{"tool": "query_tickets", "status": "error", "result": None}]

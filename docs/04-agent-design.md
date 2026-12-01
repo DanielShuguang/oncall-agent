@@ -144,6 +144,8 @@ class AgentState(TypedDict, total=False):
 > 分类词（网络 / 硬件 / 软件 / 账号）只在带「工单」时映射到 `category`；
 > 「打印机坏了」仍走知识/资产排查（ADR-0163）
 > （[ADR-0162](decisions/0162-ticket-priority-filter.md)）。
+> 资产号（如 `PC-20481`）带「工单/报修/单号」语境时映射到 `asset_id`，
+> 列表与 count 同过滤（[ADR-0165](decisions/0165-ticket-asset-filter.md)）。
 >
 > 资产查询同理：用户问「我名下离线的资产 / 维修中的设备」时，规则计划把
 > `online/offline/repairing` 传给 `query_cmdb`（[ADR-0158](decisions/0158-asset-status-filter.md)）；

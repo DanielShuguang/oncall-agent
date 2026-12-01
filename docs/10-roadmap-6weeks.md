@@ -3284,3 +3284,16 @@ ADR-0149 在回答层补摘要：
 | 回答 | `_tickets_answer` 列表行与 `_ticket_detail_answer` 详情行都读取 `asset_id`，非空显示 |
 | 范围 | 不做按资产筛选、不额外查询资产表；列表与详情同口径 |
 | 验证 | 列表与详情用例均断言 `资产：PC-20481`；`test_agent_graph.py` 34 passed；默认 560+43；ruff 213 / format 213 / mypy 119 |
+---
+
+### W6 后补：工单按关联资产过滤（ADR-0165）
+
+`query_tickets` 已支持状态/优先级/分类过滤，`tickets.asset_id` 也已存在，但「PC-20481 的工单」仍返回全部。
+
+| 事项 | 落地 |
+|---|---|
+| 工具 | schema 增加 `asset_id`（1–32 字）；仓储 list/count 同过滤 |
+| 规则计划 | `ticket_asset_id_from_query`：2–4 位字母 + 连字符 + 至少 3 位数字（`PC-20481`）；排除 `TCK-`；需带「工单/报修/单号」语境 |
+| 回答 | scope 增加「资产 PC-20481 的」；空结果/总数标题同口径 |
+| 范围 | 不做资产类型/位置查工单；无迁移 |
+| 验证 | 默认 561+43 / PG-only 601+3（由跳过 3 条 Redis 用例推得）/ PG+Redis 604；ruff 213 / format 213 / mypy 119；前端 42/212、build 2960 |

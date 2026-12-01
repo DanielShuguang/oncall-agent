@@ -97,6 +97,7 @@ async def query_tickets(
     status: str | None = None,
     priority: str | None = None,
     category: str | None = None,
+    asset_id: str | None = None,
     limit: int = 5,
     identity: Identity,
 ) -> dict[str, Any]:
@@ -117,10 +118,15 @@ async def query_tickets(
         status=status,
         priority=priority,
         category=category,
+        asset_id=asset_id,
         limit=limit,
     )
     total = await repository.count_for_requester(
-        identity.user_id, status=status, priority=priority, category=category
+        identity.user_id,
+        status=status,
+        priority=priority,
+        category=category,
+        asset_id=asset_id,
     )
     return {
         "tickets": rows,
@@ -129,6 +135,7 @@ async def query_tickets(
         "status": status,
         "priority": priority,
         "category": category,
+        "asset_id": asset_id,
     }
 
 
@@ -199,6 +206,12 @@ def build_registry() -> ToolRegistry:
                         "type": "string",
                         "description": "按问题分类筛选（只在列表模式生效）",
                         "enum": ["hardware", "network", "software", "account"],
+                    },
+                    "asset_id": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 32,
+                        "description": "按关联资产号筛选（只在列表模式生效）",
                     },
                     "limit": {
                         "type": "integer",

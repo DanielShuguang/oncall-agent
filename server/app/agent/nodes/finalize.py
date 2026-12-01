@@ -332,6 +332,9 @@ def _tickets_answer(state: AgentState) -> str | None:
         assignee = " ".join(str(ticket.get("assignee") or "").split())
         if assignee:
             line += f"；处理人：{assignee}"
+        asset_id = str(ticket.get("asset_id") or "").strip()
+        if asset_id:
+            line += f"；资产：{asset_id}"
         lines.append(line)
     return "\n".join(lines) + "\n"
 

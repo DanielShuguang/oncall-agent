@@ -356,6 +356,7 @@ def test_finalize_answers_ticket_status_from_tool_result() -> None:
                         "priority": "P2",
                         "status": "in_progress",
                         "assignee": "it_zhang",
+                        "asset_id": "PC-20481",
                         "created_at": "2026-11-11T09:00:00+00:00",
                     }
                 ],
@@ -368,6 +369,7 @@ def test_finalize_answers_ticket_status_from_tool_result() -> None:
     assert "处理中" in answer
     assert "问题：三楼打印机无法连接网络" in answer
     assert "处理人：it_zhang" in answer
+    assert "资产：PC-20481" in answer
     assert "完成：" not in answer
     # 查自己的工单不需要知识库引用，也不能落成「知识库没有」的拒答
     assert citations == []

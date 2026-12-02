@@ -1,6 +1,7 @@
 import type { ToolHistoryOrder } from '@/api/tools';
 
 export const TOOL_HISTORY_FILTER_STORAGE_KEY = 'oncall.tool-history-filters.v1';
+export const TOOL_HISTORY_FILTER_MAX_TOOLS = 20;
 
 export type ToolHistorySource = '' | 'tool' | 'matrix' | 'rollback';
 
@@ -107,8 +108,14 @@ export function writeToolHistoryFilterMemory(
   if (!storage || !tool) return;
   const next = normalize(value);
   const store = readStore(storage);
-  if (isEmpty(next)) delete store[tool];
-  else store[tool] = next;
+  // 删除后重新插入，让当前工具排到末尾，超过上限时淘汰最久未用的工具。
+  delete store[tool];
+  if (!isEmpty(next)) store[tool] = next;
+  const tools = Object.keys(store);
+  while (tools.length > TOOL_HISTORY_FILTER_MAX_TOOLS) {
+    const oldest = tools.shift();
+    if (oldest) delete store[oldest];
+  }
   try {
     if (Object.keys(store).length === 0) storage.removeItem(TOOL_HISTORY_FILTER_STORAGE_KEY);
     else storage.setItem(TOOL_HISTORY_FILTER_STORAGE_KEY, JSON.stringify(store));

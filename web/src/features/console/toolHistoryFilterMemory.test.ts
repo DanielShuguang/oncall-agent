@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  TOOL_HISTORY_FILTER_MAX_TOOLS,
   TOOL_HISTORY_FILTER_STORAGE_KEY,
   clearToolHistoryFilterMemory,
   readToolHistoryFilterMemory,
@@ -72,6 +73,17 @@ describe('toolHistoryFilterMemory', () => {
     } as unknown as Storage;
     expect(readToolHistoryFilterMemory('query_cmdb', throwing)).toBeNull();
     expect(() => clearToolHistoryFilterMemory(throwing)).not.toThrow();
+  });
+
+  it('keeps only the most recent tools', () => {
+    const storage = storageOf();
+    for (let index = 0; index < TOOL_HISTORY_FILTER_MAX_TOOLS + 1; index += 1) {
+      writeToolHistoryFilterMemory(`tool_${index}`, { order: 'earliest' }, storage);
+    }
+    expect(readToolHistoryFilterMemory('tool_0', storage)).toBeNull();
+    expect(readToolHistoryFilterMemory(`tool_${TOOL_HISTORY_FILTER_MAX_TOOLS}`, storage)).toEqual({
+      order: 'earliest',
+    });
   });
 
   it('clears every tool at once', () => {

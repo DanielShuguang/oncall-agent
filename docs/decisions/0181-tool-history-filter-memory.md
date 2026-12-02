@@ -12,11 +12,11 @@
 
 ## 决策
 
-1. 使用独立 key `oncall.tool-history-filters.v1`，值为 `{toolName: filters}`，与审计页过滤记忆解耦。
+1. 使用独立 key `oncall.tool-history-filters.v1`，值为 `{toolName: filters}`，最多保留 20 个工具（按最近写入淘汰），与审计页过滤记忆解耦。
 2. 记忆 `changedFrom`、`changedTo`、`changedBy`、`source`、`order`；日期必须成对且 `from <= to`，否则整对丢弃。
 3. `openHistory` 读取当前工具的记忆并作为初始筛选；应用筛选、过期重载写回当前工具；清除筛选删除当前工具条目，空对象删除 key。
 4. 关闭 Dialog 不删除记忆；切换账号由 `clearLocalPreferences` 删除。
-5. 只影响管理后台的筛选草稿，不改 API、游标、查询语义，无迁移。
+5. 最多保留 20 个工具，超出淘汰最久未写入的条目，避免本地存储无限增长；只影响管理后台筛选草稿，不改 API、游标、查询语义，无迁移。
 
 ## 后果
 
@@ -26,6 +26,6 @@
 
 ## 验证
 
-- `toolHistoryFilterMemory.test.ts` 5 用例：按工具 roundtrip/隔离、单端日期丢弃、空值删除、损坏/不可用存储、整体清除。
+- `toolHistoryFilterMemory.test.ts` 6 用例：按工具 roundtrip/隔离、单端日期丢弃、空值删除、损坏/不可用存储、整体清除、超过 20 个工具时淘汰最久未写入项。
 - `localPreferences.test.ts` 断言切换账号清理该 key。
 - 前端全量测试与 build。

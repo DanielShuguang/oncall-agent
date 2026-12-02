@@ -109,12 +109,17 @@ def _asset_prefix(state: AgentState) -> str | None:
     )
     applied_ip = result.get("ip") if isinstance(result, dict) else None
     ip_label = applied_ip.strip() if isinstance(applied_ip, str) and applied_ip.strip() else None
+    applied_model = result.get("model") if isinstance(result, dict) else None
+    model_label = (
+        applied_model.strip() if isinstance(applied_model, str) and applied_model.strip() else None
+    )
     scope = _asset_scope(
         status_label,
         type_label,
         warranty_label,
         location_label,
         ip_label,
+        model_label,
     )
     if not assets:
         if scope:
@@ -205,6 +210,7 @@ def _asset_scope(
     warranty_label: str | None = None,
     location_label: str | None = None,
     ip_label: str | None = None,
+    model_label: str | None = None,
 ) -> str | None:
     labels = [label for label in (status_label, type_label) if label]
     if not labels and not warranty_label:
@@ -218,7 +224,9 @@ def _asset_scope(
     if location_label:
         scope = f"位于「{location_label}」的{scope}" if scope else f"位于「{location_label}」的"
     if ip_label:
-        return f"IP {ip_label} 的{scope}" if scope else f"IP {ip_label} 的"
+        scope = f"IP {ip_label} 的{scope}" if scope else f"IP {ip_label} 的"
+    if model_label:
+        scope = f"型号「{model_label}」的{scope}" if scope else f"型号「{model_label}」的"
     return scope
 
 

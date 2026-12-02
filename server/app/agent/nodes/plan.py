@@ -26,6 +26,7 @@ from app.agent.nodes.classify import (
     asset_ip_from_query,
     asset_limit_from_query,
     asset_location_from_query,
+    asset_model_from_query,
     asset_status_from_query,
     asset_type_from_query,
     asset_warranty_from_query,
@@ -100,6 +101,9 @@ def rule_plan(state: AgentState) -> list[dict[str, Any]]:
         ip = asset_ip_from_query(query)
         if ip is not None:
             asset_args["ip"] = ip
+        model = asset_model_from_query(query)
+        if model is not None:
+            asset_args["model"] = model
         plan.append(
             {
                 "tool": "query_cmdb",

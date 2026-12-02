@@ -32,6 +32,7 @@ class AssetRepository(Protocol):
         owner_id: str,
         *,
         asset_id: str | None = None,
+        model: str | None = None,
         status: str | None = None,
         asset_type: str | None = None,
         warranty: str | None = None,
@@ -47,6 +48,7 @@ class AssetRepository(Protocol):
         owner_id: str,
         *,
         asset_id: str | None = None,
+        model: str | None = None,
         status: str | None = None,
         asset_type: str | None = None,
         warranty: str | None = None,
@@ -105,6 +107,11 @@ def _matches_warranty(value: object, warranty: str | None) -> bool:
     return until < today if warranty == "expired" else until >= today
 
 
+def _like_pattern(value: str) -> str:
+    escaped = value.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+    return f"%{escaped}%"
+
+
 def _matches_location(value: object, location: str | None) -> bool:
     """按位置段匹配：``3F`` / ``东区`` 都能命中 ``3F-东区``，但 ``3F`` 不命中 ``13F``。"""
     if location is None:
@@ -142,6 +149,7 @@ class InMemoryAssetRepository:
         owner_id: str,
         *,
         asset_id: str | None = None,
+        model: str | None = None,
         status: str | None = None,
         asset_type: str | None = None,
         warranty: str | None = None,
@@ -154,6 +162,7 @@ class InMemoryAssetRepository:
             for asset in self._assets.values()
             if asset["owner_id"] == owner_id
             and (asset_id is None or asset["asset_id"] == asset_id)
+            and (model is None or model.casefold() in str(asset.get("model") or "").casefold())
             and (status is None or asset["status"] == status)
             and (asset_type is None or asset["type"] == asset_type)
             and _matches_warranty(asset.get("warranty_until"), warranty)
@@ -168,6 +177,7 @@ class InMemoryAssetRepository:
         owner_id: str,
         *,
         asset_id: str | None = None,
+        model: str | None = None,
         status: str | None = None,
         asset_type: str | None = None,
         warranty: str | None = None,
@@ -179,6 +189,7 @@ class InMemoryAssetRepository:
             for asset in self._assets.values()
             if asset["owner_id"] == owner_id
             and (asset_id is None or asset["asset_id"] == asset_id)
+            and (model is None or model.casefold() in str(asset.get("model") or "").casefold())
             and (status is None or asset["status"] == status)
             and (asset_type is None or asset["type"] == asset_type)
             and _matches_warranty(asset.get("warranty_until"), warranty)
@@ -200,6 +211,7 @@ class PostgresAssetRepository:
         owner_id: str,
         *,
         asset_id: str | None = None,
+        model: str | None = None,
         status: str | None = None,
         asset_type: str | None = None,
         warranty: str | None = None,
@@ -210,6 +222,8 @@ class PostgresAssetRepository:
         query = select(Asset).where(Asset.owner_id == owner_id)
         if asset_id is not None:
             query = query.where(Asset.id == asset_id)
+        if model is not None:
+            query = query.where(Asset.model.ilike(_like_pattern(model), escape="\\"))
         if status is not None:
             query = query.where(Asset.status == status)
         if asset_type is not None:
@@ -242,6 +256,7 @@ class PostgresAssetRepository:
         owner_id: str,
         *,
         asset_id: str | None = None,
+        model: str | None = None,
         status: str | None = None,
         asset_type: str | None = None,
         warranty: str | None = None,
@@ -251,6 +266,8 @@ class PostgresAssetRepository:
         query = select(func.count()).select_from(Asset).where(Asset.owner_id == owner_id)
         if asset_id is not None:
             query = query.where(Asset.id == asset_id)
+        if model is not None:
+            query = query.where(Asset.model.ilike(_like_pattern(model), escape="\\"))
         if status is not None:
             query = query.where(Asset.status == status)
         if asset_type is not None:

@@ -77,6 +77,12 @@ async def test_pg_query_cmdb_reads_assets_table_and_owner_is_scoped(
     assert rows[0]["warranty_until"] == "2027-03-31"
     assert rows[1]["warranty_until"] is None
 
+    assert [row["asset_id"] for row in await repo.list_for_owner("u_102", model="thinkpad")] == [
+        "PC-20481"
+    ]
+    assert await repo.count_for_owner("u_102", model="THINKPAD") == 1
+    assert await repo.count_for_owner("u_102", model="macbook") == 0
+
     limited = await repo.list_for_owner("u_102", asset_id="PC-20499")
     assert [row["asset_id"] for row in limited] == ["PC-20499"]
     assert await repo.list_for_owner("u_205", asset_id="PC-20481") == []

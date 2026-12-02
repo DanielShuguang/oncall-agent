@@ -443,6 +443,7 @@ def test_rule_plan_filters_asset_list_by_type_words() -> None:
         "我名下的一台打印机": {"asset_type": "printer"},
         "我的笔记本电脑": {"asset_type": "laptop"},
         "维修中的显示器": {"status": "repairing", "asset_type": "monitor"},
+        "型号是 ThinkPad 的资产": {"model": "ThinkPad"},
     }
     for query, args in cases.items():
         state = initial_state(run_id="r-asset-type", user={"id": "u_102"}, query=query)
@@ -522,6 +523,10 @@ def test_finalize_asset_type_empty_answer() -> None:
     ]
     answer, _ = compose_answer(state)
     assert "你名下没有查到「打印机」资产" in answer
+
+    state["tool_results"][0]["result"] = {"assets": [], "model": "X1 Carbon"}
+    answer, _ = compose_answer(state)
+    assert "型号「X1 Carbon」的资产" in answer
 
 
 def test_finalize_asset_status_empty_answer() -> None:

@@ -338,6 +338,24 @@ def asset_ip_from_query(query: str) -> str | None:
     return match.group(0) if match is not None else None
 
 
+ASSET_MODEL_PATTERN = re.compile(
+    r"(?:型号|机型)\s*(?:是|为|：|:)?\s*([A-Za-z0-9][A-Za-z0-9 ._+/-]{0,40})"
+)
+
+
+def asset_model_from_query(query: str) -> str | None:
+    """从「型号是 ThinkPad 的资产」提取型号片段；只认显式「型号/机型」说法。"""
+    if not any(
+        word in query for word in ("资产", "设备", "电脑", "笔记本", "打印机", "显示器", "服务器")
+    ):
+        return None
+    match = ASSET_MODEL_PATTERN.search(query)
+    if match is None:
+        return None
+    model = match.group(1).strip().rstrip("的")
+    return model if len(model) >= 1 else None
+
+
 #: 资产保修状态词；「未过保」必须先于「过保」匹配。
 ASSET_WARRANTY_FILTERS: tuple[tuple[str, tuple[str, ...]], ...] = (
     ("active", ("未过保", "在保", "保修中")),

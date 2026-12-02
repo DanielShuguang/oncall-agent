@@ -48,6 +48,7 @@ def _ticket_date_bounds(
 async def query_cmdb(
     *,
     asset_id: str | None = None,
+    model: str | None = None,
     status: str | None = None,
     asset_type: str | None = None,
     warranty: str | None = None,
@@ -67,6 +68,7 @@ async def query_cmdb(
     rows = await repository.list_for_owner(
         identity.user_id,
         asset_id=asset_id,
+        model=model,
         status=status,
         asset_type=asset_type,
         warranty=warranty,
@@ -80,6 +82,7 @@ async def query_cmdb(
         else await repository.count_for_owner(
             identity.user_id,
             asset_id=asset_id,
+            model=model,
             status=status,
             asset_type=asset_type,
             warranty=warranty,
@@ -91,6 +94,7 @@ async def query_cmdb(
         "assets": rows,
         "count": len(rows),
         "total": total,
+        "model": model,
         "status": status,
         "asset_type": asset_type,
         "warranty": warranty,
@@ -204,6 +208,12 @@ def build_registry() -> ToolRegistry:
                         "minLength": 1,
                         "maxLength": 32,
                         "description": "资产号，可缩小到某一台",
+                    },
+                    "model": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 64,
+                        "description": "型号包含的文字（不区分大小写），如 ThinkPad、MacBook",
                     },
                     "status": {
                         "type": "string",

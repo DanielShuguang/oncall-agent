@@ -53,6 +53,7 @@ async def query_cmdb(
     warranty: str | None = None,
     location: str | None = None,
     ip: str | None = None,
+    limit: int = 20,
     identity: Identity,
 ) -> dict[str, Any]:
     """查当前用户名下资产（只读）。
@@ -62,6 +63,7 @@ async def query_cmdb(
     由 finalize 说明「没查到资产」，不是工具失败。
     """
     repository = get_asset_repository()
+    limit = max(1, min(50, limit))
     rows = await repository.list_for_owner(
         identity.user_id,
         asset_id=asset_id,
@@ -70,11 +72,11 @@ async def query_cmdb(
         warranty=warranty,
         location=location,
         ip=ip,
-        limit=20,
+        limit=limit,
     )
     total = (
         len(rows)
-        if len(rows) < 20
+        if len(rows) < limit
         else await repository.count_for_owner(
             identity.user_id,
             asset_id=asset_id,
@@ -221,6 +223,12 @@ def build_registry() -> ToolRegistry:
                         "type": "string",
                         "pattern": "^(?:\\d{1,3}\\.){3}\\d{1,3}$",
                         "description": "按 IP 精确筛选",
+                    },
+                    "limit": {
+                        "type": "integer",
+                        "description": "最多返回几台（1-50）",
+                        "minimum": 1,
+                        "maximum": 50,
                     },
                 },
                 "additionalProperties": False,

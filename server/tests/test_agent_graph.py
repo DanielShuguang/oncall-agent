@@ -321,6 +321,20 @@ def test_ticket_created_range_from_query() -> None:
     )
 
 
+def test_rule_plan_filters_asset_list_by_limit_words() -> None:
+    for query, expected in [
+        ("最近 3 台资产", 3),
+        ("查看 50 个设备", 50),
+        ("查 99 台电脑", 50),
+        ("我的资产", None),
+    ]:
+        plan = rule_plan({"query": query, "intent": "asset_check"})
+        if expected is None:
+            assert "limit" not in plan[0]["args"]
+        else:
+            assert plan[0]["args"]["limit"] == expected
+
+
 def test_rule_plan_filters_ticket_list_by_limit_words() -> None:
     for query, expected in [
         ("最近 3 张工单", 3),

@@ -291,6 +291,19 @@ ASSET_IP_PATTERN = re.compile(r"(?<![\d.])(?:\d{1,3}\.){3}\d{1,3}(?![\d.])")
 ASSET_IP_CONTEXT = ("资产", "设备", "电脑", "笔记本", "台式机", "显示器", "打印机", "服务器")
 
 
+ASSET_LIMIT_PATTERN = re.compile(
+    r"(?:最近|前|查看|查)\s*(\d{1,2})\s*(?:台|个)\s*(?:资产|设备|电脑|打印机|显示器|笔记本|服务器)"
+)
+
+
+def asset_limit_from_query(query: str, *, default: int = 20) -> int:
+    """从「查看 3 台资产」这类问句里取列表条数，夹到 1–50。"""
+    match = ASSET_LIMIT_PATTERN.search(query)
+    if match is None:
+        return default
+    return min(50, max(1, int(match.group(1))))
+
+
 def asset_ip_from_query(query: str) -> str | None:
     """从「IP 10.20.31.44 的资产」推导 query_cmdb 的 ip 精确过滤。"""
     if not any(word in query for word in ASSET_IP_CONTEXT):

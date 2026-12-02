@@ -289,7 +289,7 @@ oncall/
 | 资产 IP 按需展示（ADR-0173） | ✅ 已完成 | 问句含 `IP`/`ip地址`/`网络地址` 时，单台/列表资产回答追加 `IP x.x.x.x`；无 API/迁移/前端改动；[ADR-0173](docs/decisions/0173-asset-ip-answer.md) |
 | 保修在保/过保区分（ADR-0174） | ✅ 已完成 | 问保修时，`warranty_until` 早于 UTC 今天显示「已过保（日期）」，否则「保修至 日期」；无 API/迁移/前端改动；[ADR-0174](docs/decisions/0174-asset-warranty-expired.md) |
 | 工单列表日期范围（ADR-0175） | ✅ 已完成 | `query_tickets` 支持 UTC 自然日闭区间；规则计划识别「今天/昨天/最近 N 天/本周/本月」；仓储 list/count 同过滤；无迁移；[ADR-0175](docs/decisions/0175-ticket-date-range.md) |
-| 工单日期范围（相对与显式日期，ADR-0177） | ✅ 已完成 | `ticket_created_range_from_query` 支持「上周/上个月」「今年/去年」「本季度/上季度」、滚动「近一周/近一个月」与显式 `YYYY-MM-DD`/区间；相对周月年用 UTC 自然边界，滚动窗口含今天，显式日期需含「工单」；无迁移；[ADR-0177](docs/decisions/0177-ticket-date-relative.md) |
+| 工单日期范围（相对与显式日期，ADR-0177） | ✅ 已完成 | `ticket_created_range_from_query` 支持「上周/上个月」「今年/去年」「本季度/上季度」、滚动「近一周/近一个月/近三个月/近半年」与显式 `YYYY-MM-DD`/区间；相对周月年用 UTC 自然边界，滚动窗口含今天，显式日期需含「工单」；无迁移；[ADR-0177](docs/decisions/0177-ticket-date-relative.md) |
 | 资产按 IP 过滤（ADR-0176） | ✅ 已完成 | `query_cmdb` 增加 `ip` 精确过滤；规则计划在 IP + 资产语境下传参；仅本人资产、无迁移；[ADR-0176](docs/decisions/0176-asset-ip-filter.md) |
 | 导出 CSV 内容哈希（W6 后补） | ✅ 已完成 | `export_audits.content_sha256` 记录服务端返回 CSV 的 SHA-256（含 BOM/CRLF），迁移 `0025` 只加可空列；管理员列表、审计 CSV 与页面短值展示；旧记录为空；不做 HMAC/签名、不在响应头返回哈希；[ADR-0097](docs/decisions/0097-export-content-hash.md) |
 | 工具变更历史日期范围（W6 后补） | ✅ 已完成 | `GET /admin/tools/{name}/history` 支持 `changed_from`/`changed_to`（UTC 自然日，两端同时、最多 365 天）；`[from 00:00Z, to+1d 00:00Z)` 窗口；内存/PG 同口径，无迁移；ToolsPage 历史 Dialog 增加应用/清除日期；[ADR-0098](docs/decisions/0098-tool-history-date-range.md) |

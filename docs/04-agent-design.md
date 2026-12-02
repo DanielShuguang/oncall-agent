@@ -170,6 +170,13 @@ class AgentState(TypedDict, total=False):
 > 问句含「在哪/位置/放在/位于/工位」时，单台与列表资产回答在状态后追加
 > `位置 3F-东区`；空值不显示（[ADR-0161](decisions/0161-asset-answer-location.md)）。
 
+> IP 过滤：形如 `10.20.31.44` 的 IPv4 且带资产语境时传 `ip`，精确匹配；
+> 回答 scope 写成「IP 10.20.31.44 的」，是否展示资产 IP 仍由问句是否问 IP 决定
+> （[ADR-0176](decisions/0176-asset-ip-filter.md)/[ADR-0173](decisions/0173-asset-ip-answer.md)）。
+>
+> 型号过滤：只在显式「型号/机型 + 是/为/：」且带资产语境时传 `model`，大小写不敏感包含匹配；
+> 回答 scope 写成「型号「ThinkPad」的」（[ADR-0183](decisions/0183-asset-model-filter.md)）。
+
 ## 4. 为什么 plan 用 LLM 而 act 不用
 
 - **plan 需要跨领域关联**："打印机离线 + 最近换过 IP + 保修期内" → 该查资产还是查工单？这是判断，规则写不完

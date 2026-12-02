@@ -915,6 +915,7 @@ def test_finalize_ticket_date_scope() -> None:
 def test_asset_ip_filter_from_query_and_plan() -> None:
     assert asset_ip_from_query("IP 10.20.31.44 的资产") == "10.20.31.44"
     assert asset_ip_from_query("我的电脑 IP 是多少") is None
+    assert classify_intent("IP 10.20.31.44 的资产", "other") == "asset_check"
     state = initial_state(run_id="r-asset-ip", user={"id": "u_102"}, query="IP 10.20.31.44 的资产")
     state["intent"] = "asset_check"
     plan = rule_plan(state)

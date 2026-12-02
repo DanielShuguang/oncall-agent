@@ -3452,3 +3452,9 @@ ADR-0165 的按资产查本人工单与 count 使用 `requester + asset_id + cre
 
 - 工单「所有/全部工单」→ `limit=20`；资产「所有/全部设备」→ `limit=50`。
 - 仍受工具 schema 上限约束，超过时由既有 total 说明截断；无迁移。
+
+## W6 后补：工具历史筛选记忆（ADR-0181）
+
+- 工具变更历史 Dialog 记住日期范围、变更人前缀、来源与排序；一个 `oncall.tool-history-filters.v1` key。
+- 单端/倒置日期整对丢弃；清除筛选删除 key；关闭 Dialog 保留，切换账号清理。
+- 纯前端，无 API/迁移。

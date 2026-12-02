@@ -10,6 +10,11 @@ import {
 } from '@/api/tools';
 import { downloadBlob } from '@/lib/download';
 import type { HistoryState } from './ToolsDialogs';
+import {
+  readToolHistoryFilterMemory,
+  writeToolHistoryFilterMemory,
+  type ToolHistorySource,
+} from './toolHistoryFilterMemory';
 
 export function useToolHistory() {
   const [history, setHistory] = useState<HistoryState | null>(null);
@@ -23,9 +28,10 @@ export function useToolHistory() {
     changedFrom: string,
     changedTo: string,
     changedBy: string,
-    source: '' | 'tool' | 'matrix' | 'rollback',
+    source: ToolHistorySource,
     order: ToolHistoryOrder = 'latest',
   ) => {
+    writeToolHistoryFilterMemory({ changedFrom, changedTo, changedBy, source, order });
     const requestId = ++historyRequest.current;
     historyExportRequest.current += 1;
     setExportingHistory(false);
@@ -90,7 +96,17 @@ export function useToolHistory() {
     })();
   };
 
-  const openHistory = (tool: ToolInfo) => requestHistory(tool, '', '', '', '', 'latest');
+  const openHistory = (tool: ToolInfo) => {
+    const saved = readToolHistoryFilterMemory();
+    requestHistory(
+      tool,
+      saved?.changedFrom ?? '',
+      saved?.changedTo ?? '',
+      saved?.changedBy ?? '',
+      saved?.source ?? '',
+      saved?.order ?? 'latest',
+    );
+  };
 
   const loadMoreHistory = () => {
     if (!history || !history.nextCursor || history.loadingMore) return;

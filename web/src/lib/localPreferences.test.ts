@@ -13,6 +13,7 @@ import { APPROVAL_STATS_GROUP_STORAGE_KEY } from '@/features/console/approvalSta
 import { APPROVAL_FILTER_STORAGE_KEY } from '@/features/console/approvalFilterMemory';
 import { APPROVAL_STATS_WINDOW_STORAGE_KEY } from '@/features/console/approvalStatsWindow';
 import { PIN_AUDIT_STATS_WINDOW_STORAGE_KEY } from '@/features/console/pinAuditStatsWindow';
+import { TOOL_HISTORY_FILTER_STORAGE_KEY } from '@/features/console/toolHistoryFilterMemory';
 import {
   APPROVAL_STATS_AUTO_REFRESH_STORAGE_KEY,
   APPROVAL_STATS_REFRESH_INTERVAL_STORAGE_KEY,
@@ -38,6 +39,7 @@ describe('clearLocalPreferences', () => {
     storage.setItem(APPROVAL_STATS_WINDOW_STORAGE_KEY, '30');
     storage.setItem(APPROVAL_STATS_GROUP_STORAGE_KEY, 'tool');
     storage.setItem(APPROVAL_FILTER_STORAGE_KEY, '{"tool":"query_cmdb"}');
+    storage.setItem(TOOL_HISTORY_FILTER_STORAGE_KEY, '{"order":"earliest"}');
     storage.setItem(APPROVAL_STATS_AUTO_REFRESH_STORAGE_KEY, 'off');
     storage.setItem(APPROVAL_STATS_REFRESH_INTERVAL_STORAGE_KEY, '60');
     storage.setItem('oncall.token', 'keep-token');
@@ -57,6 +59,7 @@ describe('clearLocalPreferences', () => {
     expect(storage.getItem(PIN_AUDIT_STATS_WINDOW_STORAGE_KEY)).toBeNull();
     expect(storage.getItem(APPROVAL_STATS_WINDOW_STORAGE_KEY)).toBeNull();
     expect(storage.getItem(APPROVAL_STATS_GROUP_STORAGE_KEY)).toBeNull();
+    expect(storage.getItem(TOOL_HISTORY_FILTER_STORAGE_KEY)).toBeNull();
     expect(storage.getItem(APPROVAL_FILTER_STORAGE_KEY)).toBeNull();
     expect(storage.getItem(APPROVAL_STATS_AUTO_REFRESH_STORAGE_KEY)).toBeNull();
     expect(storage.getItem(APPROVAL_STATS_REFRESH_INTERVAL_STORAGE_KEY)).toBeNull();

@@ -14,6 +14,7 @@ import {
   clearPinAuditFilterMemory,
 } from '@/features/console/auditPageFilterMemory';
 import { clearApprovalStatsGroup } from '@/features/console/approvalStatsGroup';
+import { clearToolHistoryFilterMemory } from '@/features/console/toolHistoryFilterMemory';
 import { clearApprovalFilterMemory } from '@/features/console/approvalFilterMemory';
 import { clearApprovalStatsWindow } from '@/features/console/approvalStatsWindow';
 import { clearPinAuditStatsWindow } from '@/features/console/pinAuditStatsWindow';
@@ -37,6 +38,7 @@ export function clearLocalPreferences(storage: PreferenceStorage | null = defaul
   clearPinAuditStatsWindow(storage);
   clearApprovalStatsWindow(storage);
   clearApprovalStatsGroup(storage);
+  clearToolHistoryFilterMemory(storage);
   clearApprovalFilterMemory(storage);
   clearExportAuditFilterMemory(storage);
   clearApprovalStatsAutoRefresh(storage);

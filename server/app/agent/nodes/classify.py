@@ -70,6 +70,9 @@ TICKET_PRIORITY_CONTEXT = ("工单", "单号")
 
 #: 工单列表的 UTC 自然日范围词。只收相对日期，避免把「今天」理解成知识问题。
 TICKET_DATE_DAYS_PATTERN = re.compile(r"(?:最近|近)\s*(\d{1,3})\s*天")
+TICKET_DATE_ISO_PATTERN = re.compile(
+    r"(\d{4}-\d{2}-\d{2})(?:\s*(?:至|到|~)\s*(\d{4}-\d{2}-\d{2}))?"
+)
 
 
 def ticket_created_range_from_query(
@@ -84,6 +87,16 @@ def ticket_created_range_from_query(
     if "昨天" in query:
         yesterday = current - timedelta(days=1)
         return yesterday, yesterday
+    iso_match = TICKET_DATE_ISO_PATTERN.search(query)
+    if iso_match is not None:
+        try:
+            start = date.fromisoformat(iso_match.group(1))
+            end = date.fromisoformat(iso_match.group(2) or iso_match.group(1))
+        except ValueError:
+            return None
+        if start <= end:
+            return start, end
+        return None
     if any(word in query for word in ("近一周", "最近一周", "过去一周")):
         return current - timedelta(days=6), current
     if any(word in query for word in ("近一个月", "最近一个月", "过去一个月")):

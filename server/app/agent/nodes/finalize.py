@@ -328,6 +328,8 @@ def _ticket_date_label(result: dict[str, Any]) -> str | None:
         return "本月的"
     if end == today and start < today:
         return f"最近 {(today - start).days + 1} 天的"
+    if start == end:
+        return f"「{start.isoformat()}」的"
     return f"{start.isoformat()} 至 {end.isoformat()} 的"
 
 

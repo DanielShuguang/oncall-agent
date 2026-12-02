@@ -887,3 +887,25 @@ def test_ticket_detail_query_by_ticket_id() -> None:
     ]
     answer, _ = compose_answer(missing)
     assert "没有查到工单 TCK-DEADBEEF" in answer
+
+
+def test_finalize_ticket_date_scope() -> None:
+    from datetime import UTC, datetime
+
+    today = datetime.now(UTC).date().isoformat()
+    state = initial_state(run_id="r-ticket-date-final", user={"id": "u_102"}, query="今天的工单")
+    state["tool_results"] = [
+        {
+            "tool": "query_tickets",
+            "status": "ok",
+            "result": {
+                "tickets": [],
+                "count": 0,
+                "total": 0,
+                "created_from": today,
+                "created_to": today,
+            },
+        }
+    ]
+    answer, _ = compose_answer(state)
+    assert "你名下没有查到今天的工单" in answer

@@ -3404,5 +3404,5 @@ ADR-0165 的按资产查本人工单与 count 使用 `requester + asset_id + cre
 
 **验证**
 
-- 默认 569 passed + 44 skipped；PG-only 609 passed + 3 skipped；PG+Redis 612 passed。
+- 默认 570 passed + 44 skipped（tests=614）；PG-only/PG+Redis 在审阅修复后未重跑，按新增 1 条测试推算为 610+3 / 613。
 - ruff 214 / format 214 / mypy 119。

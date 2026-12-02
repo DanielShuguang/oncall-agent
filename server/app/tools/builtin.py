@@ -170,6 +170,8 @@ async def query_tickets(
         "priority": priority,
         "category": category,
         "asset_id": asset_id,
+        "created_from": created_from,
+        "created_to": created_to,
     }
 
 

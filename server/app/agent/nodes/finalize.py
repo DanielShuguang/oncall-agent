@@ -12,7 +12,7 @@ W3 接模型后，这里保留「无引用不回答」的校验：模型给出�
 from __future__ import annotations
 
 import re
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from typing import Any
 
 from app.agent.deps import AgentDeps
@@ -299,6 +299,27 @@ def _ticket_detail_answer(ticket: Any, ticket_id: str | None) -> str:
     return "\n".join(lines) + "\n"
 
 
+def _ticket_date_label(result: dict[str, Any]) -> str | None:
+    """把工具返回的 UTC 日期闭区间转成回答里的时间范围标签。"""
+    raw_from = result.get("created_from")
+    raw_to = result.get("created_to")
+    if not isinstance(raw_from, str) or not isinstance(raw_to, str):
+        return None
+    try:
+        start = datetime.fromisoformat(raw_from).date()
+        end = datetime.fromisoformat(raw_to).date()
+    except ValueError:
+        return None
+    today = datetime.now(UTC).date()
+    if start == end == today:
+        return "今天的"
+    if start == end == today - timedelta(days=1):
+        return "昨天的"
+    if end == today and start < today:
+        return f"最近 {(today - start).days + 1} 天的"
+    return f"{start.isoformat()} 至 {end.isoformat()} 的"
+
+
 def _tickets_answer(state: AgentState) -> str | None:
     """用 query_tickets 的结果直接回答「我的工单到哪了」。
 
@@ -319,6 +340,7 @@ def _tickets_answer(state: AgentState) -> str | None:
     if not isinstance(tickets, list):
         return "工单信息暂时没查到，请稍后重试或联系 IT 服务台。"
     applied_status = result.get("status") if isinstance(result, dict) else None
+    date_label = _ticket_date_label(result) if isinstance(result, dict) else None
     status_label = (
         _TICKET_STATUS_LABELS.get(applied_status, applied_status)
         if isinstance(applied_status, str) and applied_status
@@ -348,6 +370,8 @@ def _tickets_answer(state: AgentState) -> str | None:
     )
     if isinstance(applied_asset, str) and applied_asset:
         scope = f"资产 {applied_asset} 的{scope}"
+    if date_label:
+        scope = f"{date_label}{('的' + scope) if scope else ''}"
     if not tickets:
         if scope:
             return f"你名下没有查到{scope}工单。"

@@ -147,6 +147,11 @@ async def test_list_for_requester_filters_keyword() -> None:
     ]
     assert await repo.list_for_requester("u_102", keyword="显示器") == []
     assert await repo.count_for_requester("u_102", keyword="打印机") == 1
+    assert [
+        row["id"]
+        for row in await repo.list_for_requester("u_102", keyword="离线", keyword_field="title")
+    ] == [printer["id"]]
+    assert await repo.list_for_requester("u_102", keyword="离线", keyword_field="description") == []
     # 通配符按字面量处理，不能匹配所有行
     assert await repo.list_for_requester("u_102", keyword="%") == []
     assert await repo.count_for_requester("u_102", keyword="显示器") == 0

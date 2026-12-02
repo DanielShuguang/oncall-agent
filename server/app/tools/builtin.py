@@ -135,6 +135,7 @@ async def query_tickets(
     category: str | None = None,
     asset_id: str | None = None,
     keyword: str | None = None,
+    keyword_field: str | None = None,
     created_from: str | None = None,
     created_to: str | None = None,
     limit: int = 5,
@@ -161,6 +162,7 @@ async def query_tickets(
         category=category,
         asset_id=asset_id,
         keyword=keyword,
+        keyword_field=keyword_field,
         created_from=start,
         created_to=end,
         limit=limit,
@@ -172,6 +174,7 @@ async def query_tickets(
         category=category,
         asset_id=asset_id,
         keyword=keyword,
+        keyword_field=keyword_field,
         created_from=start,
         created_to=end,
     )
@@ -184,6 +187,7 @@ async def query_tickets(
         "category": category,
         "asset_id": asset_id,
         "keyword": keyword,
+        "keyword_field": keyword_field,
         "created_from": created_from,
         "created_to": created_to,
     }
@@ -300,6 +304,11 @@ def build_registry() -> ToolRegistry:
                         "minLength": 2,
                         "maxLength": 40,
                         "description": "标题或问题描述里包含的文字（不区分大小写）",
+                    },
+                    "keyword_field": {
+                        "type": "string",
+                        "enum": ["title", "description"],
+                        "description": "关键词只看标题或只看描述；不传则两者都查",
                     },
                     "created_from": {
                         "type": "string",

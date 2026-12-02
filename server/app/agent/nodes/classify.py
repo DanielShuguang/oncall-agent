@@ -204,7 +204,8 @@ def ticket_category_from_query(query: str) -> str | None:
 
 
 TICKET_KEYWORD_PATTERN = re.compile(
-    r"(?:标题|描述|问题)(?:里|中)?(?:包含|含有|提到)\s*[「“\"']?([^」”\"'，。,\s]{2,40})"
+    r"(?P<field>标题|描述|问题)(?:里|中)?(?:包含|含有|提到)\s*"
+    r"[「“\"']?(?P<keyword>[^」”\"'，。,\s]{2,40})"
 )
 
 
@@ -215,8 +216,18 @@ def ticket_keyword_from_query(query: str) -> str | None:
     match = TICKET_KEYWORD_PATTERN.search(query)
     if match is None:
         return None
-    keyword = re.sub(r"(?:的)?工单$", "", match.group(1)).strip()
+    keyword = re.sub(r"(?:的)?工单$", "", match.group("keyword")).strip()
     return keyword if len(keyword) >= 2 else None
+
+
+def ticket_keyword_field_from_query(query: str) -> str | None:
+    """显式「标题/描述/问题」前缀决定匹配字段；「问题」映射到描述。"""
+    if "工单" not in query:
+        return None
+    match = TICKET_KEYWORD_PATTERN.search(query)
+    if match is None:
+        return None
+    return "title" if match.group("field") == "标题" else "description"
 
 
 #: 资产状态的显式词；只在已判定为资产查询时使用，避免「电脑坏了」被误当成资产查询。

@@ -418,7 +418,10 @@ def _tickets_answer(state: AgentState) -> str | None:
         if label
     )
     if isinstance(applied_keyword, str) and applied_keyword:
-        scope = f"关于「{applied_keyword}」的{scope}"
+        raw_field = result.get("keyword_field") if isinstance(result, dict) else None
+        field = raw_field if isinstance(raw_field, str) else ""
+        field_label = {"title": "标题", "description": "描述"}.get(field, "")
+        scope = f"{field_label}关于「{applied_keyword}」的{scope}"
     if isinstance(applied_asset, str) and applied_asset:
         scope = f"资产 {applied_asset} 的{scope}"
     if date_label:

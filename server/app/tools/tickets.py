@@ -48,6 +48,7 @@ class TicketRepository(Protocol):
         category: str | None = None,
         asset_id: str | None = None,
         keyword: str | None = None,
+        keyword_field: str | None = None,
         created_from: datetime | None = None,
         created_to: datetime | None = None,
         limit: int = 5,
@@ -64,6 +65,7 @@ class TicketRepository(Protocol):
         category: str | None = None,
         asset_id: str | None = None,
         keyword: str | None = None,
+        keyword_field: str | None = None,
         created_from: datetime | None = None,
         created_to: datetime | None = None,
     ) -> int:
@@ -74,6 +76,34 @@ class TicketRepository(Protocol):
 def _like_pattern(value: str) -> str:
     escaped = value.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
     return f"%{escaped}%"
+
+
+def _matches_keyword(
+    ticket: dict[str, Any], keyword: str | None, keyword_field: str | None
+) -> bool:
+    if keyword is None:
+        return True
+    needle = keyword.casefold()
+    if keyword_field == "title":
+        return needle in str(ticket.get("title") or "").casefold()
+    if keyword_field == "description":
+        return needle in str(ticket.get("description") or "").casefold()
+    return (
+        needle in str(ticket.get("title") or "").casefold()
+        or needle in str(ticket.get("description") or "").casefold()
+    )
+
+
+def _keyword_condition(keyword: str, keyword_field: str | None) -> Any:
+    pattern = _like_pattern(keyword)
+    if keyword_field == "title":
+        return Ticket.title.ilike(pattern, escape="\\")
+    if keyword_field == "description":
+        return Ticket.description.ilike(pattern, escape="\\")
+    return or_(
+        Ticket.title.ilike(pattern, escape="\\"),
+        Ticket.description.ilike(pattern, escape="\\"),
+    )
 
 
 def _new_ticket_id() -> str:
@@ -132,6 +162,7 @@ class InMemoryTicketRepository:
         category: str | None = None,
         asset_id: str | None = None,
         keyword: str | None = None,
+        keyword_field: str | None = None,
         created_from: datetime | None = None,
         created_to: datetime | None = None,
         limit: int = 5,
@@ -145,11 +176,7 @@ class InMemoryTicketRepository:
                 and (priority is None or ticket["priority"] == priority)
                 and (category is None or ticket["category"] == category)
                 and (asset_id is None or ticket["asset_id"] == asset_id)
-                and (
-                    keyword is None
-                    or keyword.casefold() in str(ticket["title"]).casefold()
-                    or keyword.casefold() in str(ticket["description"]).casefold()
-                )
+                and _matches_keyword(ticket, keyword, keyword_field)
                 and (
                     created_from is None
                     or datetime.fromisoformat(ticket["created_at"]) >= created_from
@@ -171,6 +198,7 @@ class InMemoryTicketRepository:
         category: str | None = None,
         asset_id: str | None = None,
         keyword: str | None = None,
+        keyword_field: str | None = None,
         created_from: datetime | None = None,
         created_to: datetime | None = None,
     ) -> int:
@@ -183,11 +211,7 @@ class InMemoryTicketRepository:
                 and (priority is None or ticket["priority"] == priority)
                 and (category is None or ticket["category"] == category)
                 and (asset_id is None or ticket["asset_id"] == asset_id)
-                and (
-                    keyword is None
-                    or keyword.casefold() in str(ticket["title"]).casefold()
-                    or keyword.casefold() in str(ticket["description"]).casefold()
-                )
+                and _matches_keyword(ticket, keyword, keyword_field)
                 and (
                     created_from is None
                     or datetime.fromisoformat(ticket["created_at"]) >= created_from
@@ -253,6 +277,7 @@ class PostgresTicketRepository:
         category: str | None = None,
         asset_id: str | None = None,
         keyword: str | None = None,
+        keyword_field: str | None = None,
         created_from: datetime | None = None,
         created_to: datetime | None = None,
         limit: int = 5,
@@ -267,13 +292,7 @@ class PostgresTicketRepository:
         if asset_id is not None:
             query = query.where(Ticket.asset_id == asset_id)
         if keyword is not None:
-            pattern = _like_pattern(keyword)
-            query = query.where(
-                or_(
-                    Ticket.title.ilike(pattern, escape="\\"),
-                    Ticket.description.ilike(pattern, escape="\\"),
-                )
-            )
+            query = query.where(_keyword_condition(keyword, keyword_field))
         if created_from is not None:
             query = query.where(Ticket.created_at >= created_from)
         if created_to is not None:
@@ -292,6 +311,7 @@ class PostgresTicketRepository:
         category: str | None = None,
         asset_id: str | None = None,
         keyword: str | None = None,
+        keyword_field: str | None = None,
         created_from: datetime | None = None,
         created_to: datetime | None = None,
     ) -> int:
@@ -305,13 +325,7 @@ class PostgresTicketRepository:
         if asset_id is not None:
             query = query.where(Ticket.asset_id == asset_id)
         if keyword is not None:
-            pattern = _like_pattern(keyword)
-            query = query.where(
-                or_(
-                    Ticket.title.ilike(pattern, escape="\\"),
-                    Ticket.description.ilike(pattern, escape="\\"),
-                )
-            )
+            query = query.where(_keyword_condition(keyword, keyword_field))
         if created_from is not None:
             query = query.where(Ticket.created_at >= created_from)
         if created_to is not None:

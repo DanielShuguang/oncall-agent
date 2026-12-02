@@ -321,6 +321,18 @@ def test_ticket_created_range_from_query() -> None:
     )
 
 
+def test_rule_plan_filters_ticket_list_by_limit_words() -> None:
+    for query, expected in [
+        ("最近 3 张工单", 3),
+        ("最新 1 条工单", 1),
+        ("查看 20 个工单", 20),
+        ("查 99 张工单", 20),
+        ("我的工单", 5),
+    ]:
+        plan = rule_plan({"query": query, "intent": "ticket_status"})
+        assert plan[0]["args"]["limit"] == expected
+
+
 def test_rule_plan_filters_ticket_list_by_date_words() -> None:
     today = datetime.now(UTC).date()
     state = initial_state(run_id="r-ticket-date", user={"id": "u_102"}, query="今天的工单")

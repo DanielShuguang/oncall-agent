@@ -31,6 +31,7 @@ from app.agent.nodes.classify import (
     ticket_category_from_query,
     ticket_created_range_from_query,
     ticket_id_from_query,
+    ticket_limit_from_query,
     ticket_priority_from_query,
     ticket_status_from_query,
     wants_ticket_status,
@@ -103,7 +104,7 @@ def rule_plan(state: AgentState) -> list[dict[str, Any]]:
         if ticket_id is not None:
             args = {"ticket_id": ticket_id}
         else:
-            args = {"limit": 5}
+            args = {"limit": ticket_limit_from_query(query)}
             status = ticket_status_from_query(query)
             if status is not None:
                 args["status"] = status

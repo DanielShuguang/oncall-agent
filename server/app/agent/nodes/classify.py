@@ -67,6 +67,16 @@ TICKET_STATUS_CONTEXT = ("工单", "报修", "单号")
 
 #: 优先级词只认「工单/单号」；「紧急报修」更像开单，不能当列表查询。
 TICKET_PRIORITY_CONTEXT = ("工单", "单号")
+TICKET_LIMIT_PATTERN = re.compile(r"(?:最近|最新|前|查看|查)\s*(\d{1,2})\s*(?:张|条|个)\s*工单")
+
+
+def ticket_limit_from_query(query: str, *, default: int = 5) -> int:
+    """从「最近 3 张工单」这类问句里取列表条数，夹到 1–20。"""
+    match = TICKET_LIMIT_PATTERN.search(query)
+    if match is None:
+        return default
+    return min(20, max(1, int(match.group(1))))
+
 
 #: 工单列表的 UTC 自然日范围词。只收相对日期，避免把「今天」理解成知识问题。
 TICKET_DATE_DAYS_PATTERN = re.compile(r"(?:最近|近)\s*(\d{1,3})\s*天")
@@ -456,6 +466,9 @@ def wants_ticket_status(query: str) -> bool:
     if ticket_category_from_query(query) is not None and any(
         marker in query for marker in TICKET_CATEGORY_CONTEXT
     ):
+        return True
+    # 「最近 3 张工单」：数量词 + 工单，也是查单。
+    if TICKET_LIMIT_PATTERN.search(query) is not None:
         return True
     # 「今天的工单」「最近 3 天的工单」：日期范围本身也要带「工单」。
     if ticket_created_range_from_query(query) is not None:

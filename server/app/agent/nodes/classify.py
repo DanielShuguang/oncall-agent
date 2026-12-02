@@ -95,6 +95,14 @@ def ticket_created_range_from_query(
     if "去年" in query:
         last_year_end = current.replace(month=1, day=1) - timedelta(days=1)
         return last_year_end.replace(month=1, day=1), last_year_end
+    if "本季度" in query or "这个季度" in query:
+        return date(current.year, 3 * ((current.month - 1) // 3) + 1, 1), current
+    if "上季度" in query or "上个季度" in query:
+        current_quarter = date(current.year, 3 * ((current.month - 1) // 3) + 1, 1)
+        last_quarter_end = current_quarter - timedelta(days=1)
+        return date(
+            last_quarter_end.year, 3 * ((last_quarter_end.month - 1) // 3) + 1, 1
+        ), last_quarter_end
     iso_match = TICKET_DATE_ISO_PATTERN.search(query)
     if iso_match is not None:
         try:

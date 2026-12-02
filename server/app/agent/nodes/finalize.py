@@ -335,6 +335,15 @@ def _ticket_date_label(result: dict[str, Any]) -> str | None:
     last_month_end = today.replace(day=1) - timedelta(days=1)
     if start == last_month_end.replace(day=1) and end == last_month_end:
         return "上个月的"
+    current_quarter = today.replace(month=3 * ((today.month - 1) // 3) + 1, day=1)
+    if start == current_quarter and end == today:
+        return "本季度的"
+    last_quarter_end = current_quarter - timedelta(days=1)
+    if (
+        start == last_quarter_end.replace(month=3 * ((last_quarter_end.month - 1) // 3) + 1, day=1)
+        and end == last_quarter_end
+    ):
+        return "上季度的"
     if start == today.replace(month=1, day=1) and end == today:
         return "今年的"
     last_year_end = today.replace(month=1, day=1) - timedelta(days=1)

@@ -26,7 +26,7 @@
 
 ## 验证
 
-- 内存/PG：`thinkpad`/`THINKPAD` 命中 PC-20481，`macbook` 不命中；`model="%"`/`"_"` 不误匹配。
+- 内存/PG：`thinkpad`/`THINKPAD` 命中 PC-20481，`macbook` 不命中；`model="%"`/`"_"` 不误匹配；`model` 与类型/状态/保修组合时仍同时生效。
 - 规则计划：`型号是 ThinkPad 的资产` → `model=ThinkPad`。
 - 回答空结果：`型号「X1 Carbon」的资产`。
 - 测试：`tests/test_assets.py tests/test_agent_graph.py` 50 passed；默认全量 576+44。

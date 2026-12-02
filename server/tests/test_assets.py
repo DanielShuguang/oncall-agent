@@ -159,6 +159,16 @@ async def test_list_for_owner_filters_warranty_status() -> None:
         "u_102", asset_type="laptop", status="online", warranty="active"
     )
     assert [row["asset_id"] for row in combined] == ["PC-10002", "PC-10004"]
+    combined = await repo.list_for_owner(
+        "u_102", asset_type="laptop", status="online", warranty="active", model="New"
+    )
+    assert [row["asset_id"] for row in combined] == ["PC-10002"]
+    assert (
+        await repo.count_for_owner(
+            "u_102", asset_type="laptop", status="online", warranty="active", model="old"
+        )
+        == 0
+    )
 
 
 async def test_list_for_owner_filters_ip() -> None:

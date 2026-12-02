@@ -88,6 +88,7 @@ async def test_pg_lists_only_requesters_tickets_in_created_order(
         row["id"] for row in await pg_tickets.list_for_requester("u_102", keyword="远程办公")
     ] == [second["id"]]
     assert await pg_tickets.list_for_requester("u_102", keyword="显示器") == []
+    assert await pg_tickets.list_for_requester("u_102", keyword="%") == []
     assert await pg_tickets.count_for_requester("u_102", keyword="打印机") == 1
     assert await pg_tickets.count_for_requester("u_102") == 2
     assert await pg_tickets.count_for_requester("u_102", status="open") == 2

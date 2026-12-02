@@ -403,7 +403,7 @@ W6 基线（3 轮均值，mock 规则路径，口径见 [baseline-v1](docs/eval/
 - `query_cmdb` 读本地 `assets` 表（只查本人，seed 的 200 台可见），换真实 CMDB 只替换
   `app/tools/assets.py` 的 repository；列表最多 20 台、回答显示总数（ADR-0157），
   支持 online/offline/repairing 状态过滤（ADR-0158）与打印机/显示器/笔记本/台式机/服务器类型过滤（ADR-0159）；
-  资产分页/搜索、位置/保修期/状态/类型的多条件组合与共享设备权限未做；位置支持楼层/区域段过滤（ADR-0168），保修过滤只支持过保/在保两桶
+  状态/类型/位置/保修/IP 可组合过滤；资产分页/搜索与共享设备权限未做；位置支持楼层/区域段过滤（ADR-0168），保修过滤只支持过保/在保两桶
 - 审批决议、`approval.resolved` 与拒绝/超时的 `run.failed` 已同事务（[ADR-0016](docs/decisions/0016-approval-decision-transaction.md)）；
   但通过后的恢复执行仍在事务外，进程在工具执行后、事件落库前崩溃仍可能停在非终态。
   超过 `ONCALL_STALE_RUN_MIN`（默认 10 分钟）无事件的 `running` run 会被回收为

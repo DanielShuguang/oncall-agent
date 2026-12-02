@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import os
 from collections.abc import AsyncIterator
-from datetime import date
+from datetime import UTC, date, datetime
 
 import pytest
 import pytest_asyncio
@@ -127,6 +127,14 @@ async def test_pg_filters_warranty_status(
                     warranty_to=None,
                     status="online",
                 ),
+                Asset(
+                    id="PC-30004",
+                    owner_id="u_102",
+                    type="laptop",
+                    model="Today",
+                    warranty_to=datetime.now(UTC).date(),
+                    status="online",
+                ),
             ]
         )
         await session.commit()
@@ -136,6 +144,7 @@ async def test_pg_filters_warranty_status(
     ]
     assert await repo.count_for_owner("u_102", warranty="expired") == 1
     assert [row["asset_id"] for row in await repo.list_for_owner("u_102", warranty="active")] == [
-        "PC-30002"
+        "PC-30002",
+        "PC-30004",
     ]
-    assert await repo.count_for_owner("u_102", warranty="active") == 1
+    assert await repo.count_for_owner("u_102", warranty="active") == 2

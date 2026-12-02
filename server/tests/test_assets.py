@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from datetime import UTC, datetime
+
 from app.tools.assets import InMemoryAssetRepository
 
 
@@ -106,6 +108,14 @@ async def test_list_for_owner_filters_warranty_status() -> None:
                 "warranty_until": None,
                 "status": "online",
             },
+            {
+                "asset_id": "PC-10004",
+                "owner_id": "u_102",
+                "type": "laptop",
+                "model": "Today",
+                "warranty_until": datetime.now(UTC).date().isoformat(),
+                "status": "online",
+            },
         ]
     )
     assert [row["asset_id"] for row in await repo.list_for_owner("u_102", warranty="expired")] == [
@@ -113,6 +123,7 @@ async def test_list_for_owner_filters_warranty_status() -> None:
     ]
     assert await repo.count_for_owner("u_102", warranty="expired") == 1
     assert [row["asset_id"] for row in await repo.list_for_owner("u_102", warranty="active")] == [
-        "PC-10002"
+        "PC-10002",
+        "PC-10004",
     ]
-    assert await repo.count_for_owner("u_102", warranty="active") == 1
+    assert await repo.count_for_owner("u_102", warranty="active") == 2

@@ -44,7 +44,7 @@
 
 ## 验证
 
-- `test_assets.py`：内存仓储 `expired`/`active` 列表与 count；无保修日期资产不进入两桶。
+- `test_assets.py`：内存仓储 `expired`/`active` 列表与 count；无保修日期资产不进入两桶；`warranty_to == 今天` 计入在保。
 - `test_assets_pg.py`：PG 同过滤（过去/未来/空日期）。
 - `test_agent_graph.py`：规则计划「过保/在保」传 `warranty`；空结果按「已过保」说明。
 - 默认 **564 passed + 44 skipped**（608 tests）；PG-only **605 passed + 3 skipped**；

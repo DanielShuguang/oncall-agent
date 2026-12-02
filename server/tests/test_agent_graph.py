@@ -6,6 +6,7 @@ from dataclasses import replace
 
 from app.agent.deps import AgentDeps
 from app.agent.graph import NODES, next_node
+from app.agent.nodes import finalize
 from app.agent.nodes.classify import (
     asset_status_from_query,
     classify_incident,
@@ -634,6 +635,7 @@ def test_finalize_lists_multiple_assets_from_cmdb() -> None:
                         "type": "laptop",
                         "warranty_until": "2027-03-31",
                         "location": "3F-东区",
+                        "ip": "10.20.3.41",
                     },
                     {
                         "asset_id": "PC-20499",
@@ -733,6 +735,31 @@ def test_finalize_single_asset_includes_location() -> None:
     ]
     answer, _ = compose_answer(state)
     assert "位置 3F-东区" in answer
+
+
+def test_finalize_single_asset_includes_ip_when_asked() -> None:
+    state = initial_state(run_id="r1", user={"id": "u_102"}, query="what is my IP address")
+    state["tool_results"] = [
+        {
+            "tool": "query_cmdb",
+            "result": {
+                "count": 1,
+                "total": 1,
+                "assets": [
+                    {
+                        "model": "ThinkPad X1",
+                        "asset_id": "PC-20481",
+                        "status": "online",
+                        "type": "laptop",
+                        "ip": "10.20.3.41",
+                    }
+                ],
+            },
+        }
+    ]
+    answer = finalize._asset_prefix(state)
+    assert answer is not None
+    assert "IP 10.20.3.41" in answer
 
 
 def test_finalize_lists_asset_locations_when_asked() -> None:

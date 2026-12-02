@@ -3377,3 +3377,12 @@ ADR-0165 的按资产查本人工单与 count 使用 `requester + asset_id + cre
 **验证**
 
 - 默认 565 passed + 44 skipped；ruff 214 / format 214 / mypy 119。
+
+### W6 后补：资产回答按需显示 IP（ADR-0173）
+
+- 问句含 `IP`/`ip地址`/`网络地址` 时，单台/列表资产回答追加 `IP x.x.x.x`。
+- 只改回答层；无 API/迁移/前端改动。
+
+**验证**
+
+- 默认 566 passed + 44 skipped；ruff 214 / format 214 / mypy 119。

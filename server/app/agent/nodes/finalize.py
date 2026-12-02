@@ -114,6 +114,7 @@ def _asset_prefix(state: AgentState) -> str | None:
     query = state.get("query") or ""
     wants_warranty = any(word in query for word in ("保修", "过保", "到期", "保质"))
     wants_location = any(word in query for word in ("在哪", "位置", "放在", "位于", "工位"))
+    wants_ip = bool(re.search(r"\bip\b|ip地址|网络地址", query, re.IGNORECASE))
 
     def extras(item: object) -> str:
         if not isinstance(item, dict):
@@ -125,6 +126,9 @@ def _asset_prefix(state: AgentState) -> str | None:
         location = str(item.get("location") or "").strip()
         if wants_location and location:
             parts.append(f"位置 {location}")
+        ip = str(item.get("ip") or "").strip()
+        if wants_ip and ip:
+            parts.append(f"IP {ip}")
         return f"，{'，'.join(parts)}" if parts else ""
 
     if len(assets) == 1 and isinstance(assets[0], dict):

@@ -129,17 +129,21 @@ def _asset_prefix(state: AgentState) -> str | None:
 
     if len(assets) == 1 and isinstance(assets[0], dict):
         asset = assets[0]
+        status = str(asset.get("status") or "")
+        status_label = _ASSET_STATUS_LABELS.get(status, status or "未知")
         return (
             f"已确认你名下的 {asset.get('model', '设备')}"
-            f"（{asset.get('asset_id', '-')}）状态为 {asset.get('status', '未知')}{extras(asset)}。"
+            f"（{asset.get('asset_id', '-')}）状态为 {status_label}{extras(asset)}。"
         )
 
     def describe(item: object) -> str:
         if not isinstance(item, dict):
             return "设备"
+        status = str(item.get("status") or "")
+        status_label = _ASSET_STATUS_LABELS.get(status, status or "未知")
         return (
             f"{item.get('model', '设备')}"
-            f"（{item.get('asset_id', '-')}，{item.get('status', '未知')}{extras(item)}）"
+            f"（{item.get('asset_id', '-')}，{status_label}{extras(item)}）"
         )
 
     shown = "、".join(describe(item) for item in assets[:3])

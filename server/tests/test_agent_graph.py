@@ -648,6 +648,8 @@ def test_finalize_lists_multiple_assets_from_cmdb() -> None:
     assert "已确认你名下 2 台资产" in answer
     assert "PC-20481" in answer
     assert "PC-20499" in answer
+    assert "在线" in answer
+    assert "online" not in answer
     assert "保修至" not in answer
     assert "位置" not in answer
 

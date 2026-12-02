@@ -66,43 +66,52 @@ function isEmpty(value: ToolHistoryFilterMemory): boolean {
   );
 }
 
-export function readToolHistoryFilterMemory(
-  storage = defaultStorage(),
-): ToolHistoryFilterMemory | null {
-  if (!storage) return null;
+type FilterStore = Record<string, ToolHistoryFilterMemory>;
+
+function readStore(storage: FilterStorage): FilterStore {
   let raw: string | null = null;
   try {
     raw = storage.getItem(TOOL_HISTORY_FILTER_STORAGE_KEY);
   } catch {
-    return null;
+    return {};
   }
-  if (!raw) return null;
+  if (!raw) return {};
   try {
-    const value = normalize(JSON.parse(raw));
-    if (!isEmpty(value)) return value;
+    const parsed: unknown = JSON.parse(raw);
+    if (typeof parsed !== 'object' || parsed === null) return {};
+    const store: FilterStore = {};
+    for (const [tool, value] of Object.entries(parsed)) {
+      if (!tool || tool.length > 64) continue;
+      const memory = normalize(value);
+      if (!isEmpty(memory)) store[tool] = memory;
+    }
+    return store;
   } catch {
-    // fall through to cleanup
+    return {};
   }
-  try {
-    storage.removeItem(TOOL_HISTORY_FILTER_STORAGE_KEY);
-  } catch {
-    // storage unavailable: nothing else to do
-  }
-  return null;
+}
+
+export function readToolHistoryFilterMemory(
+  tool: string,
+  storage = defaultStorage(),
+): ToolHistoryFilterMemory | null {
+  if (!storage || !tool) return null;
+  return readStore(storage)[tool] ?? null;
 }
 
 export function writeToolHistoryFilterMemory(
+  tool: string,
   value: ToolHistoryFilterMemory,
   storage = defaultStorage(),
 ): void {
-  if (!storage) return;
+  if (!storage || !tool) return;
   const next = normalize(value);
+  const store = readStore(storage);
+  if (isEmpty(next)) delete store[tool];
+  else store[tool] = next;
   try {
-    if (isEmpty(next)) {
-      storage.removeItem(TOOL_HISTORY_FILTER_STORAGE_KEY);
-      return;
-    }
-    storage.setItem(TOOL_HISTORY_FILTER_STORAGE_KEY, JSON.stringify(next));
+    if (Object.keys(store).length === 0) storage.removeItem(TOOL_HISTORY_FILTER_STORAGE_KEY);
+    else storage.setItem(TOOL_HISTORY_FILTER_STORAGE_KEY, JSON.stringify(store));
   } catch {
     // storage unavailable: preference is optional
   }

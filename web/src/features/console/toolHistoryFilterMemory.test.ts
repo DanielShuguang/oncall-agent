@@ -21,9 +21,10 @@ function storageOf(initial: Record<string, string> = {}) {
 }
 
 describe('toolHistoryFilterMemory', () => {
-  it('roundtrips trimmed filters', () => {
+  it('roundtrips trimmed filters per tool', () => {
     const storage = storageOf();
     writeToolHistoryFilterMemory(
+      'query_cmdb',
       {
         changedFrom: ' 2026-01-01 ',
         changedTo: '2026-01-02',
@@ -33,40 +34,52 @@ describe('toolHistoryFilterMemory', () => {
       },
       storage,
     );
-    expect(readToolHistoryFilterMemory(storage)).toEqual({
+    expect(readToolHistoryFilterMemory('query_cmdb', storage)).toEqual({
       changedFrom: '2026-01-01',
       changedTo: '2026-01-02',
       changedBy: 'admin',
       source: 'matrix',
       order: 'earliest',
     });
+    expect(readToolHistoryFilterMemory('create_ticket', storage)).toBeNull();
   });
 
   it('drops invalid or one-sided dates and defaults order', () => {
     const storage = storageOf();
     writeToolHistoryFilterMemory(
+      'query_cmdb',
       { changedFrom: '2026-01-01', changedTo: '', changedBy: '', source: '', order: 'earliest' },
       storage,
     );
-    expect(readToolHistoryFilterMemory(storage)).toEqual({ order: 'earliest' });
+    expect(readToolHistoryFilterMemory('query_cmdb', storage)).toEqual({ order: 'earliest' });
   });
 
-  it('removes the key when nothing remains', () => {
+  it('removes the tool entry when nothing remains', () => {
     const storage = storageOf({ [TOOL_HISTORY_FILTER_STORAGE_KEY]: '{}' });
-    expect(readToolHistoryFilterMemory(storage)).toBeNull();
+    writeToolHistoryFilterMemory('query_cmdb', {}, storage);
+    expect(readToolHistoryFilterMemory('query_cmdb', storage)).toBeNull();
     expect(storage.getItem(TOOL_HISTORY_FILTER_STORAGE_KEY)).toBeNull();
   });
 
   it('ignores corrupt or unavailable storage', () => {
     const broken = storageOf({ [TOOL_HISTORY_FILTER_STORAGE_KEY]: '{' });
-    expect(readToolHistoryFilterMemory(broken)).toBeNull();
+    expect(readToolHistoryFilterMemory('query_cmdb', broken)).toBeNull();
     const throwing = {
       ...storageOf(),
       getItem: () => {
         throw new Error('unavailable');
       },
     } as unknown as Storage;
-    expect(readToolHistoryFilterMemory(throwing)).toBeNull();
+    expect(readToolHistoryFilterMemory('query_cmdb', throwing)).toBeNull();
     expect(() => clearToolHistoryFilterMemory(throwing)).not.toThrow();
+  });
+
+  it('clears every tool at once', () => {
+    const storage = storageOf();
+    writeToolHistoryFilterMemory('query_cmdb', { order: 'earliest' }, storage);
+    writeToolHistoryFilterMemory('create_ticket', { changedBy: 'admin' }, storage);
+    clearToolHistoryFilterMemory(storage);
+    expect(readToolHistoryFilterMemory('query_cmdb', storage)).toBeNull();
+    expect(readToolHistoryFilterMemory('create_ticket', storage)).toBeNull();
   });
 });

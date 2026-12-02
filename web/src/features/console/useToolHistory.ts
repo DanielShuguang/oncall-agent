@@ -31,7 +31,7 @@ export function useToolHistory() {
     source: ToolHistorySource,
     order: ToolHistoryOrder = 'latest',
   ) => {
-    writeToolHistoryFilterMemory({ changedFrom, changedTo, changedBy, source, order });
+    writeToolHistoryFilterMemory(tool.name, { changedFrom, changedTo, changedBy, source, order });
     const requestId = ++historyRequest.current;
     historyExportRequest.current += 1;
     setExportingHistory(false);
@@ -97,7 +97,7 @@ export function useToolHistory() {
   };
 
   const openHistory = (tool: ToolInfo) => {
-    const saved = readToolHistoryFilterMemory();
+    const saved = readToolHistoryFilterMemory(tool.name);
     requestHistory(
       tool,
       saved?.changedFrom ?? '',

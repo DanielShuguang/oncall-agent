@@ -188,6 +188,21 @@ def asset_status_from_query(query: str) -> str | None:
     return None
 
 
+#: 资产保修状态词；「未过保」必须先于「过保」匹配。
+ASSET_WARRANTY_FILTERS: tuple[tuple[str, tuple[str, ...]], ...] = (
+    ("active", ("未过保", "在保", "保修中")),
+    ("expired", ("已过保", "过保", "保修过期", "保修到期")),
+)
+
+
+def asset_warranty_from_query(query: str) -> str | None:
+    """从「过保/在保」等词推导 query_cmdb 的 warranty 过滤。"""
+    for warranty, keywords in ASSET_WARRANTY_FILTERS:
+        if any(keyword in query for keyword in keywords):
+            return warranty
+    return None
+
+
 #: 即使句子里有状态问法，这些明确动作仍按开单处理（R10：写操作必须明确表达）。
 EXPLICIT_CREATE_MARKERS = (
     "开单",

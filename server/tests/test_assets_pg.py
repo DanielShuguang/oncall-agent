@@ -94,3 +94,48 @@ async def test_pg_query_cmdb_reads_assets_table_and_owner_is_scoped(
     ]
     assert await repo.count_for_owner("u_102", asset_type="monitor") == 1
     assert await repo.count_for_owner("u_102", asset_type="printer") == 0
+
+
+async def test_pg_filters_warranty_status(
+    pg_assets: tuple[PostgresAssetRepository, async_sessionmaker],
+) -> None:
+    repo, sessionmaker = pg_assets
+    async with sessionmaker() as session:
+        session.add_all(
+            [
+                Asset(
+                    id="PC-30001",
+                    owner_id="u_102",
+                    type="laptop",
+                    model="Old",
+                    warranty_to=date(2000, 1, 1),
+                    status="online",
+                ),
+                Asset(
+                    id="PC-30002",
+                    owner_id="u_102",
+                    type="laptop",
+                    model="New",
+                    warranty_to=date(2999, 12, 31),
+                    status="online",
+                ),
+                Asset(
+                    id="PC-30003",
+                    owner_id="u_102",
+                    type="monitor",
+                    model="Unknown",
+                    warranty_to=None,
+                    status="online",
+                ),
+            ]
+        )
+        await session.commit()
+
+    assert [row["asset_id"] for row in await repo.list_for_owner("u_102", warranty="expired")] == [
+        "PC-30001"
+    ]
+    assert await repo.count_for_owner("u_102", warranty="expired") == 1
+    assert [row["asset_id"] for row in await repo.list_for_owner("u_102", warranty="active")] == [
+        "PC-30002"
+    ]
+    assert await repo.count_for_owner("u_102", warranty="active") == 1

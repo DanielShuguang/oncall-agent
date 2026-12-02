@@ -94,7 +94,13 @@ def _asset_prefix(state: AgentState) -> str | None:
         if isinstance(applied_type, str) and applied_type
         else None
     )
-    scope = _asset_scope(status_label, type_label)
+    applied_warranty = result.get("warranty") if isinstance(result, dict) else None
+    warranty_label = (
+        _ASSET_WARRANTY_LABELS.get(applied_warranty, applied_warranty)
+        if isinstance(applied_warranty, str) and applied_warranty
+        else None
+    )
+    scope = _asset_scope(status_label, type_label, warranty_label)
     if not assets:
         if scope:
             return f"你名下没有查到{scope}资产（CMDB 里没有登记），我按通用步骤给你建议。"
@@ -159,13 +165,18 @@ def _ticket_prefix(state: AgentState) -> str | None:
     return None
 
 
-def _asset_scope(status_label: str | None, type_label: str | None) -> str | None:
+def _asset_scope(
+    status_label: str | None,
+    type_label: str | None,
+    warranty_label: str | None = None,
+) -> str | None:
     labels = [label for label in (status_label, type_label) if label]
-    if not labels:
+    if not labels and not warranty_label:
         return None
-    if len(labels) == 1:
-        return f"「{labels[0]}」"
-    return f"「{labels[0]}」的「{labels[1]}」"
+    if not labels:
+        return f"「{warranty_label}」"
+    scope = f"「{labels[0]}」" if len(labels) == 1 else f"「{labels[0]}」的「{labels[1]}」"
+    return f"{scope}（{warranty_label}）" if warranty_label else scope
 
 
 _ASSET_TYPE_LABELS = {
@@ -180,6 +191,11 @@ _ASSET_STATUS_LABELS = {
     "online": "在线",
     "offline": "离线",
     "repairing": "维修中",
+}
+
+_ASSET_WARRANTY_LABELS = {
+    "expired": "已过保",
+    "active": "在保",
 }
 
 _TICKET_STATUS_LABELS = {

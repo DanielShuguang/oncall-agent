@@ -319,6 +319,32 @@ def test_asset_status_words_ignore_negation() -> None:
     assert asset_status_from_query("正常的资产") == "online"
 
 
+def test_rule_plan_filters_asset_list_by_warranty_words() -> None:
+    cases = {
+        "我名下过保的资产": "expired",
+        "我名下在保的资产": "active",
+    }
+    for query, warranty in cases.items():
+        state = initial_state(run_id="r-asset-warranty", user={"id": "u_102"}, query=query)
+        state["intent"] = "asset_check"
+        plan = rule_plan(state)
+        assert [call["tool"] for call in plan] == ["query_cmdb"]
+        assert plan[0]["args"] == {"warranty": warranty}
+
+
+def test_finalize_asset_warranty_empty_answer() -> None:
+    state = initial_state(run_id="r-asset-warranty", user={"id": "u_102"}, query="我名下过保的资产")
+    state["tool_results"] = [
+        {
+            "tool": "query_cmdb",
+            "status": "ok",
+            "result": {"assets": [], "count": 0, "total": 0, "warranty": "expired"},
+        }
+    ]
+    answer, _ = compose_answer(state)
+    assert "你名下没有查到「已过保」资产" in answer
+
+
 def test_finalize_asset_type_empty_answer() -> None:
     state = initial_state(run_id="r-asset-type", user={"id": "u_102"}, query="我的打印机")
     state["tool_results"] = [

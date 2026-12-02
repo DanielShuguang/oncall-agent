@@ -23,6 +23,7 @@ from app.agent.nodes.classify import (
     INTENT_TICKET,
     asset_status_from_query,
     asset_type_from_query,
+    asset_warranty_from_query,
     classify_incident,
     ticket_asset_id_from_query,
     ticket_category_from_query,
@@ -77,6 +78,9 @@ def rule_plan(state: AgentState) -> list[dict[str, Any]]:
         asset_type = asset_type_from_query(query)
         if asset_type is not None:
             asset_args["asset_type"] = asset_type
+        warranty = asset_warranty_from_query(query)
+        if warranty is not None:
+            asset_args["warranty"] = warranty
         plan.append(
             {
                 "tool": "query_cmdb",

@@ -32,6 +32,7 @@ async def query_cmdb(
     asset_id: str | None = None,
     status: str | None = None,
     asset_type: str | None = None,
+    warranty: str | None = None,
     identity: Identity,
 ) -> dict[str, Any]:
     """查当前用户名下资产（只读）。
@@ -46,6 +47,7 @@ async def query_cmdb(
         asset_id=asset_id,
         status=status,
         asset_type=asset_type,
+        warranty=warranty,
         limit=20,
     )
     total = (
@@ -56,6 +58,7 @@ async def query_cmdb(
             asset_id=asset_id,
             status=status,
             asset_type=asset_type,
+            warranty=warranty,
         )
     )
     return {
@@ -64,6 +67,7 @@ async def query_cmdb(
         "total": total,
         "status": status,
         "asset_type": asset_type,
+        "warranty": warranty,
     }
 
 
@@ -165,6 +169,11 @@ def build_registry() -> ToolRegistry:
                         "type": "string",
                         "enum": ["laptop", "desktop", "monitor", "printer", "server"],
                         "description": "资产类型：laptop/desktop/monitor/printer/server",
+                    },
+                    "warranty": {
+                        "type": "string",
+                        "enum": ["expired", "active"],
+                        "description": "保修状态：expired=已过保，active=在保",
                     },
                 },
                 "additionalProperties": False,

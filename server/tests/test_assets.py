@@ -77,3 +77,42 @@ async def test_add_injects_asset_for_tests_and_demo() -> None:
 
     rows = await repo.list_for_owner("admin_1")
     assert [row["asset_id"] for row in rows] == ["PC-90001"]
+
+
+async def test_list_for_owner_filters_warranty_status() -> None:
+    repo = InMemoryAssetRepository(
+        [
+            {
+                "asset_id": "PC-10001",
+                "owner_id": "u_102",
+                "type": "laptop",
+                "model": "Old",
+                "warranty_until": "2000-01-01",
+                "status": "online",
+            },
+            {
+                "asset_id": "PC-10002",
+                "owner_id": "u_102",
+                "type": "laptop",
+                "model": "New",
+                "warranty_until": "2999-12-31",
+                "status": "online",
+            },
+            {
+                "asset_id": "PC-10003",
+                "owner_id": "u_102",
+                "type": "monitor",
+                "model": "Unknown",
+                "warranty_until": None,
+                "status": "online",
+            },
+        ]
+    )
+    assert [row["asset_id"] for row in await repo.list_for_owner("u_102", warranty="expired")] == [
+        "PC-10001"
+    ]
+    assert await repo.count_for_owner("u_102", warranty="expired") == 1
+    assert [row["asset_id"] for row in await repo.list_for_owner("u_102", warranty="active")] == [
+        "PC-10002"
+    ]
+    assert await repo.count_for_owner("u_102", warranty="active") == 1

@@ -13,6 +13,7 @@ W1 的 `query_cmdb` 用 `FAKE_ASSETS` 硬编码两台设备；W2 的 seed 已经
 from __future__ import annotations
 
 from collections.abc import Iterable
+from datetime import UTC, date, datetime
 from typing import TYPE_CHECKING, Any, Protocol
 
 from sqlalchemy import func, select
@@ -33,6 +34,7 @@ class AssetRepository(Protocol):
         asset_id: str | None = None,
         status: str | None = None,
         asset_type: str | None = None,
+        warranty: str | None = None,
         limit: int = 20,
     ) -> list[dict[str, Any]]:
         """查某人名下资产，最多 `limit` 台；只读，不返回别人的资产。"""
@@ -45,6 +47,7 @@ class AssetRepository(Protocol):
         asset_id: str | None = None,
         status: str | None = None,
         asset_type: str | None = None,
+        warranty: str | None = None,
     ) -> int:
         """查某人名下资产总数；与列表同过滤，用于回答「还有更多」。"""
         ...
@@ -85,6 +88,19 @@ DEMO_ASSETS: tuple[dict[str, Any], ...] = (
 )
 
 
+def _matches_warranty(value: object, warranty: str | None) -> bool:
+    if warranty is None:
+        return True
+    if warranty not in {"expired", "active"} or not isinstance(value, str) or not value:
+        return False
+    try:
+        until = date.fromisoformat(value)
+    except ValueError:
+        return False
+    today = datetime.now(UTC).date()
+    return until < today if warranty == "expired" else until >= today
+
+
 def _asset_dict(row: Asset) -> dict[str, Any]:
     return {
         "asset_id": row.id,
@@ -111,6 +127,7 @@ class InMemoryAssetRepository:
         asset_id: str | None = None,
         status: str | None = None,
         asset_type: str | None = None,
+        warranty: str | None = None,
         limit: int = 20,
     ) -> list[dict[str, Any]]:
         rows = [
@@ -120,6 +137,7 @@ class InMemoryAssetRepository:
             and (asset_id is None or asset["asset_id"] == asset_id)
             and (status is None or asset["status"] == status)
             and (asset_type is None or asset["type"] == asset_type)
+            and _matches_warranty(asset.get("warranty_until"), warranty)
         ]
         rows.sort(key=lambda asset: asset["asset_id"])
         return [dict(asset) for asset in rows[:limit]]
@@ -131,6 +149,7 @@ class InMemoryAssetRepository:
         asset_id: str | None = None,
         status: str | None = None,
         asset_type: str | None = None,
+        warranty: str | None = None,
     ) -> int:
         return sum(
             1
@@ -139,6 +158,7 @@ class InMemoryAssetRepository:
             and (asset_id is None or asset["asset_id"] == asset_id)
             and (status is None or asset["status"] == status)
             and (asset_type is None or asset["type"] == asset_type)
+            and _matches_warranty(asset.get("warranty_until"), warranty)
         )
 
     def add(self, asset: dict[str, Any]) -> None:
@@ -157,6 +177,7 @@ class PostgresAssetRepository:
         asset_id: str | None = None,
         status: str | None = None,
         asset_type: str | None = None,
+        warranty: str | None = None,
         limit: int = 20,
     ) -> list[dict[str, Any]]:
         query = select(Asset).where(Asset.owner_id == owner_id)
@@ -166,6 +187,12 @@ class PostgresAssetRepository:
             query = query.where(Asset.status == status)
         if asset_type is not None:
             query = query.where(Asset.type == asset_type)
+        if warranty is not None:
+            today = datetime.now(UTC).date()
+            if warranty == "expired":
+                query = query.where(Asset.warranty_to < today)
+            elif warranty == "active":
+                query = query.where(Asset.warranty_to >= today)
         query = query.order_by(Asset.id).limit(limit)
         async with self._sessionmaker() as session:
             rows = (await session.scalars(query)).all()
@@ -178,6 +205,7 @@ class PostgresAssetRepository:
         asset_id: str | None = None,
         status: str | None = None,
         asset_type: str | None = None,
+        warranty: str | None = None,
     ) -> int:
         query = select(func.count()).select_from(Asset).where(Asset.owner_id == owner_id)
         if asset_id is not None:
@@ -186,6 +214,12 @@ class PostgresAssetRepository:
             query = query.where(Asset.status == status)
         if asset_type is not None:
             query = query.where(Asset.type == asset_type)
+        if warranty is not None:
+            today = datetime.now(UTC).date()
+            if warranty == "expired":
+                query = query.where(Asset.warranty_to < today)
+            elif warranty == "active":
+                query = query.where(Asset.warranty_to >= today)
         async with self._sessionmaker() as session:
             return int(await session.scalar(query) or 0)
 

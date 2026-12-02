@@ -202,7 +202,7 @@ def build_registry() -> ToolRegistry:
             name="query_cmdb",
             description=(
                 "查当前用户名下资产：型号、资产号、状态、类型、IP、保修期、位置；"
-                "可按资产号/状态/类型/IP/保修状态/位置过滤，可选 limit 限制返回台数"
+                "可按资产号/状态/类型/型号/IP/保修状态/位置过滤，可选 limit 限制返回台数"
             ),
             input_schema={
                 "type": "object",

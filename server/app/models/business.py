@@ -40,6 +40,13 @@ class Ticket(Base):
             "status",
             text("created_at DESC"),
         ),
+        # 按关联资产查本人工单（ADR-0165）；count 与列表同条件（ADR-0166）。
+        Index(
+            "idx_tickets_requester_asset_created",
+            "requester",
+            "asset_id",
+            text("created_at DESC"),
+        ),
     )
 
     id: Mapped[str] = mapped_column(String(32), primary_key=True)

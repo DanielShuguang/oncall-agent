@@ -3297,3 +3297,16 @@ ADR-0149 在回答层补摘要：
 | 回答 | scope 增加「资产 PC-20481 的」；空结果/总数标题同口径 |
 | 范围 | 不做资产类型/位置查工单；无迁移 |
 | 验证 | 默认 561+43 / PG-only 601+3（由跳过 3 条 Redis 用例推得）/ PG+Redis 604；ruff 213 / format 213 / mypy 119；前端 42/212、build 2960 |
+
+---
+
+### W6 后补：工单关联资产查询索引（ADR-0166）
+
+ADR-0165 的按资产查本人工单与 count 使用 `requester + asset_id + created_at DESC`；原索引只有 requester/status 前缀。
+
+| 事项 | 落地 |
+|---|---|
+| 索引 | `idx_tickets_requester_asset_created (requester, asset_id, created_at DESC)` |
+| 迁移 | `0032` 只建/删索引；不改表 |
+| 范围 | 无 API/前端/回答变更；不做 `asset_id IS NULL` |
+| 验证 | 迁移 0032 往返；默认 561+43 / PG-only 601+3 / PG+Redis 604；ruff 214 / format 214 / mypy 119；前端 42/212、build 2960 |

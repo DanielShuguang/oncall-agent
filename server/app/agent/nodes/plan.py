@@ -21,6 +21,7 @@ from app.agent.nodes.classify import (
     INTENT_ASSET,
     INTENT_KNOWLEDGE,
     INTENT_TICKET,
+    asset_location_from_query,
     asset_status_from_query,
     asset_type_from_query,
     asset_warranty_from_query,
@@ -81,6 +82,9 @@ def rule_plan(state: AgentState) -> list[dict[str, Any]]:
         warranty = asset_warranty_from_query(query)
         if warranty is not None:
             asset_args["warranty"] = warranty
+        location = asset_location_from_query(query)
+        if location is not None:
+            asset_args["location"] = location
         plan.append(
             {
                 "tool": "query_cmdb",

@@ -33,6 +33,7 @@ async def query_cmdb(
     status: str | None = None,
     asset_type: str | None = None,
     warranty: str | None = None,
+    location: str | None = None,
     identity: Identity,
 ) -> dict[str, Any]:
     """查当前用户名下资产（只读）。
@@ -48,6 +49,7 @@ async def query_cmdb(
         status=status,
         asset_type=asset_type,
         warranty=warranty,
+        location=location,
         limit=20,
     )
     total = (
@@ -59,6 +61,7 @@ async def query_cmdb(
             status=status,
             asset_type=asset_type,
             warranty=warranty,
+            location=location,
         )
     )
     return {
@@ -68,6 +71,7 @@ async def query_cmdb(
         "status": status,
         "asset_type": asset_type,
         "warranty": warranty,
+        "location": location,
     }
 
 
@@ -174,6 +178,12 @@ def build_registry() -> ToolRegistry:
                         "type": "string",
                         "enum": ["expired", "active"],
                         "description": "保修状态：expired=已过保，active=在保",
+                    },
+                    "location": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 64,
+                        "description": "位置段：3F / 东区 / 3F-东区",
                     },
                 },
                 "additionalProperties": False,

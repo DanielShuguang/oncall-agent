@@ -94,6 +94,11 @@ async def test_pg_query_cmdb_reads_assets_table_and_owner_is_scoped(
     ]
     assert await repo.count_for_owner("u_102", asset_type="monitor") == 1
     assert await repo.count_for_owner("u_102", asset_type="printer") == 0
+    assert [row["asset_id"] for row in await repo.list_for_owner("u_102", location="3F")] == [
+        "PC-20481"
+    ]
+    assert await repo.count_for_owner("u_102", location="东区") == 1
+    assert await repo.count_for_owner("u_102", location="5F") == 0
 
 
 async def test_pg_filters_warranty_status(

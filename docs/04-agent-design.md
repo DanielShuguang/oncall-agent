@@ -158,6 +158,10 @@ class AgentState(TypedDict, total=False):
 > `在保/未过保/保修中` → `warranty=active`；`warranty_to` 为空不进入两桶，
 > 边界按 UTC 当天（[ADR-0167](decisions/0167-asset-warranty-filter.md)）。
 > 这与 ADR-0160 的「问保修日期时显示 `warranty_until`」是两件事：前者过滤，后者展示。
+
+> 位置词（`3F` / `3F-东区` / `东区`）→ `location`；按 `-` 分段匹配，
+> `3F` 不会命中 `13F`，`东区` 可命中 `3F-东区`（[ADR-0168](decisions/0168-asset-location-filter.md)）。
+> 位置过滤只在 `asset_check` 意图下生效；回答 scope 会写成「位于「3F」的」。
 >
 > 问句含「保修/过保/到期/保质」时，单台与列表资产回答在状态后追加
 > `保修至 YYYY-MM-DD`（来自 `warranty_until`，为空不显示）；故障/状态问句不追加

@@ -332,6 +332,31 @@ def test_rule_plan_filters_asset_list_by_warranty_words() -> None:
         assert plan[0]["args"] == {"warranty": warranty}
 
 
+def test_rule_plan_and_finalize_asset_location() -> None:
+    cases = {
+        "我名下 3F 的资产": "3F",
+        "我名下东区的设备": "东区",
+        "我名下 3F-东区 的笔记本": "3F-东区",
+    }
+    for query, location in cases.items():
+        state = initial_state(run_id="r-asset-location", user={"id": "u_102"}, query=query)
+        state["intent"] = "asset_check"
+        plan = rule_plan(state)
+        assert [call["tool"] for call in plan] == ["query_cmdb"]
+        assert plan[0]["args"] == {"location": location}
+
+    state = initial_state(run_id="r-asset-location", user={"id": "u_102"}, query="我名下 3F 的资产")
+    state["tool_results"] = [
+        {
+            "tool": "query_cmdb",
+            "status": "ok",
+            "result": {"assets": [], "count": 0, "total": 0, "location": "3F"},
+        }
+    ]
+    answer, _ = compose_answer(state)
+    assert "你名下没有查到位于「3F」的资产" in answer
+
+
 def test_finalize_asset_warranty_empty_answer() -> None:
     state = initial_state(run_id="r-asset-warranty", user={"id": "u_102"}, query="我名下过保的资产")
     state["tool_results"] = [

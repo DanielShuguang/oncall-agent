@@ -188,6 +188,23 @@ def asset_status_from_query(query: str) -> str | None:
     return None
 
 
+#: 位置段：楼层（3F）或「楼层-区域」（3F-东区）；单独区域词也接受。
+ASSET_LOCATION_PATTERN = re.compile(r"(?<![0-9A-Za-z])\d{1,3}F(?:-[\u4e00-\u9fffA-Za-z]{1,20})?")
+ASSET_AREA_PATTERN = re.compile(r"(东区|西区|南区|北区)")
+
+
+def asset_location_from_query(query: str) -> str | None:
+    """从「3F 的资产 / 3F-东区 的电脑 / 东区的设备」推导 query_cmdb 的 location。
+
+    只接受楼层或区域 token，避免把「我的位置」这类元信息当成资产位置。
+    """
+    match = ASSET_LOCATION_PATTERN.search(query)
+    if match is not None:
+        return match.group(0)
+    area = ASSET_AREA_PATTERN.search(query)
+    return area.group(1) if area is not None else None
+
+
 #: 资产保修状态词；「未过保」必须先于「过保」匹配。
 ASSET_WARRANTY_FILTERS: tuple[tuple[str, tuple[str, ...]], ...] = (
     ("active", ("未过保", "在保", "保修中")),

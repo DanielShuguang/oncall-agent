@@ -3324,3 +3324,18 @@ ADR-0165 的按资产查本人工单与 count 使用 `requester + asset_id + cre
 | 范围 | 不做相对时间窗口（如下月过保）、位置/保修/类型组合、分页；无迁移 |
 
 验证：默认 564+44（tests=608）、PG-only 605+3、PG+Redis 608；ruff 214 / format 214 / mypy 119；前端 42/212、build 2960。
+
+
+### W6 后补：资产查询按位置过滤（ADR-0168）
+
+`query_cmdb` 已支持资产号/状态/类型/保修，但「我名下 3F 的资产 / 东区的笔记本」
+仍返回全部；位置只用于回答补充。
+
+| 事项 | 落地 |
+|---|---|
+| 过滤 | 仓储 list/count 增加 `location`；按 `-` 分段匹配，`3F`/`东区`/`3F-东区` 命中，`13F` 不命中 `3F` |
+| 计划 | `asset_location_from_query`：楼层/区域 token，只在 `asset_check` 意图下传 `location` |
+| 回答 | scope 增加「位于「3F」的」；空结果同口径；位置展示仍由 ADR-0161 触发 |
+| 范围 | 不做位置字典/同义词、分页、跨用户、位置权限；无迁移 |
+
+验证：默认 565+44（tests=609）、PG-only 606+3、PG+Redis 609；ruff 214 / format 214 / mypy 119；前端 42/212、build 2960。

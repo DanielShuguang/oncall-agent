@@ -16,7 +16,7 @@ from collections.abc import Iterable
 from datetime import UTC, date, datetime
 from typing import TYPE_CHECKING, Any, Protocol
 
-from sqlalchemy import func, select
+from sqlalchemy import func, or_, select
 
 from app.models.business import Asset
 
@@ -35,6 +35,7 @@ class AssetRepository(Protocol):
         status: str | None = None,
         asset_type: str | None = None,
         warranty: str | None = None,
+        location: str | None = None,
         limit: int = 20,
     ) -> list[dict[str, Any]]:
         """查某人名下资产，最多 `limit` 台；只读，不返回别人的资产。"""
@@ -48,6 +49,7 @@ class AssetRepository(Protocol):
         status: str | None = None,
         asset_type: str | None = None,
         warranty: str | None = None,
+        location: str | None = None,
     ) -> int:
         """查某人名下资产总数；与列表同过滤，用于回答「还有更多」。"""
         ...
@@ -101,6 +103,19 @@ def _matches_warranty(value: object, warranty: str | None) -> bool:
     return until < today if warranty == "expired" else until >= today
 
 
+def _matches_location(value: object, location: str | None) -> bool:
+    """按位置段匹配：``3F`` / ``东区`` 都能命中 ``3F-东区``，但 ``3F`` 不命中 ``13F``。"""
+    if location is None:
+        return True
+    if not isinstance(value, str):
+        return False
+    wanted = location.strip().casefold()
+    if not wanted:
+        return False
+    candidate = value.strip().casefold()
+    return candidate == wanted or wanted in candidate.split("-")
+
+
 def _asset_dict(row: Asset) -> dict[str, Any]:
     return {
         "asset_id": row.id,
@@ -128,6 +143,7 @@ class InMemoryAssetRepository:
         status: str | None = None,
         asset_type: str | None = None,
         warranty: str | None = None,
+        location: str | None = None,
         limit: int = 20,
     ) -> list[dict[str, Any]]:
         rows = [
@@ -138,6 +154,7 @@ class InMemoryAssetRepository:
             and (status is None or asset["status"] == status)
             and (asset_type is None or asset["type"] == asset_type)
             and _matches_warranty(asset.get("warranty_until"), warranty)
+            and _matches_location(asset.get("location"), location)
         ]
         rows.sort(key=lambda asset: asset["asset_id"])
         return [dict(asset) for asset in rows[:limit]]
@@ -150,6 +167,7 @@ class InMemoryAssetRepository:
         status: str | None = None,
         asset_type: str | None = None,
         warranty: str | None = None,
+        location: str | None = None,
     ) -> int:
         return sum(
             1
@@ -159,6 +177,7 @@ class InMemoryAssetRepository:
             and (status is None or asset["status"] == status)
             and (asset_type is None or asset["type"] == asset_type)
             and _matches_warranty(asset.get("warranty_until"), warranty)
+            and _matches_location(asset.get("location"), location)
         )
 
     def add(self, asset: dict[str, Any]) -> None:
@@ -178,6 +197,7 @@ class PostgresAssetRepository:
         status: str | None = None,
         asset_type: str | None = None,
         warranty: str | None = None,
+        location: str | None = None,
         limit: int = 20,
     ) -> list[dict[str, Any]]:
         query = select(Asset).where(Asset.owner_id == owner_id)
@@ -193,6 +213,15 @@ class PostgresAssetRepository:
                 query = query.where(Asset.warranty_to < today)
             elif warranty == "active":
                 query = query.where(Asset.warranty_to >= today)
+        if location is not None:
+            wanted = location.strip()
+            query = query.where(
+                or_(
+                    Asset.location == wanted,
+                    Asset.location.startswith(f"{wanted}-", autoescape=True),
+                    Asset.location.endswith(f"-{wanted}", autoescape=True),
+                )
+            )
         query = query.order_by(Asset.id).limit(limit)
         async with self._sessionmaker() as session:
             rows = (await session.scalars(query)).all()
@@ -206,6 +235,7 @@ class PostgresAssetRepository:
         status: str | None = None,
         asset_type: str | None = None,
         warranty: str | None = None,
+        location: str | None = None,
     ) -> int:
         query = select(func.count()).select_from(Asset).where(Asset.owner_id == owner_id)
         if asset_id is not None:
@@ -220,6 +250,15 @@ class PostgresAssetRepository:
                 query = query.where(Asset.warranty_to < today)
             elif warranty == "active":
                 query = query.where(Asset.warranty_to >= today)
+        if location is not None:
+            wanted = location.strip()
+            query = query.where(
+                or_(
+                    Asset.location == wanted,
+                    Asset.location.startswith(f"{wanted}-", autoescape=True),
+                    Asset.location.endswith(f"-{wanted}", autoescape=True),
+                )
+            )
         async with self._sessionmaker() as session:
             return int(await session.scalar(query) or 0)
 

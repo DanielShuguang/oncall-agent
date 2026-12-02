@@ -807,7 +807,7 @@ def test_ticket_detail_query_by_ticket_id() -> None:
         }
     ]
     answer, citations = compose_answer(state)
-    assert "你名下工单 TCK-1A2B3C4D（处理中 / P2 / 硬件）" in answer
+    assert "你名下工单 TCK-1A2B3C4D（处理中 / 普通优先级 / 硬件）" in answer
     assert "三楼打印机无法连接网络" in answer
     assert "资产：PC-20481" in answer
     assert "处理人：张工" in answer

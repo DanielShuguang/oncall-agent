@@ -3349,3 +3349,13 @@ ADR-0165 的按资产查本人工单与 count 使用 `requester + asset_id + cre
 
 - 默认 565 passed + 44 skipped；PG+Redis 609 passed。
 - ruff 214 / format 214 / mypy 119；前端未改 42 files / 212 tests、build 2960。
+
+### W6 后补：工单回答显示优先级中文标签（ADR-0170）
+
+- 工单列表行/详情标题的优先级位从 `P0`–`P3` 改为「最高/高/普通/低优先级」。
+- 只改回答层；筛选仍传代码，无 API/迁移/前端改动。
+
+**验证**
+
+- 默认 565 passed + 44 skipped；PG+Redis 609 passed。
+- ruff 214 / format 214 / mypy 119；前端未改 42 files / 212 tests、build 2960。

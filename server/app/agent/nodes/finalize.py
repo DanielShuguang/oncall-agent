@@ -258,7 +258,10 @@ def _ticket_detail_answer(ticket: Any, ticket_id: str | None) -> str:
     category = str(ticket.get("category") or "")
     category_label = _TICKET_CATEGORY_LABELS.get(category, category or "未分类")
     title = str(ticket.get("title") or "未命名")
-    lines = [f"你名下工单 {ticket_no}（{status_label} / {priority} / {category_label}）：{title}"]
+    priority_label = _TICKET_PRIORITY_LABELS.get(priority, priority)
+    lines = [
+        f"你名下工单 {ticket_no}（{status_label} / {priority_label} / {category_label}）：{title}"
+    ]
     description = ticket.get("description")
     if isinstance(description, str) and description.strip():
         lines.append(f"问题：{description.strip()[:200]}")
@@ -353,9 +356,11 @@ def _tickets_answer(state: AgentState) -> str | None:
         title = " ".join(str(ticket.get("title") or "未命名").split())
         category = str(ticket.get("category") or "")
         category_label = _TICKET_CATEGORY_LABELS.get(category, category or "未分类")
+        priority_code = str(ticket.get("priority") or "P2")
+        priority_label = _TICKET_PRIORITY_LABELS.get(priority_code, priority_code)
         line = (
             f"- {ticket.get('id', '-')}（{status_label} / "
-            f"{ticket.get('priority', 'P2')} / {category_label}）：{title[:60]}{suffix}"
+            f"{priority_label} / {category_label}）：{title[:60]}{suffix}"
         )
         resolved = str(ticket.get("resolved_at") or "")[:10]
         if resolved:

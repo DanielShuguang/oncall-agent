@@ -146,6 +146,13 @@ class AgentState(TypedDict, total=False):
 > （[ADR-0162](decisions/0162-ticket-priority-filter.md)）。
 > 资产号（如 `PC-20481`）带「工单/报修/单号」语境时映射到 `asset_id`，
 > 列表与 count 同过滤（[ADR-0165](decisions/0165-ticket-asset-filter.md)）。
+> 关键词：显式「标题/描述/问题 + 包含/含有/提到」时传 `keyword`，同时按字段传
+> `keyword_field=title|description`；不传字段仍标题或描述任一命中
+> （[ADR-0182](decisions/0182-ticket-keyword-filter.md)/[ADR-0184](decisions/0184-ticket-keyword-field.md)）。
+> 日期：今天/昨天/前天/今年/去年/本季度/上季度/上周/上个月/本周/本月/近一周/近一个月/
+> 近三个月/近半年/最近 N 天/显式日期或区间 + 「工单」语境时传 `created_from`/`created_to`
+> （[ADR-0175](decisions/0175-ticket-date-range.md)/[ADR-0177](decisions/0177-ticket-date-relative.md)）。
+> 数量：「最近 N 张工单」「全部工单」映射到 `limit`（1–20，ADR-0178/0180）。
 >
 > 资产查询同理：用户问「我名下离线的资产 / 维修中的设备」时，规则计划把
 > `online/offline/repairing` 传给 `query_cmdb`（[ADR-0158](decisions/0158-asset-status-filter.md)）；

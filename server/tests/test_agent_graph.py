@@ -899,7 +899,7 @@ def test_ticket_detail_query_by_ticket_id() -> None:
 
 
 def test_finalize_ticket_date_scope() -> None:
-    from datetime import UTC, datetime
+    from datetime import UTC, datetime, timedelta
 
     today = datetime.now(UTC).date().isoformat()
     state = initial_state(run_id="r-ticket-date-final", user={"id": "u_102"}, query="今天的工单")
@@ -918,6 +918,16 @@ def test_finalize_ticket_date_scope() -> None:
     ]
     answer, _ = compose_answer(state)
     assert "你名下没有查到今天的工单" in answer
+
+    last_week_end = datetime.now(UTC).date() - timedelta(
+        days=datetime.now(UTC).date().weekday() + 1
+    )
+    last_week_start = last_week_end - timedelta(days=6)
+    state["query"] = "上周的工单"
+    state["tool_results"][0]["result"]["created_from"] = last_week_start.isoformat()
+    state["tool_results"][0]["result"]["created_to"] = last_week_end.isoformat()
+    answer, _ = compose_answer(state)
+    assert "上周的工单" in answer
 
 
 def test_asset_ip_filter_from_query_and_plan() -> None:

@@ -315,6 +315,17 @@ def _ticket_date_label(result: dict[str, Any]) -> str | None:
         return "今天的"
     if start == end == today - timedelta(days=1):
         return "昨天的"
+    last_week_end = today - timedelta(days=today.weekday() + 1)
+    last_week_start = last_week_end - timedelta(days=6)
+    if start == last_week_start and end == last_week_end:
+        return "上周的"
+    last_month_end = today.replace(day=1) - timedelta(days=1)
+    if start == last_month_end.replace(day=1) and end == last_month_end:
+        return "上个月的"
+    if start == today - timedelta(days=today.weekday()) and end == today:
+        return "本周的"
+    if start == today.replace(day=1) and end == today:
+        return "本月的"
     if end == today and start < today:
         return f"最近 {(today - start).days + 1} 天的"
     return f"{start.isoformat()} 至 {end.isoformat()} 的"

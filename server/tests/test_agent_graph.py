@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import replace
-from datetime import UTC, date, datetime
+from datetime import UTC, date, datetime, timedelta
 
 from app.agent.deps import AgentDeps
 from app.agent.graph import NODES, next_node
@@ -285,6 +285,16 @@ def test_ticket_created_range_from_query() -> None:
         date(2026, 1, 7),
     )
     assert ticket_created_range_from_query("2026-02-30 的工单", today=today) is None
+    yesterday = today - timedelta(days=1)
+    before_yesterday = today - timedelta(days=2)
+    assert ticket_created_range_from_query("前天的工单", today=today) == (
+        before_yesterday,
+        before_yesterday,
+    )
+    assert ticket_created_range_from_query("昨天的工单", today=today) == (
+        yesterday,
+        yesterday,
+    )
     assert ticket_created_range_from_query("今年的工单", today=today) == (
         date(2026, 1, 1),
         today,

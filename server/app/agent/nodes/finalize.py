@@ -326,6 +326,8 @@ def _ticket_date_label(result: dict[str, Any]) -> str | None:
         return "今天的"
     if start == end == today - timedelta(days=1):
         return "昨天的"
+    if start == end == today - timedelta(days=2):
+        return "前天的"
     last_week_end = today - timedelta(days=today.weekday() + 1)
     last_week_start = last_week_end - timedelta(days=6)
     if start == last_week_start and end == last_week_end:

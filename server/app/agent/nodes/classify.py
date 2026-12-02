@@ -84,6 +84,9 @@ def ticket_created_range_from_query(
     current = today or datetime.now(UTC).date()
     if "今天" in query:
         return current, current
+    if "前天" in query:
+        before_yesterday = current - timedelta(days=2)
+        return before_yesterday, before_yesterday
     if "昨天" in query:
         yesterday = current - timedelta(days=1)
         return yesterday, yesterday

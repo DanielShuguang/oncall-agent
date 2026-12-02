@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+from datetime import UTC, datetime
 
 from app.tools.tickets import InMemoryTicketRepository
 
@@ -143,3 +144,28 @@ async def test_get_for_requester_is_scoped_and_missing_returns_none() -> None:
     # 不是本人的单与不存在的单都返回 None，调用方无法区分
     assert await repo.get_for_requester("u_102", other["id"]) is None
     assert await repo.get_for_requester("u_102", "TCK-DEADBEEF") is None
+
+
+async def test_list_for_requester_filters_created_range() -> None:
+    repo = InMemoryTicketRepository()
+    january = await repo.create(
+        title="一月工单", category="hardware", priority="P2", requester="u_102"
+    )
+    february = await repo.create(
+        title="二月工单", category="network", priority="P2", requester="u_102"
+    )
+    repo._tickets[january["id"]]["created_at"] = "2026-01-01T00:00:00+00:00"
+    repo._tickets[february["id"]]["created_at"] = "2026-02-01T00:00:00+00:00"
+
+    rows = await repo.list_for_requester(
+        "u_102",
+        created_from=datetime(2026, 1, 31, tzinfo=UTC),
+        created_to=datetime(2026, 2, 2, tzinfo=UTC),
+    )
+    count = await repo.count_for_requester(
+        "u_102",
+        created_from=datetime(2026, 1, 31, tzinfo=UTC),
+        created_to=datetime(2026, 2, 2, tzinfo=UTC),
+    )
+    assert [row["id"] for row in rows] == [february["id"]]
+    assert count == 1

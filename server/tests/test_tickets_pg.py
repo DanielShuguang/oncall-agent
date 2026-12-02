@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import os
 from collections.abc import AsyncIterator
+from datetime import UTC, datetime, timedelta
 
 import pytest
 import pytest_asyncio
@@ -98,3 +99,6 @@ async def test_pg_lists_only_requesters_tickets_in_created_order(
     ] == [second["id"]]
     assert await pg_tickets.count_for_requester("u_102", asset_id="PC-20481") == 1
     assert await pg_tickets.count_for_requester("u_102", asset_id="PC-40404") == 0
+    tomorrow = datetime.now(UTC) + timedelta(days=1)
+    assert await pg_tickets.list_for_requester("u_102", created_from=tomorrow) == []
+    assert await pg_tickets.count_for_requester("u_102", created_from=tomorrow) == 0

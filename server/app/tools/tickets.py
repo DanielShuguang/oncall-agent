@@ -47,6 +47,8 @@ class TicketRepository(Protocol):
         priority: str | None = None,
         category: str | None = None,
         asset_id: str | None = None,
+        created_from: datetime | None = None,
+        created_to: datetime | None = None,
         limit: int = 5,
     ) -> list[dict[str, Any]]:
         """查某人自己的工单，按创建时间倒序；只读，不返回别人的工单。"""
@@ -60,6 +62,8 @@ class TicketRepository(Protocol):
         priority: str | None = None,
         category: str | None = None,
         asset_id: str | None = None,
+        created_from: datetime | None = None,
+        created_to: datetime | None = None,
     ) -> int:
         """与 list_for_requester 同过滤条件下的总数，不受 limit 影响。"""
         ...
@@ -120,6 +124,8 @@ class InMemoryTicketRepository:
         priority: str | None = None,
         category: str | None = None,
         asset_id: str | None = None,
+        created_from: datetime | None = None,
+        created_to: datetime | None = None,
         limit: int = 5,
     ) -> list[dict[str, Any]]:
         async with self._lock:
@@ -131,6 +137,13 @@ class InMemoryTicketRepository:
                 and (priority is None or ticket["priority"] == priority)
                 and (category is None or ticket["category"] == category)
                 and (asset_id is None or ticket["asset_id"] == asset_id)
+                and (
+                    created_from is None
+                    or datetime.fromisoformat(ticket["created_at"]) >= created_from
+                )
+                and (
+                    created_to is None or datetime.fromisoformat(ticket["created_at"]) < created_to
+                )
             ]
         # ISO-8601 UTC 字符串可直接按字典序倒排；id 兜底保证同一微秒内顺序稳定
         rows.sort(key=lambda ticket: (ticket["created_at"], ticket["id"]), reverse=True)
@@ -144,6 +157,8 @@ class InMemoryTicketRepository:
         priority: str | None = None,
         category: str | None = None,
         asset_id: str | None = None,
+        created_from: datetime | None = None,
+        created_to: datetime | None = None,
     ) -> int:
         async with self._lock:
             return sum(
@@ -154,6 +169,13 @@ class InMemoryTicketRepository:
                 and (priority is None or ticket["priority"] == priority)
                 and (category is None or ticket["category"] == category)
                 and (asset_id is None or ticket["asset_id"] == asset_id)
+                and (
+                    created_from is None
+                    or datetime.fromisoformat(ticket["created_at"]) >= created_from
+                )
+                and (
+                    created_to is None or datetime.fromisoformat(ticket["created_at"]) < created_to
+                )
             )
 
     def count(self) -> int:
@@ -211,6 +233,8 @@ class PostgresTicketRepository:
         priority: str | None = None,
         category: str | None = None,
         asset_id: str | None = None,
+        created_from: datetime | None = None,
+        created_to: datetime | None = None,
         limit: int = 5,
     ) -> list[dict[str, Any]]:
         query = select(Ticket).where(Ticket.requester == requester)
@@ -222,6 +246,10 @@ class PostgresTicketRepository:
             query = query.where(Ticket.category == category)
         if asset_id is not None:
             query = query.where(Ticket.asset_id == asset_id)
+        if created_from is not None:
+            query = query.where(Ticket.created_at >= created_from)
+        if created_to is not None:
+            query = query.where(Ticket.created_at < created_to)
         query = query.order_by(Ticket.created_at.desc(), Ticket.id.desc()).limit(limit)
         async with self._sessionmaker() as session:
             rows = (await session.scalars(query)).all()
@@ -235,6 +263,8 @@ class PostgresTicketRepository:
         priority: str | None = None,
         category: str | None = None,
         asset_id: str | None = None,
+        created_from: datetime | None = None,
+        created_to: datetime | None = None,
     ) -> int:
         query = select(func.count()).select_from(Ticket).where(Ticket.requester == requester)
         if status is not None:
@@ -245,6 +275,10 @@ class PostgresTicketRepository:
             query = query.where(Ticket.category == category)
         if asset_id is not None:
             query = query.where(Ticket.asset_id == asset_id)
+        if created_from is not None:
+            query = query.where(Ticket.created_at >= created_from)
+        if created_to is not None:
+            query = query.where(Ticket.created_at < created_to)
         async with self._sessionmaker() as session:
             return int(await session.scalar(query) or 0)
 

@@ -9,6 +9,7 @@
 from __future__ import annotations
 
 import re
+from datetime import UTC, date, datetime, timedelta
 from typing import Any
 
 from app.agent.deps import AgentDeps
@@ -66,6 +67,33 @@ TICKET_STATUS_CONTEXT = ("工单", "报修", "单号")
 
 #: 优先级词只认「工单/单号」；「紧急报修」更像开单，不能当列表查询。
 TICKET_PRIORITY_CONTEXT = ("工单", "单号")
+
+#: 工单列表的 UTC 自然日范围词。只收相对日期，避免把「今天」理解成知识问题。
+TICKET_DATE_DAYS_PATTERN = re.compile(r"(?:最近|近)\s*(\d{1,3})\s*天")
+
+
+def ticket_created_range_from_query(
+    query: str, *, today: date | None = None
+) -> tuple[date, date] | None:
+    """从「今天的工单 / 最近 3 天的工单」推导 UTC 自然日闭区间。"""
+    if "工单" not in query:
+        return None
+    current = today or datetime.now(UTC).date()
+    if "今天" in query:
+        return current, current
+    if "昨天" in query:
+        yesterday = current - timedelta(days=1)
+        return yesterday, yesterday
+    match = TICKET_DATE_DAYS_PATTERN.search(query)
+    if match is not None:
+        days = int(match.group(1))
+        if 1 <= days <= 365:
+            return current - timedelta(days=days - 1), current
+    if "本周" in query or "这周" in query:
+        return current - timedelta(days=current.weekday()), current
+    if "本月" in query or "这个月" in query:
+        return current.replace(day=1), current
+    return None
 
 
 def ticket_status_from_query(query: str) -> str | None:
@@ -372,6 +400,9 @@ def wants_ticket_status(query: str) -> bool:
     if ticket_category_from_query(query) is not None and any(
         marker in query for marker in TICKET_CATEGORY_CONTEXT
     ):
+        return True
+    # 「今天的工单」「最近 3 天的工单」：日期范围本身也要带「工单」。
+    if ticket_created_range_from_query(query) is not None:
         return True
     # 「PC-20481 的工单」：资产号 + 工单语境，按资产查本人历史工单。
     if ticket_asset_id_from_query(query) is not None and any(

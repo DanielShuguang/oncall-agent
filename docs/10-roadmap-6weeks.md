@@ -3395,3 +3395,14 @@ ADR-0165 的按资产查本人工单与 count 使用 `requester + asset_id + cre
 **验证**
 
 - 默认 566 passed + 44 skipped；ruff 214 / format 214 / mypy 119。
+
+### W6 后补：工单列表按 UTC 日期范围过滤（ADR-0175）
+
+- `query_tickets` 支持 `created_from`/`created_to`（闭区间，含当天），规则计划识别
+  「今天/昨天/最近 N 天/本周/本月」并带「工单」语境。
+- 仓储 list/count 同过滤；无迁移。
+
+**验证**
+
+- 默认 569 passed + 44 skipped；PG-only 609 passed + 3 skipped；PG+Redis 612 passed。
+- ruff 214 / format 214 / mypy 119。

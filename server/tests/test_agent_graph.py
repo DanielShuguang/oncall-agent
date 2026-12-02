@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import replace
+from datetime import UTC, date, datetime
 
 from app.agent.deps import AgentDeps
 from app.agent.graph import NODES, next_node
@@ -14,6 +15,7 @@ from app.agent.nodes.classify import (
     classify_node,
     needs_model,
     ticket_asset_id_from_query,
+    ticket_created_range_from_query,
     ticket_id_from_query,
     ticket_priority_from_query,
     wants_explicit_create,
@@ -247,6 +249,28 @@ def test_priority_words_without_ticket_context_are_not_list_queries() -> None:
     assert wants_ticket_status("我的紧急工单") is True
     assert ticket_priority_from_query("P0工单") == "P0"
     assert ticket_priority_from_query("IP0 工单") is None
+
+
+def test_ticket_created_range_from_query() -> None:
+    today = date(2026, 1, 10)
+    assert ticket_created_range_from_query("今天的工单", today=today) == (today, today)
+    assert ticket_created_range_from_query("最近 3 天的工单", today=today) == (
+        date(2026, 1, 8),
+        today,
+    )
+    assert ticket_created_range_from_query("今天的资产", today=today) is None
+
+
+def test_rule_plan_filters_ticket_list_by_date_words() -> None:
+    today = datetime.now(UTC).date()
+    state = initial_state(run_id="r-ticket-date", user={"id": "u_102"}, query="今天的工单")
+    plan = rule_plan(state)
+    assert plan[0]["tool"] == "query_tickets"
+    assert plan[0]["args"] == {
+        "limit": 5,
+        "created_from": today.isoformat(),
+        "created_to": today.isoformat(),
+    }
 
 
 def test_rule_plan_filters_ticket_list_by_category_words() -> None:

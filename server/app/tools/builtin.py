@@ -15,6 +15,7 @@
 from __future__ import annotations
 
 import re
+from datetime import UTC, date, datetime, time, timedelta
 from functools import lru_cache
 from typing import Any
 
@@ -25,6 +26,23 @@ from app.tools.tickets import get_ticket_repository
 # 校验器不执行 schema 的 pattern（docs/06），这里再兜一层：
 # 格式不对按「没查到」处理，避免把任意长字符串带进仓储查询。
 _TICKET_ID_RE = re.compile(r"TCK-[0-9A-F]{8}")
+
+
+def _ticket_date_bounds(
+    created_from: str | None, created_to: str | None
+) -> tuple[datetime | None, datetime | None]:
+    """把 YYYY-MM-DD 的闭区间换成 UTC 左闭右开的 datetime 区间。"""
+    if (created_from is None) != (created_to is None):
+        raise ValueError("created_from 与 created_to 必须同时提供")
+    if created_from is None or created_to is None:
+        return None, None
+    start_date = date.fromisoformat(created_from)
+    end_date = date.fromisoformat(created_to)
+    if start_date > end_date:
+        raise ValueError("created_from 不能晚于 created_to")
+    start = datetime.combine(start_date, time.min, tzinfo=UTC)
+    end = datetime.combine(end_date + timedelta(days=1), time.min, tzinfo=UTC)
+    return start, end
 
 
 async def query_cmdb(
@@ -106,6 +124,8 @@ async def query_tickets(
     priority: str | None = None,
     category: str | None = None,
     asset_id: str | None = None,
+    created_from: str | None = None,
+    created_to: str | None = None,
     limit: int = 5,
     identity: Identity,
 ) -> dict[str, Any]:
@@ -113,6 +133,7 @@ async def query_tickets(
 
     requester 恒为服务端注入的 identity：模型无法查别人的工单（R9）。
     给了单号就只查这一张（按本人过滤，别人的单等同不存在），否则列最近 N 张。
+    created_from/created_to 是 UTC 自然日闭区间，仓储用左闭右开。
     """
     repository = get_ticket_repository()
     if ticket_id is not None:
@@ -121,12 +142,15 @@ async def query_tickets(
             return {"ticket": None}
         ticket = await repository.get_for_requester(identity.user_id, normalized)
         return {"ticket": ticket}
+    start, end = _ticket_date_bounds(created_from, created_to)
     rows = await repository.list_for_requester(
         identity.user_id,
         status=status,
         priority=priority,
         category=category,
         asset_id=asset_id,
+        created_from=start,
+        created_to=end,
         limit=limit,
     )
     total = await repository.count_for_requester(
@@ -135,6 +159,8 @@ async def query_tickets(
         priority=priority,
         category=category,
         asset_id=asset_id,
+        created_from=start,
+        created_to=end,
     )
     return {
         "tickets": rows,
@@ -231,6 +257,16 @@ def build_registry() -> ToolRegistry:
                         "minLength": 1,
                         "maxLength": 32,
                         "description": "按关联资产号筛选（只在列表模式生效）",
+                    },
+                    "created_from": {
+                        "type": "string",
+                        "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+                        "description": "创建日期起（UTC 自然日，需与 created_to 同时提供）",
+                    },
+                    "created_to": {
+                        "type": "string",
+                        "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+                        "description": "创建日期止（UTC 自然日，含当天）",
                     },
                     "limit": {
                         "type": "integer",

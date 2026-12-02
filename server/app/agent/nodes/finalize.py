@@ -131,9 +131,14 @@ def _asset_prefix(state: AgentState) -> str | None:
         asset = assets[0]
         status = str(asset.get("status") or "")
         status_label = _ASSET_STATUS_LABELS.get(status, status or "未知")
+        asset_type = str(asset.get("type") or "")
+        type_label = _ASSET_TYPE_LABELS.get(asset_type, asset_type) if asset_type else ""
+        meta = f"{asset.get('asset_id', '-')}"
+        if type_label:
+            meta = f"{meta}，{type_label}"
         return (
             f"已确认你名下的 {asset.get('model', '设备')}"
-            f"（{asset.get('asset_id', '-')}）状态为 {status_label}{extras(asset)}。"
+            f"（{meta}）状态为 {status_label}{extras(asset)}。"
         )
 
     def describe(item: object) -> str:
@@ -141,10 +146,12 @@ def _asset_prefix(state: AgentState) -> str | None:
             return "设备"
         status = str(item.get("status") or "")
         status_label = _ASSET_STATUS_LABELS.get(status, status or "未知")
-        return (
-            f"{item.get('model', '设备')}"
-            f"（{item.get('asset_id', '-')}，{status_label}{extras(item)}）"
-        )
+        asset_type = str(item.get("type") or "")
+        type_label = _ASSET_TYPE_LABELS.get(asset_type, asset_type) if asset_type else ""
+        meta = f"{item.get('asset_id', '-')}"
+        if type_label:
+            meta = f"{meta}，{type_label}"
+        return f"{item.get('model', '设备')}（{meta}，{status_label}{extras(item)}）"
 
     shown = "、".join(describe(item) for item in assets[:3])
     total = result.get("total") if isinstance(result, dict) else None

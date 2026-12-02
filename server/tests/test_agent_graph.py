@@ -631,6 +631,7 @@ def test_finalize_lists_multiple_assets_from_cmdb() -> None:
                         "asset_id": "PC-20481",
                         "model": "ThinkPad T14",
                         "status": "online",
+                        "type": "laptop",
                         "warranty_until": "2027-03-31",
                         "location": "3F-东区",
                     },
@@ -638,6 +639,7 @@ def test_finalize_lists_multiple_assets_from_cmdb() -> None:
                         "asset_id": "PC-20499",
                         "model": "Dell U2723QE",
                         "status": "online",
+                        "type": "monitor",
                     },
                 ],
                 "count": 2,
@@ -649,6 +651,8 @@ def test_finalize_lists_multiple_assets_from_cmdb() -> None:
     assert "PC-20481" in answer
     assert "PC-20499" in answer
     assert "在线" in answer
+    assert "笔记本" in answer
+    assert "显示器" in answer
     assert "online" not in answer
     assert "保修至" not in answer
     assert "位置" not in answer

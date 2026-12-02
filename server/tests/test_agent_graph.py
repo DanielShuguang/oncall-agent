@@ -276,6 +276,14 @@ def test_ticket_created_range_from_query() -> None:
         date(2025, 12, 12),
         today,
     )
+    assert ticket_created_range_from_query("近三个月的工单", today=today) == (
+        today - timedelta(days=89),
+        today,
+    )
+    assert ticket_created_range_from_query("近半年的工单", today=today) == (
+        today - timedelta(days=179),
+        today,
+    )
     assert ticket_created_range_from_query("2026-01-05 的工单", today=today) == (
         date(2026, 1, 5),
         date(2026, 1, 5),

@@ -984,6 +984,14 @@ def test_finalize_ticket_date_scope() -> None:
     answer, _ = compose_answer(state)
     assert "今年的工单" in answer
 
+    now = datetime.now(UTC).date()
+    quarter_start = now.replace(month=3 * ((now.month - 1) // 3) + 1, day=1)
+    state["query"] = "本季度的工单"
+    state["tool_results"][0]["result"]["created_from"] = quarter_start.isoformat()
+    state["tool_results"][0]["result"]["created_to"] = today
+    answer, _ = compose_answer(state)
+    assert "本季度的工单" in answer
+
     before_yesterday = datetime.now(UTC).date() - timedelta(days=2)
     state["query"] = "前天的工单"
     state["tool_results"][0]["result"]["created_from"] = before_yesterday.isoformat()

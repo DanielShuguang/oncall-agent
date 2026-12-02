@@ -267,7 +267,8 @@ def build_registry() -> ToolRegistry:
             name="query_tickets",
             description=(
                 "查当前用户名下的工单：单号、标题、优先级、状态、创建时间，可按状态/优先级/分类/"
-                "关联资产/UTC 创建日期/标题或问题关键词过滤；给 ticket_id 可查这一张的详情"
+                "关联资产/UTC 创建日期/标题或问题关键词过滤（可限定标题或描述字段）；"
+                "给 ticket_id 可查这一张的详情"
                 "（描述、处理人、解决时间）"
             ),
             input_schema={

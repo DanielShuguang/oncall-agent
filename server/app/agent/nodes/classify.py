@@ -84,6 +84,10 @@ def ticket_created_range_from_query(
     if "昨天" in query:
         yesterday = current - timedelta(days=1)
         return yesterday, yesterday
+    if any(word in query for word in ("近一周", "最近一周", "过去一周")):
+        return current - timedelta(days=6), current
+    if any(word in query for word in ("近一个月", "最近一个月", "过去一个月")):
+        return current - timedelta(days=29), current
     match = TICKET_DATE_DAYS_PATTERN.search(query)
     if match is not None:
         days = int(match.group(1))

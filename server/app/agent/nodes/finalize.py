@@ -333,6 +333,11 @@ def _ticket_date_label(result: dict[str, Any]) -> str | None:
     last_month_end = today.replace(day=1) - timedelta(days=1)
     if start == last_month_end.replace(day=1) and end == last_month_end:
         return "上个月的"
+    if start == today.replace(month=1, day=1) and end == today:
+        return "今年的"
+    last_year_end = today.replace(month=1, day=1) - timedelta(days=1)
+    if start == last_year_end.replace(month=1, day=1) and end == last_year_end:
+        return "去年的"
     if start == today - timedelta(days=today.weekday()) and end == today:
         return "本周的"
     if start == today.replace(day=1) and end == today:

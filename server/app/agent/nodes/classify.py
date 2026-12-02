@@ -87,6 +87,11 @@ def ticket_created_range_from_query(
     if "昨天" in query:
         yesterday = current - timedelta(days=1)
         return yesterday, yesterday
+    if "今年" in query:
+        return current.replace(month=1, day=1), current
+    if "去年" in query:
+        last_year_end = current.replace(month=1, day=1) - timedelta(days=1)
+        return last_year_end.replace(month=1, day=1), last_year_end
     iso_match = TICKET_DATE_ISO_PATTERN.search(query)
     if iso_match is not None:
         try:

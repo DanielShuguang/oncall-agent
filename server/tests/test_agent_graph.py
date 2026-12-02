@@ -285,6 +285,14 @@ def test_ticket_created_range_from_query() -> None:
         date(2026, 1, 7),
     )
     assert ticket_created_range_from_query("2026-02-30 的工单", today=today) is None
+    assert ticket_created_range_from_query("今年的工单", today=today) == (
+        date(2026, 1, 1),
+        today,
+    )
+    assert ticket_created_range_from_query("去年的工单", today=today) == (
+        date(2025, 1, 1),
+        date(2025, 12, 31),
+    )
 
 
 def test_rule_plan_filters_ticket_list_by_date_words() -> None:

@@ -738,7 +738,7 @@ def test_finalize_single_asset_includes_location() -> None:
 
 
 def test_finalize_single_asset_includes_ip_when_asked() -> None:
-    state = initial_state(run_id="r1", user={"id": "u_102"}, query="what is my IP address")
+    state = initial_state(run_id="r1", user={"id": "u_102"}, query="我的电脑IP是多少")
     state["tool_results"] = [
         {
             "tool": "query_cmdb",

@@ -114,7 +114,7 @@ def _asset_prefix(state: AgentState) -> str | None:
     query = state.get("query") or ""
     wants_warranty = any(word in query for word in ("保修", "过保", "到期", "保质"))
     wants_location = any(word in query for word in ("在哪", "位置", "放在", "位于", "工位"))
-    wants_ip = bool(re.search(r"\bip\b|ip地址|网络地址", query, re.IGNORECASE))
+    wants_ip = bool(re.search(r"(?<![a-z])ip(?![a-z])|ip地址|网络地址", query, re.IGNORECASE))
 
     def extras(item: object) -> str:
         if not isinstance(item, dict):

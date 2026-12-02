@@ -3418,9 +3418,9 @@ ADR-0165 的按资产查本人工单与 count 使用 `requester + asset_id + cre
 - ruff 214 / format 214 / mypy 119。
 
 
-### W6 后补：工单日期范围支持上周/上个月（ADR-0177）
+### W6 后补：工单日期范围支持上周/上个月/近一周/近一个月（ADR-0177）
 
-- `ticket_created_range_from_query` 增加「上周」「上个月/上月」；固定 UTC 自然周/自然月边界。
+- `ticket_created_range_from_query` 增加「上周」「上个月/上月」及滚动「近一周/近一个月」；前两者用 UTC 自然周/月，后两者含今天共 7/30 天。
 - 无迁移、无前端变更；仍要求「工单」语境，经 ADR-0175 的日期 scope 回答。
 
 **验证**

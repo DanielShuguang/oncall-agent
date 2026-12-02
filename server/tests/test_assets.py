@@ -38,6 +38,8 @@ async def test_list_for_owner_filters_asset_id_and_limits() -> None:
     ]
     assert await repo.count_for_owner("u_102", model="THINKPAD") == 1
     assert await repo.count_for_owner("u_102", model="macbook") == 0
+    assert await repo.count_for_owner("u_102", model="%") == 0
+    assert await repo.count_for_owner("u_102", model="_") == 0
     assert await repo.count_for_owner("u_102", asset_id="PC-20499") == 1
     assert await repo.count_for_owner("u_205", asset_id="PC-20481") == 0
 

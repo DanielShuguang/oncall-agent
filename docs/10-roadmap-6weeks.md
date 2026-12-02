@@ -3416,3 +3416,14 @@ ADR-0165 的按资产查本人工单与 count 使用 `requester + asset_id + cre
 
 - 默认 572 passed + 44 skipped；PG/PG+Redis 未在当前审阅后重跑（按新增 2 测试推算 612+3 / 615）。
 - ruff 214 / format 214 / mypy 119。
+
+
+### W6 后补：工单日期范围支持上周/上个月（ADR-0177）
+
+- `ticket_created_range_from_query` 增加「上周」「上个月/上月」；固定 UTC 自然周/自然月边界。
+- 无迁移、无前端变更；仍要求「工单」语境，经 ADR-0175 的日期 scope 回答。
+
+**验证**
+
+- 固定 `today=2026-01-10` 的上周/上个月边界用例；默认 572 passed + 44 skipped。
+- ruff 214 / format 214 / mypy 119。

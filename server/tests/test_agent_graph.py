@@ -260,6 +260,14 @@ def test_ticket_created_range_from_query() -> None:
         today,
     )
     assert ticket_created_range_from_query("今天的资产", today=today) is None
+    assert ticket_created_range_from_query("上周的工单", today=today) == (
+        date(2025, 12, 29),
+        date(2026, 1, 4),
+    )
+    assert ticket_created_range_from_query("上个月的工单", today=today) == (
+        date(2025, 12, 1),
+        date(2025, 12, 31),
+    )
 
 
 def test_rule_plan_filters_ticket_list_by_date_words() -> None:

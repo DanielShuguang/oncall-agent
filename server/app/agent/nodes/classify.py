@@ -75,7 +75,7 @@ TICKET_DATE_DAYS_PATTERN = re.compile(r"(?:最近|近)\s*(\d{1,3})\s*天")
 def ticket_created_range_from_query(
     query: str, *, today: date | None = None
 ) -> tuple[date, date] | None:
-    """从「今天的工单 / 最近 3 天的工单」推导 UTC 自然日闭区间。"""
+    """从「今天/昨天/上周/上个月/最近 N 天」的工单推导 UTC 自然日闭区间。"""
     if "工单" not in query:
         return None
     current = today or datetime.now(UTC).date()
@@ -89,8 +89,14 @@ def ticket_created_range_from_query(
         days = int(match.group(1))
         if 1 <= days <= 365:
             return current - timedelta(days=days - 1), current
+    if "上周" in query:
+        last_week_end = current - timedelta(days=current.weekday() + 1)
+        return last_week_end - timedelta(days=6), last_week_end
     if "本周" in query or "这周" in query:
         return current - timedelta(days=current.weekday()), current
+    if "上个月" in query or "上月" in query:
+        last_month_end = current.replace(day=1) - timedelta(days=1)
+        return last_month_end.replace(day=1), last_month_end
     if "本月" in query or "这个月" in query:
         return current.replace(day=1), current
     return None

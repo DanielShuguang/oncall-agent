@@ -245,6 +245,15 @@ def test_rule_plan_filters_ticket_list_by_keyword() -> None:
     assert desc_query["args"]["keyword"] == "远程办公"
     assert desc_query["args"]["keyword_field"] == "description"
 
+    problem_state = initial_state(
+        run_id="r-keyword-problem", user={"id": "u_102"}, query="问题里包含蓝屏的工单"
+    )
+    problem_state["intent"] = "knowledge"
+    problem_plan = rule_plan(problem_state)
+    problem_query = next(call for call in problem_plan if call["tool"] == "query_tickets")
+    assert problem_query["args"]["keyword"] == "蓝屏"
+    assert problem_query["args"]["keyword_field"] == "description"
+
 
 def test_rule_plan_filters_ticket_list_by_status_words() -> None:
     cases = {

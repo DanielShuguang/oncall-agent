@@ -3339,3 +3339,13 @@ ADR-0165 的按资产查本人工单与 count 使用 `requester + asset_id + cre
 | 范围 | 不做位置字典/同义词、分页、跨用户、位置权限；无迁移 |
 
 验证：默认 565+44（tests=609）、PG-only 606+3、PG+Redis 609；ruff 214 / format 214 / mypy 119；前端 42/212、build 2960。
+
+### W6 后补：工单列表与详情显示分类（ADR-0169）
+
+- 列表行与详情标题在状态/优先级后显示分类标签，空值显示「未分类」。
+- 只改回答层；不新增查询参数、迁移或前端改动。
+
+**验证**
+
+- 默认 565 passed + 44 skipped；PG+Redis 609 passed。
+- ruff 214 / format 214 / mypy 119；前端未改 42 files / 212 tests、build 2960。

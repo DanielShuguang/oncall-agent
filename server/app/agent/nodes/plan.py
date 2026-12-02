@@ -18,6 +18,7 @@ from typing import Any
 
 from app.agent.deps import AgentDeps
 from app.agent.nodes.classify import (
+    ASSET_LIMIT_ALL_PATTERN,
     ASSET_LIMIT_PATTERN,
     INTENT_ASSET,
     INTENT_KNOWLEDGE,
@@ -78,7 +79,10 @@ def rule_plan(state: AgentState) -> list[dict[str, Any]]:
         )
     elif intent == INTENT_ASSET and "query_cmdb" not in blocked:
         asset_args: dict[str, Any] = {}
-        if ASSET_LIMIT_PATTERN.search(query) is not None:
+        if (
+            ASSET_LIMIT_PATTERN.search(query) is not None
+            or ASSET_LIMIT_ALL_PATTERN.search(query) is not None
+        ):
             asset_args["limit"] = asset_limit_from_query(query)
         asset_status = asset_status_from_query(query)
         if asset_status is not None:

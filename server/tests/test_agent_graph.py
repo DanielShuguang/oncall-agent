@@ -326,6 +326,9 @@ def test_rule_plan_filters_asset_list_by_limit_words() -> None:
         ("最近 3 台资产", 3),
         ("查看 50 个设备", 50),
         ("查 99 台电脑", 50),
+        ("我最近的 2 台设备", 2),
+        ("所有资产", 50),
+        ("全部设备", 50),
         ("我的资产", None),
     ]:
         plan = rule_plan({"query": query, "intent": "asset_check"})
@@ -341,6 +344,9 @@ def test_rule_plan_filters_ticket_list_by_limit_words() -> None:
         ("最新 1 条工单", 1),
         ("查看 20 个工单", 20),
         ("查 99 张工单", 20),
+        ("最近的 3 张工单", 3),
+        ("所有工单", 20),
+        ("全部工单", 20),
         ("我的工单", 5),
     ]:
         plan = rule_plan({"query": query, "intent": "ticket_status"})

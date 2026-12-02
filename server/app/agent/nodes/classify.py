@@ -67,11 +67,16 @@ TICKET_STATUS_CONTEXT = ("工单", "报修", "单号")
 
 #: 优先级词只认「工单/单号」；「紧急报修」更像开单，不能当列表查询。
 TICKET_PRIORITY_CONTEXT = ("工单", "单号")
-TICKET_LIMIT_PATTERN = re.compile(r"(?:最近|最新|前|查看|查)\s*(\d{1,2})\s*(?:张|条|个)\s*工单")
+TICKET_LIMIT_PATTERN = re.compile(
+    r"(?:最近|最新|前|查看|查)\s*的?\s*(\d{1,2})\s*(?:张|条|个)?\s*工单"
+)
+TICKET_LIMIT_ALL_PATTERN = re.compile(r"(?:全部|所有)\s*(?:的)?\s*工单")
 
 
 def ticket_limit_from_query(query: str, *, default: int = 5) -> int:
     """从「最近 3 张工单」这类问句里取列表条数，夹到 1–20。"""
+    if TICKET_LIMIT_ALL_PATTERN.search(query) is not None:
+        return 20
     match = TICKET_LIMIT_PATTERN.search(query)
     if match is None:
         return default
@@ -292,12 +297,17 @@ ASSET_IP_CONTEXT = ("资产", "设备", "电脑", "笔记本", "台式机", "显
 
 
 ASSET_LIMIT_PATTERN = re.compile(
-    r"(?:最近|前|查看|查)\s*(\d{1,2})\s*(?:台|个)\s*(?:资产|设备|电脑|打印机|显示器|笔记本|服务器)"
+    r"(?:最近|前|查看|查)\s*的?\s*(\d{1,2})\s*(?:台|个)\s*(?:资产|设备|电脑|打印机|显示器|笔记本|服务器)"
+)
+ASSET_LIMIT_ALL_PATTERN = re.compile(
+    r"(?:全部|所有)\s*(?:的)?\s*(?:资产|设备|电脑|打印机|显示器|笔记本|服务器)"
 )
 
 
 def asset_limit_from_query(query: str, *, default: int = 20) -> int:
     """从「查看 3 台资产」这类问句里取列表条数，夹到 1–50。"""
+    if ASSET_LIMIT_ALL_PATTERN.search(query) is not None:
+        return 50
     match = ASSET_LIMIT_PATTERN.search(query)
     if match is None:
         return default
@@ -482,6 +492,8 @@ def wants_ticket_status(query: str) -> bool:
         return True
     # 「最近 3 张工单」：数量词 + 工单，也是查单。
     if TICKET_LIMIT_PATTERN.search(query) is not None:
+        return True
+    if TICKET_LIMIT_ALL_PATTERN.search(query) is not None:
         return True
     # 「今天的工单」「最近 3 天的工单」：日期范围本身也要带「工单」。
     if ticket_created_range_from_query(query) is not None:

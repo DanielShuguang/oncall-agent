@@ -290,6 +290,13 @@ oncall/
 | 保修在保/过保区分（ADR-0174） | ✅ 已完成 | 问保修时，`warranty_until` 早于 UTC 今天显示「已过保（日期）」，否则「保修至 日期」；无 API/迁移/前端改动；[ADR-0174](docs/decisions/0174-asset-warranty-expired.md) |
 | 工单列表日期范围（ADR-0175） | ✅ 已完成 | `query_tickets` 支持 UTC 自然日闭区间；规则计划识别「今天/昨天/最近 N 天/本周/本月」；仓储 list/count 同过滤；无迁移；[ADR-0175](docs/decisions/0175-ticket-date-range.md) |
 | 工单日期范围（相对与显式日期，ADR-0177） | ✅ 已完成 | `ticket_created_range_from_query` 支持「上周/上个月」「今年/去年」「本季度/上季度」、滚动「近一周/近一个月/近三个月/近半年」与显式 `YYYY-MM-DD`/区间；相对周月年用 UTC 自然边界，滚动窗口含今天，显式日期需含「工单」；无迁移；[ADR-0177](docs/decisions/0177-ticket-date-relative.md) |
+| 工单列表按数量词返回（ADR-0178） | ✅ 已完成 | `ticket_limit_from_query` 解析「最近/最新/前/查看/查 N 张工单」，夹 1–20；规则计划用于 `limit`；「最近 N 天」仍走日期范围；无迁移；[ADR-0178](docs/decisions/0178-ticket-list-limit.md) |
+| 资产列表按数量词返回（ADR-0179） | ✅ 已完成 | `query_cmdb` 增加 `limit` 1–50（默认 20）；`asset_limit_from_query` 解析资产数量词，规则计划只在显式数量词时传；无迁移；[ADR-0179](docs/decisions/0179-asset-list-limit.md) |
+| 列表数量词支持全部/所有（ADR-0180） | ✅ 已完成 | 工单「全部/所有」→ 20，资产「全部/所有」→ 50；仍受工具上限，状态/类型/位置/日期过滤照常叠加；无迁移；[ADR-0180](docs/decisions/0180-list-all-limit.md) |
+| 工具历史筛选记忆（ADR-0181） | ✅ 已完成 | 工具配置变更历史 Dialog 按工具记住日期/变更人/来源/排序（`oncall.tool-history-filters.v1`），最多 20 个工具；切换账号清理；纯前端；[ADR-0181](docs/decisions/0181-tool-history-filter-memory.md) |
+| 工单关键词过滤（ADR-0182） | ✅ 已完成 | `query_tickets` 支持 `keyword`（2–40 字，标题/描述不区分大小写包含）；规则计划按「标题/描述/问题 + 包含/含 有/提到」传参；PG `ilike` 转义通配符；回答 scope「关于「X」的」；无迁移；[ADR-0182](docs/decisions/0182-ticket-keyword-filter.md) |
+| 资产型号过滤（ADR-0183） | ✅ 已完成 | `query_cmdb` 支持 `model`（1–64 字，大小写不敏感包含）；显式「型号/机型 + 是/为/：」才传；回答 scope「型号「X」的」；无迁移/索引；[ADR-0183](docs/decisions/0183-asset-model-filter.md) |
+| 工单关键词按字段过滤（ADR-0184） | ✅ 已完成 | `query_tickets` 支持 `keyword_field=title|description`；不传字段时标题或描述任一命中；规则计划按「标题/描述/问题」映射；回答 scope 标注字段；无迁移；[ADR-0184](docs/decisions/0184-ticket-keyword-field.md) |
 | 资产按 IP 过滤（ADR-0176） | ✅ 已完成 | `query_cmdb` 增加 `ip` 精确过滤；规则计划在 IP + 资产语境下传参；仅本人资产、无迁移；[ADR-0176](docs/decisions/0176-asset-ip-filter.md) |
 | 导出 CSV 内容哈希（W6 后补） | ✅ 已完成 | `export_audits.content_sha256` 记录服务端返回 CSV 的 SHA-256（含 BOM/CRLF），迁移 `0025` 只加可空列；管理员列表、审计 CSV 与页面短值展示；旧记录为空；不做 HMAC/签名、不在响应头返回哈希；[ADR-0097](docs/decisions/0097-export-content-hash.md) |
 | 工具变更历史日期范围（W6 后补） | ✅ 已完成 | `GET /admin/tools/{name}/history` 支持 `changed_from`/`changed_to`（UTC 自然日，两端同时、最多 365 天）；`[from 00:00Z, to+1d 00:00Z)` 窗口；内存/PG 同口径，无迁移；ToolsPage 历史 Dialog 增加应用/清除日期；[ADR-0098](docs/decisions/0098-tool-history-date-range.md) |

@@ -218,12 +218,14 @@ def test_rule_plan_filters_ticket_list_by_keyword() -> None:
     plan = rule_plan(state)
     query = next(call for call in plan if call["tool"] == "query_tickets")
     assert query["args"]["keyword"] == "打印机"
+    assert query["args"]["keyword_field"] == "title"
 
     result = {
         "tickets": [],
         "count": 0,
         "total": 0,
         "keyword": "打印机",
+        "keyword_field": "title",
         "status": None,
         "priority": None,
         "category": None,
@@ -232,7 +234,16 @@ def test_rule_plan_filters_ticket_list_by_keyword() -> None:
     }
     state["tool_results"] = [{"tool": "query_tickets", "status": "ok", "result": result}]
     answer, _ = compose_answer(state)
-    assert "关于「打印机」的工单" in answer
+    assert "标题关于「打印机」的工单" in answer
+
+    desc_state = initial_state(
+        run_id="r-keyword-desc", user={"id": "u_102"}, query="描述里包含远程办公的工单"
+    )
+    desc_state["intent"] = "knowledge"
+    desc_plan = rule_plan(desc_state)
+    desc_query = next(call for call in desc_plan if call["tool"] == "query_tickets")
+    assert desc_query["args"]["keyword"] == "远程办公"
+    assert desc_query["args"]["keyword_field"] == "description"
 
 
 def test_rule_plan_filters_ticket_list_by_status_words() -> None:

@@ -100,6 +100,12 @@ async def test_pg_lists_only_requesters_tickets_in_created_order(
         )
     ] == [second["id"]]
     assert await pg_tickets.count_for_requester("u_102", keyword="打印机") == 1
+    assert [
+        row["id"]
+        for row in await pg_tickets.list_for_requester(
+            "u_102", keyword="VPN", keyword_field="title", status="open"
+        )
+    ] == [second["id"]]
     assert await pg_tickets.count_for_requester("u_102") == 2
     assert await pg_tickets.count_for_requester("u_102", status="open") == 2
     assert await pg_tickets.count_for_requester("u_102", status="resolved") == 0

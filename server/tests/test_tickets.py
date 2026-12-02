@@ -131,7 +131,7 @@ async def test_list_for_requester_filters_keyword() -> None:
         priority="P2",
         requester="u_102",
     )
-    await repo.create(
+    vpn = await repo.create(
         title="VPN 连不上",
         description="远程办公受影响",
         category="network",
@@ -147,6 +147,12 @@ async def test_list_for_requester_filters_keyword() -> None:
     ]
     assert await repo.list_for_requester("u_102", keyword="显示器") == []
     assert await repo.count_for_requester("u_102", keyword="打印机") == 1
+    assert [
+        row["id"]
+        for row in await repo.list_for_requester(
+            "u_102", keyword="VPN", keyword_field="title", status="open"
+        )
+    ] == [vpn["id"]]
     assert [
         row["id"]
         for row in await repo.list_for_requester("u_102", keyword="离线", keyword_field="title")

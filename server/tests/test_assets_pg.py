@@ -176,3 +176,15 @@ async def test_pg_filters_warranty_status(
         "PC-30004",
     ]
     assert await repo.count_for_owner("u_102", warranty="active") == 2
+    assert [
+        row["asset_id"]
+        for row in await repo.list_for_owner(
+            "u_102", asset_type="laptop", status="online", warranty="active", model="New"
+        )
+    ] == ["PC-30002"]
+    assert (
+        await repo.count_for_owner(
+            "u_102", asset_type="laptop", status="online", warranty="active", model="old"
+        )
+        == 0
+    )

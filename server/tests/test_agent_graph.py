@@ -713,6 +713,10 @@ def test_finalize_single_asset_includes_warranty() -> None:
     answer, _ = compose_answer(state)
     assert "保修至 2027-03-31" in answer
 
+    state["tool_results"][0]["result"]["assets"][0]["warranty_until"] = "2000-01-01"
+    expired_answer, _ = compose_answer(state)
+    assert "已过保（2000-01-01）" in expired_answer
+
 
 def test_finalize_single_asset_includes_location() -> None:
     state = initial_state(run_id="r1", user={"id": "u_102"}, query="我的电脑在哪")

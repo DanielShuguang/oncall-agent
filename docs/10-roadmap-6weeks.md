@@ -3386,3 +3386,12 @@ ADR-0165 的按资产查本人工单与 count 使用 `requester + asset_id + cre
 **验证**
 
 - 默认 566 passed + 44 skipped；ruff 214 / format 214 / mypy 119。
+
+### W6 后补：资产回答区分在保与已过保（ADR-0174）
+
+- 保修日期早于 UTC 今天时显示「已过保（日期）」，否则「保修至 日期」。
+- 只改回答层；无 API/迁移/前端改动。
+
+**验证**
+
+- 默认 566 passed + 44 skipped；ruff 214 / format 214 / mypy 119。

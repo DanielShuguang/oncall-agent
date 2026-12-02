@@ -12,6 +12,7 @@ W3 接模型后，这里保留「无引用不回答」的校验：模型给出�
 from __future__ import annotations
 
 import re
+from datetime import UTC, datetime
 from typing import Any
 
 from app.agent.deps import AgentDeps
@@ -122,7 +123,11 @@ def _asset_prefix(state: AgentState) -> str | None:
         parts: list[str] = []
         warranty = str(item.get("warranty_until") or "").strip()
         if wants_warranty and warranty:
-            parts.append(f"保修至 {warranty}")
+            try:
+                expired = datetime.fromisoformat(warranty[:10]).date() < datetime.now(UTC).date()
+            except ValueError:
+                expired = False
+            parts.append(f"已过保（{warranty}）" if expired else f"保修至 {warranty}")
         location = str(item.get("location") or "").strip()
         if wants_location and location:
             parts.append(f"位置 {location}")

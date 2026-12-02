@@ -946,6 +946,12 @@ def test_finalize_ticket_date_scope() -> None:
     answer, _ = compose_answer(state)
     assert "上周的工单" in answer
 
+    state["query"] = "2026-01-05 的工单"
+    state["tool_results"][0]["result"]["created_from"] = "2026-01-05"
+    state["tool_results"][0]["result"]["created_to"] = "2026-01-05"
+    answer, _ = compose_answer(state)
+    assert "「2026-01-05」的工单" in answer
+
 
 def test_asset_ip_filter_from_query_and_plan() -> None:
     assert asset_ip_from_query("IP 10.20.31.44 的资产") == "10.20.31.44"

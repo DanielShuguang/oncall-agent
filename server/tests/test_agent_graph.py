@@ -962,3 +962,13 @@ def test_asset_ip_filter_from_query_and_plan() -> None:
     plan = rule_plan(state)
     assert plan[0]["tool"] == "query_cmdb"
     assert plan[0]["args"] == {"ip": "10.20.31.44"}
+
+    state["tool_results"] = [
+        {
+            "tool": "query_cmdb",
+            "status": "ok",
+            "result": {"assets": [], "count": 0, "total": 0, "ip": "10.20.31.44"},
+        }
+    ]
+    answer, _ = compose_answer(state)
+    assert "IP 10.20.31.44 的资产" in answer

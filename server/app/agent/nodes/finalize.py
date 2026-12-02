@@ -107,7 +107,15 @@ def _asset_prefix(state: AgentState) -> str | None:
         if isinstance(applied_location, str) and applied_location.strip()
         else None
     )
-    scope = _asset_scope(status_label, type_label, warranty_label, location_label)
+    applied_ip = result.get("ip") if isinstance(result, dict) else None
+    ip_label = applied_ip.strip() if isinstance(applied_ip, str) and applied_ip.strip() else None
+    scope = _asset_scope(
+        status_label,
+        type_label,
+        warranty_label,
+        location_label,
+        ip_label,
+    )
     if not assets:
         if scope:
             return f"你名下没有查到{scope}资产（CMDB 里没有登记），我按通用步骤给你建议。"
@@ -196,6 +204,7 @@ def _asset_scope(
     type_label: str | None,
     warranty_label: str | None = None,
     location_label: str | None = None,
+    ip_label: str | None = None,
 ) -> str | None:
     labels = [label for label in (status_label, type_label) if label]
     if not labels and not warranty_label:
@@ -207,7 +216,9 @@ def _asset_scope(
         if warranty_label:
             scope = f"{scope}（{warranty_label}）"
     if location_label:
-        return f"位于「{location_label}」的{scope}" if scope else f"位于「{location_label}」的"
+        scope = f"位于「{location_label}」的{scope}" if scope else f"位于「{location_label}」的"
+    if ip_label:
+        return f"IP {ip_label} 的{scope}" if scope else f"IP {ip_label} 的"
     return scope
 
 

@@ -122,6 +122,34 @@ async def test_list_for_requester_filters_category() -> None:
     assert await repo.count_for_requester("u_102", category="account") == 0
 
 
+async def test_list_for_requester_filters_keyword() -> None:
+    repo = InMemoryTicketRepository()
+    printer = await repo.create(
+        title="打印机离线",
+        description="三楼打印机无法连接网络",
+        category="hardware",
+        priority="P2",
+        requester="u_102",
+    )
+    await repo.create(
+        title="VPN 连不上",
+        description="远程办公受影响",
+        category="network",
+        priority="P1",
+        requester="u_102",
+    )
+
+    assert [row["id"] for row in await repo.list_for_requester("u_102", keyword="打印机")] == [
+        printer["id"]
+    ]
+    assert [row["id"] for row in await repo.list_for_requester("u_102", keyword="连接网络")] == [
+        printer["id"]
+    ]
+    assert await repo.list_for_requester("u_102", keyword="显示器") == []
+    assert await repo.count_for_requester("u_102", keyword="打印机") == 1
+    assert await repo.count_for_requester("u_102", keyword="显示器") == 0
+
+
 async def test_get_for_requester_is_scoped_and_missing_returns_none() -> None:
     repo = InMemoryTicketRepository()
     mine = await repo.create(

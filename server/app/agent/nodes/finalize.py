@@ -399,6 +399,7 @@ def _tickets_answer(state: AgentState) -> str | None:
         else None
     )
     applied_asset = result.get("asset_id") if isinstance(result, dict) else None
+    applied_keyword = result.get("keyword") if isinstance(result, dict) else None
     scope = "的".join(
         label
         for label in (
@@ -408,6 +409,8 @@ def _tickets_answer(state: AgentState) -> str | None:
         )
         if label
     )
+    if isinstance(applied_keyword, str) and applied_keyword:
+        scope = f"关于「{applied_keyword}」的{scope}"
     if isinstance(applied_asset, str) and applied_asset:
         scope = f"资产 {applied_asset} 的{scope}"
     if date_label:

@@ -34,6 +34,7 @@ from app.agent.nodes.classify import (
     ticket_category_from_query,
     ticket_created_range_from_query,
     ticket_id_from_query,
+    ticket_keyword_from_query,
     ticket_limit_from_query,
     ticket_priority_from_query,
     ticket_status_from_query,
@@ -125,6 +126,9 @@ def rule_plan(state: AgentState) -> list[dict[str, Any]]:
             asset_id = ticket_asset_id_from_query(query)
             if asset_id is not None:
                 args["asset_id"] = asset_id
+            keyword = ticket_keyword_from_query(query)
+            if keyword is not None:
+                args["keyword"] = keyword
             created_range = ticket_created_range_from_query(query)
             if created_range is not None:
                 args["created_from"] = created_range[0].isoformat()

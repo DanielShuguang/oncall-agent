@@ -203,6 +203,22 @@ def ticket_category_from_query(query: str) -> str | None:
     return None
 
 
+TICKET_KEYWORD_PATTERN = re.compile(
+    r"(?:标题|描述|问题)(?:里|中)?(?:包含|含有|提到)\s*[「“\"']?([^」”\"'，。,\s]{2,40})"
+)
+
+
+def ticket_keyword_from_query(query: str) -> str | None:
+    """从「标题里包含打印机的工单」提取关键词；必须带「工单」且是显式说法。"""
+    if "工单" not in query:
+        return None
+    match = TICKET_KEYWORD_PATTERN.search(query)
+    if match is None:
+        return None
+    keyword = re.sub(r"(?:的)?工单$", "", match.group(1)).strip()
+    return keyword if len(keyword) >= 2 else None
+
+
 #: 资产状态的显式词；只在已判定为资产查询时使用，避免「电脑坏了」被误当成资产查询。
 ASSET_STATUS_FILTERS: tuple[tuple[str, tuple[str, ...]], ...] = (
     ("repairing", ("维修中", "维修", "报修中", "故障", "坏了", "损坏")),
@@ -491,6 +507,8 @@ def wants_ticket_status(query: str) -> bool:
     ):
         return True
     # 「最近 3 张工单」：数量词 + 工单，也是查单。
+    if ticket_keyword_from_query(query) is not None:
+        return True
     if TICKET_LIMIT_PATTERN.search(query) is not None:
         return True
     if TICKET_LIMIT_ALL_PATTERN.search(query) is not None:

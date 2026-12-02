@@ -130,6 +130,7 @@ async def query_tickets(
     priority: str | None = None,
     category: str | None = None,
     asset_id: str | None = None,
+    keyword: str | None = None,
     created_from: str | None = None,
     created_to: str | None = None,
     limit: int = 5,
@@ -155,6 +156,7 @@ async def query_tickets(
         priority=priority,
         category=category,
         asset_id=asset_id,
+        keyword=keyword,
         created_from=start,
         created_to=end,
         limit=limit,
@@ -165,6 +167,7 @@ async def query_tickets(
         priority=priority,
         category=category,
         asset_id=asset_id,
+        keyword=keyword,
         created_from=start,
         created_to=end,
     )
@@ -176,6 +179,7 @@ async def query_tickets(
         "priority": priority,
         "category": category,
         "asset_id": asset_id,
+        "keyword": keyword,
         "created_from": created_from,
         "created_to": created_to,
     }
@@ -276,6 +280,12 @@ def build_registry() -> ToolRegistry:
                         "minLength": 1,
                         "maxLength": 32,
                         "description": "按关联资产号筛选（只在列表模式生效）",
+                    },
+                    "keyword": {
+                        "type": "string",
+                        "minLength": 2,
+                        "maxLength": 40,
+                        "description": "标题或问题描述里包含的文字（不区分大小写）",
                     },
                     "created_from": {
                         "type": "string",

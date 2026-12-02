@@ -212,6 +212,29 @@ async def test_rule_plan_queries_tickets_for_status_question() -> None:
     assert plan[0]["args"]["description"] == "帮我报修打印机"
 
 
+def test_rule_plan_filters_ticket_list_by_keyword() -> None:
+    state = initial_state(run_id="r-keyword", user={"id": "u_102"}, query="标题里包含打印机的工单")
+    state["intent"] = "knowledge"
+    plan = rule_plan(state)
+    query = next(call for call in plan if call["tool"] == "query_tickets")
+    assert query["args"]["keyword"] == "打印机"
+
+    result = {
+        "tickets": [],
+        "count": 0,
+        "total": 0,
+        "keyword": "打印机",
+        "status": None,
+        "priority": None,
+        "category": None,
+        "created_from": None,
+        "created_to": None,
+    }
+    state["tool_results"] = [{"tool": "query_tickets", "status": "ok", "result": result}]
+    answer, _ = compose_answer(state)
+    assert "关于「打印机」的工单" in answer
+
+
 def test_rule_plan_filters_ticket_list_by_status_words() -> None:
     cases = {
         "我已解决的工单": "resolved",

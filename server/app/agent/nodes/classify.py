@@ -189,7 +189,7 @@ def asset_status_from_query(query: str) -> str | None:
 
 
 #: 位置段：楼层（3F）或「楼层-区域」（3F-东区）；单独区域词也接受。
-ASSET_LOCATION_PATTERN = re.compile(r"(?<![0-9A-Za-z])\d{1,3}F(?:-[\u4e00-\u9fffA-Za-z]{1,20})?")
+ASSET_LOCATION_PATTERN = re.compile(r"(?<![0-9A-Za-z])\d{1,3}[Ff](?:-[\u4e00-\u9fffA-Za-z]{1,20})?")
 ASSET_AREA_PATTERN = re.compile(r"(东区|西区|南区|北区)")
 
 

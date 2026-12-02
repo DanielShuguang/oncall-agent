@@ -99,6 +99,21 @@ async def test_pg_query_cmdb_reads_assets_table_and_owner_is_scoped(
     ]
     assert await repo.count_for_owner("u_102", location="东区") == 1
     assert await repo.count_for_owner("u_102", location="5F") == 0
+    async with sessionmaker() as session:
+        session.add(
+            Asset(
+                id="PC-90003",
+                owner_id="u_102",
+                type="laptop",
+                model="ThinkPad X1",
+                location="13F-东区",
+                status="online",
+            )
+        )
+        await session.commit()
+    assert await repo.count_for_owner("u_102", location="3F") == 1
+    assert await repo.count_for_owner("u_102", location="3f") == 1
+    assert await repo.count_for_owner("u_102", location="13F") == 1
 
 
 async def test_pg_filters_warranty_status(

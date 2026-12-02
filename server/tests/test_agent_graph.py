@@ -337,6 +337,7 @@ def test_rule_plan_and_finalize_asset_location() -> None:
         "我名下 3F 的资产": "3F",
         "我名下东区的设备": "东区",
         "我名下 3F-东区 的笔记本": "3F-东区",
+        "我名下 3f 的资产": "3f",
     }
     for query, location in cases.items():
         state = initial_state(run_id="r-asset-location", user={"id": "u_102"}, query=query)

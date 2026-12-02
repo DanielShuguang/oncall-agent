@@ -68,6 +68,19 @@ async def test_list_for_owner_filters_asset_id_and_limits() -> None:
     assert await repo.count_for_owner("u_102", location="东区") == 2
     assert await repo.count_for_owner("u_102", location="5F") == 1
     assert await repo.count_for_owner("u_102", location="13F") == 0
+    repo.add(
+        {
+            "asset_id": "PC-90003",
+            "owner_id": "u_102",
+            "type": "laptop",
+            "model": "ThinkPad X1",
+            "location": "13F-东区",
+            "status": "online",
+        }
+    )
+    assert await repo.count_for_owner("u_102", location="3F") == 2
+    assert await repo.count_for_owner("u_102", location="3f") == 2
+    assert await repo.count_for_owner("u_102", location="13F") == 1
 
 
 async def test_add_injects_asset_for_tests_and_demo() -> None:

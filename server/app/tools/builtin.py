@@ -154,7 +154,7 @@ def build_registry() -> ToolRegistry:
     registry.register(
         ToolSpec(
             name="query_cmdb",
-            description="查当前用户名下资产：型号、在线状态、IP、保修期",
+            description="查当前用户名下资产：型号、资产号、状态、类型、IP、保修期、位置",
             input_schema={
                 "type": "object",
                 "properties": {

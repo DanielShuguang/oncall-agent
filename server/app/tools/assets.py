@@ -214,12 +214,13 @@ class PostgresAssetRepository:
             elif warranty == "active":
                 query = query.where(Asset.warranty_to >= today)
         if location is not None:
-            wanted = location.strip()
+            wanted = location.strip().casefold()
+            location_value = func.lower(Asset.location)
             query = query.where(
                 or_(
-                    Asset.location == wanted,
-                    Asset.location.startswith(f"{wanted}-", autoescape=True),
-                    Asset.location.endswith(f"-{wanted}", autoescape=True),
+                    location_value == wanted,
+                    location_value.startswith(f"{wanted}-", autoescape=True),
+                    location_value.endswith(f"-{wanted}", autoescape=True),
                 )
             )
         query = query.order_by(Asset.id).limit(limit)
@@ -251,12 +252,13 @@ class PostgresAssetRepository:
             elif warranty == "active":
                 query = query.where(Asset.warranty_to >= today)
         if location is not None:
-            wanted = location.strip()
+            wanted = location.strip().casefold()
+            location_value = func.lower(Asset.location)
             query = query.where(
                 or_(
-                    Asset.location == wanted,
-                    Asset.location.startswith(f"{wanted}-", autoescape=True),
-                    Asset.location.endswith(f"-{wanted}", autoescape=True),
+                    location_value == wanted,
+                    location_value.startswith(f"{wanted}-", autoescape=True),
+                    location_value.endswith(f"-{wanted}", autoescape=True),
                 )
             )
         async with self._sessionmaker() as session:

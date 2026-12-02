@@ -9,6 +9,7 @@ from app.agent.deps import AgentDeps
 from app.agent.graph import NODES, next_node
 from app.agent.nodes import finalize
 from app.agent.nodes.classify import (
+    asset_ip_from_query,
     asset_status_from_query,
     classify_incident,
     classify_intent,
@@ -909,3 +910,13 @@ def test_finalize_ticket_date_scope() -> None:
     ]
     answer, _ = compose_answer(state)
     assert "你名下没有查到今天的工单" in answer
+
+
+def test_asset_ip_filter_from_query_and_plan() -> None:
+    assert asset_ip_from_query("IP 10.20.31.44 的资产") == "10.20.31.44"
+    assert asset_ip_from_query("我的电脑 IP 是多少") is None
+    state = initial_state(run_id="r-asset-ip", user={"id": "u_102"}, query="IP 10.20.31.44 的资产")
+    state["intent"] = "asset_check"
+    plan = rule_plan(state)
+    assert plan[0]["tool"] == "query_cmdb"
+    assert plan[0]["args"] == {"ip": "10.20.31.44"}

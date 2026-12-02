@@ -233,6 +233,19 @@ def asset_location_from_query(query: str) -> str | None:
     return area.group(1) if area is not None else None
 
 
+#: IP 地址；必须带资产语境才当过滤，避免把故障描述里的地址当查询。
+ASSET_IP_PATTERN = re.compile(r"(?<![\d.])(?:\d{1,3}\.){3}\d{1,3}(?![\d.])")
+ASSET_IP_CONTEXT = ("资产", "设备", "电脑", "笔记本", "台式机", "显示器", "打印机", "服务器")
+
+
+def asset_ip_from_query(query: str) -> str | None:
+    """从「IP 10.20.31.44 的资产」推导 query_cmdb 的 ip 精确过滤。"""
+    if not any(word in query for word in ASSET_IP_CONTEXT):
+        return None
+    match = ASSET_IP_PATTERN.search(query)
+    return match.group(0) if match is not None else None
+
+
 #: 资产保修状态词；「未过保」必须先于「过保」匹配。
 ASSET_WARRANTY_FILTERS: tuple[tuple[str, tuple[str, ...]], ...] = (
     ("active", ("未过保", "在保", "保修中")),

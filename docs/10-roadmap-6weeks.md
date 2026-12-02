@@ -3406,3 +3406,13 @@ ADR-0165 的按资产查本人工单与 count 使用 `requester + asset_id + cre
 
 - 默认 570 passed + 44 skipped（tests=614）；PG-only/PG+Redis 在审阅修复后未重跑，按新增 1 条测试推算为 610+3 / 613。
 - ruff 214 / format 214 / mypy 119。
+
+### W6 后补：资产查询按 IP 精确过滤（ADR-0176）
+
+- `query_cmdb` 增加 `ip` 精确过滤；规则计划在 IP + 资产语境下传参。
+- 无迁移；仅本人资产。
+
+**验证**
+
+- 默认 572 passed + 44 skipped；PG/PG+Redis 未在当前审阅后重跑（按新增 2 测试推算 612+3 / 615）。
+- ruff 214 / format 214 / mypy 119。

@@ -148,3 +148,11 @@ async def test_list_for_owner_filters_warranty_status() -> None:
         "PC-10004",
     ]
     assert await repo.count_for_owner("u_102", warranty="active") == 2
+
+
+async def test_list_for_owner_filters_ip() -> None:
+    repo = InMemoryAssetRepository()
+    rows = await repo.list_for_owner("u_102", ip="10.20.31.44")
+    assert [row["asset_id"] for row in rows] == ["PC-20481"]
+    assert await repo.count_for_owner("u_102", ip="10.20.31.44") == 1
+    assert await repo.list_for_owner("u_102", ip="10.20.31.45") == []

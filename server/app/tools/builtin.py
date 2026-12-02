@@ -52,6 +52,7 @@ async def query_cmdb(
     asset_type: str | None = None,
     warranty: str | None = None,
     location: str | None = None,
+    ip: str | None = None,
     identity: Identity,
 ) -> dict[str, Any]:
     """查当前用户名下资产（只读）。
@@ -68,6 +69,7 @@ async def query_cmdb(
         asset_type=asset_type,
         warranty=warranty,
         location=location,
+        ip=ip,
         limit=20,
     )
     total = (
@@ -80,6 +82,7 @@ async def query_cmdb(
             asset_type=asset_type,
             warranty=warranty,
             location=location,
+            ip=ip,
         )
     )
     return {
@@ -90,6 +93,7 @@ async def query_cmdb(
         "asset_type": asset_type,
         "warranty": warranty,
         "location": location,
+        "ip": ip,
     }
 
 
@@ -212,6 +216,11 @@ def build_registry() -> ToolRegistry:
                         "minLength": 1,
                         "maxLength": 64,
                         "description": "位置段：3F / 东区 / 3F-东区",
+                    },
+                    "ip": {
+                        "type": "string",
+                        "pattern": "^(?:\\d{1,3}\\.){3}\\d{1,3}$",
+                        "description": "按 IP 精确筛选",
                     },
                 },
                 "additionalProperties": False,

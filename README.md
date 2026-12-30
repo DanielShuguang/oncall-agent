@@ -81,7 +81,7 @@ docker compose --profile full up -d --build
 
 - Docker Desktop（含 Compose）
 - Python 3.12 + [uv](https://docs.astral.sh/uv/)
-- Node.js 20+ + pnpm
+- Node.js 24+ + pnpm
 
 #### 1. 起中间件```bash
 cp .env.example .env

@@ -71,7 +71,7 @@ React Router 8 要求 Node ≥22.22、Vitest 5 要求 ≥22.12，因此统一到
 
 - 好处：构建与 typecheck 显著变快；依赖与生态同步，减少「文档写 v6、实际 v8」的认知负担。
 - 代价：
-  - Node 下限从 20 提到 22.22，旧开发机需要升级；CI 已同步到 24。
+  - Node 下限为 24（依赖最低要求 22.22），旧开发机需要升级；`package.json` engines、`web/Dockerfile` 与 CI 均已对齐到 24。
   - TypeScript 落后 TS 7 一个大版本；`pnpm outdated` 里会一直看到它，这是有明确解除条件的债。
   - TS 6 的默认值调整已经落在 `tsconfig.json` 里（`types` 显式、无 `baseUrl`），迁移到 7.0 时主要剩编译器 API 依赖问题。
   - `react-router-dom` 迁移改了 2 个 import（`main.tsx`、`App.tsx`），后续新增路由统一从 `react-router` 导入。

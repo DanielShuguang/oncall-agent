@@ -2,7 +2,7 @@
 
 ## 启动
 
-需要 Node ≥ 22.12 与 pnpm 10（Vite 8 / Vitest 5 / React Router 8 的下限，见 [ADR-0007](../docs/decisions/0007-dependency-versions.md)）。
+需要 Node ≥ 24 与 pnpm 10（Vite 8 / Vitest 5 / React Router 8 的下限分别为 22.12 / 22.22，本项目统一使用 24，见 [ADR-0007](../docs/decisions/0007-dependency-versions.md)）。
 
 ```bash
 pnpm install

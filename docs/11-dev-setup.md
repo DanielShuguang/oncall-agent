@@ -7,7 +7,7 @@
 | Docker Desktop | 最新 | Postgres / Redis | 官网 |
 | Python | 3.12 | 后端 | `uv python install 3.12` |
 | uv | 0.5+ | Python 依赖 | `powershell -c "irm https://astral.sh/uv/install.ps1 \| iex"` |
-| Node.js | 22.12+（本项目用 24） | 前端（Vite 8 / Vitest 5 / React Router 8 的下限） | 已装（v24 亦可） |
+| Node.js | 24+ | 前端（Vite 8 / Vitest 5 / React Router 8 的下限为 22.12 / 22.22，本项目统一 24） | 已装（v24） |
 | pnpm | 10+ | 前端依赖（`packageManager` 已声明 10.34.3） | `corepack enable && corepack prepare pnpm@latest --activate` |
 | Git | 最新 | 版本控制 | 已装 |
 

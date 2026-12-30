@@ -52,6 +52,6 @@
 - 代价：
   - 后台的表格、日期选择、上传要自己写（W5 的工作量上升，已在 `docs/10` 排期里预留）。
   - `oxfmt` 处于 0.x，升级前要先跑 `pnpm format:check` 看 diff 是否可接受。
-  - 全员必须遵守「不写内联 style、不加全局类」，否则 utility 体系会退化；这条写进 `AGENTS.md` §6。
+  - 全员必须遵守「不写内联 style、不加全局类」，否则 utility 体系会退化；这条写进 `docs/agents/recipes.md` §6（原 `AGENTS.md` §6）。
 - 回滚方式：`git revert` 本 ADR 对应的两个提交，`pnpm add antd @biomejs/biome` 并恢复脚本；
   因为样式都收敛在 `ui.tsx` 与 `@theme`，回滚面可控。

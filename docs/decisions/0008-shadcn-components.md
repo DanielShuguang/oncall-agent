@@ -54,6 +54,6 @@
   - 运行时依赖增加 `radix-ui`、`lucide-react`、`class-variance-authority`；
     生产包 JS 从 270 kB → 373 kB（gzip 86 → 122 kB），CSS 14.8 → 39.8 kB（gzip 3.7 → 7.6 kB）。
   - 生成的组件代码进仓库，review 时注意别把业务逻辑写进去。
-  - `AGENTS.md` 的反模式从「不许用组件库」收敛为「不许引入**自带样式**的运行时组件库」。
+  - `docs/agents/anti-patterns.md` 的反模式从「不许用组件库」收敛为「不许引入**自带样式**的运行时组件库」。
 - 回滚方式：删除 `src/components/ui/`、`components.json`、`lib` 相关依赖，回到 ADR-0006 的自写原语；
   因为令牌仍在 `global.css`，回滚不影响配色。

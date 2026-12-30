@@ -70,9 +70,9 @@ plugins = []
 module = ["app.agent.*", "app.tools.*"]
 disallow_untyped_defs = true
 
-# langgraph 属于可选 agent extra；PyMuPDF 属于可选解析器（默认用 pypdf）。
+# langgraph 属于可选 agent extra；pypdf / python-docx / PyMuPDF 属于可选解析器。
 [[tool.mypy.overrides]]
-module = ["langgraph.*", "pymupdf.*"]
+module = ["langgraph.*", "pymupdf.*", "pypdf.*", "docx.*"]
 ignore_missing_imports = true
 
 [tool.pytest.ini_options]

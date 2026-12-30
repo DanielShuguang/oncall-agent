@@ -34,7 +34,7 @@ jobs:
         with:
           python-version: '3.12'
       - name: Install
-        run: uv sync --extra dev --extra agent
+        run: uv sync --extra dev --extra agent --extra rag
       - name: Migration
         run: uv run alembic upgrade head
       - name: Migration drift
